@@ -2340,7 +2340,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v0.60.0';
+const VERSION = 'v0.61.0';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -2365,6 +2365,7 @@ const ABOUT = [
  ['저장', '지갑·레벨·장비·스토리는 이 기기 브라우저에 저장됩니다. 결과는 카톡 붙여넣기용으로 복사할 수 있습니다.'],
 ];
 const CHANGELOG = [
+   ['v0.61.0', '2026-12-07', ['🤝 AI 위탁 투자: 주식 투자 화면 맨 아래 "내 주식을 AI에게 맡기기"에서 AI 1명을 고르면, 내 캐릭터 돈으로 그 AI와 같은 종목·같은 비중으로 매일 자동 매매 (시세가 바뀐 날 게임에 들어오면 1회 실행, 지갑 20,000밧은 그린피용으로 남김)', '맡기면 기존 보유 종목도 AI 포트폴리오에 맞춰 바뀜 · 언제든 "직접 투자"로 해제']],
    ['v0.60.0', '2026-12-07', ['🤖 마을 AI 투자단 등장: 팀장 Claude·제미나이·코파일럿·ChatGPT 4명이 각자 5만 밧으로 같은 실제 시세에 매일 모의 투자 — 주식 투자 화면 아래에서 AI 수익률 순위·보유 종목·오늘 매매 이유 확인, 내 수익률과 비교', 'AI는 멤버 자산 랭킹에는 들어가지 않음 (따로 표시)']],
    ['v0.59.4', '2026-11-28', ['📖 스킬 설명: RPG 로비 스킬 칸 아래에 직업별 스킬 3개의 효과(현재 스킬 레벨 기준 수치)·MP·쿨타임과 직업 특성 표시']],
  ['v0.59.3', '2026-11-28', ['👑 보스는 그 홀의 일반 몬스터를 모두 잡아야 그린 위에 등장 (등장 순간 화면 흔들림·번쩍·포효·보스 음악), 졸개와 함께 그린 위에서 보스전']],
@@ -2739,13 +2740,25 @@ function pracAnim(k, kind, good, done) { const cv = $('#pracCv'); if (!cv) { don
     if (t < 1) requestAnimationFrame(step); else if (++n < balls) { t0 = performance.now(); tg = tgt(n); requestAnimationFrame(step); } else setTimeout(() => { done(); }, 250); };
   requestAnimationFrame(step); }
 $('#pracArea') && $('#pracArea').addEventListener('change', () => { try { pracIdle(); } catch (e) { } });
-$('#mStk').onclick = async () => { $('#stkLog').innerHTML = ''; drawStk(); $('#sStk').classList.add('on'); await stkLoad(); drawStk(); aiFundDraw(); };
+$('#mStk').onclick = async () => { $('#stkLog').innerHTML = ''; drawStk(); $('#sStk').classList.add('on'); await stkLoad(); drawStk(); await aiMgrRun(); aiFundDraw(); };
 // ===== 마을 AI 투자단 (v0.60.0): 마을 서버가 매일 /ai 에 매매 결과를 올림, 여기서는 읽기만 =====
 async function aiFundDraw() { const el = $('#stkAI'); if (!el) return; let A = null; try { A = await nreq('GET', '/ai'); } catch (e) { } if (!A || !A.list) { el.innerHTML = ''; return; } const E = s => String(s == null ? '' : s).replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[c]), nm = c => { const x = STK_LIST.find(y => y[0] === c); return x ? x[1].replace(/ \(.*\)$/, '').replace(/^🇺🇸 /, '') : c; };
   const L = Object.values(A.list).filter(a => a && a.name).sort((x, y) => (y.val || 0) - (x.val || 0)); if (!L.length) { el.innerHTML = ''; return; }
   let myCost = 0; for (const k in (SV.stk || {})) myCost += SV.stk[k].cost || 0; const myPct = myCost ? (stkVal() - myCost) / myCost * 100 : null, pc = v => `<b style="color:${v >= 0 ? '#ff8080' : '#80a8ff'}">${v >= 0 ? '+' : ''}${v.toFixed(1)}%</b>`;
   el.innerHTML = `<div class="box" style="font-size:12.5px;line-height:1.7"><b style="color:#9fd3ff">🤖 마을 AI 투자단</b> <span style="opacity:.65">(시작 50,000밧 · ${E(A.d || '')} 기준)</span>${myPct != null ? `<br>내 주식 수익률 ${pc(myPct)} vs AI 1위 ${E(L[0].emoji)} ${E(L[0].name)} ${pc(L[0].pct || 0)}` : ''}` +
-    L.map((a, i) => { const h = Object.entries(a.stk || {}).sort((x, y) => (y[1].v || 0) - (x[1].v || 0)).slice(0, 3).map(x => nm(x[0])).join(', '); return `<div style="margin-top:6px;padding-top:6px;border-top:1px solid #ffffff22">${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'} ${E(a.emoji)} <b>${E(a.name)}</b> <span style="opacity:.7">${E(a.style)}</span><br>평가 <b>${Math.round(a.val || 0).toLocaleString()}밧</b> ${pc(a.pct || 0)} · 오늘 ${pc(a.day || 0)}${h ? `<br><span style="opacity:.8">보유: ${E(h)}</span>` : ''}${a.memo ? `<br><span style="color:#ffe08a">💬 ${E(a.memo)}</span>` : ''}</div>`; }).join('') + `</div>`; }
+    L.map((a, i) => { const h = Object.entries(a.stk || {}).sort((x, y) => (y[1].v || 0) - (x[1].v || 0)).slice(0, 3).map(x => nm(x[0])).join(', '); return `<div style="margin-top:6px;padding-top:6px;border-top:1px solid #ffffff22">${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'} ${E(a.emoji)} <b>${E(a.name)}</b> <span style="opacity:.7">${E(a.style)}</span><br>평가 <b>${Math.round(a.val || 0).toLocaleString()}밧</b> ${pc(a.pct || 0)} · 오늘 ${pc(a.day || 0)}${h ? `<br><span style="opacity:.8">보유: ${E(h)}</span>` : ''}${a.memo ? `<br><span style="color:#ffe08a">💬 ${E(a.memo)}</span>` : ''}</div>`; }).join('') + aiMgrHTML(L) + `</div>`; }
+window.aiMgrSet = (ag) => aiMgrSet(ag);   // 화면 버튼(onclick)에서 부르도록 공개
+const AIM_RES = 20000;   // 위탁 중에도 지갑에 남기는 돈 (그린피·캐디팁용)
+function aiMgrHTML(L) { const M = SV.aiMgr && SV.aiMgr.on ? SV.aiMgr : null, cur = M ? L.find(a => a.id === M.ag) : null;
+  return `<div style="margin-top:8px;padding-top:8px;border-top:1px solid #ffffff44"><b style="color:#9fd3ff">🤝 내 주식을 AI에게 맡기기</b><br><span style="opacity:.75">고른 AI와 같은 종목·같은 비중으로 내 캐릭터 돈을 매일 자동 매매 (지갑 ${AIM_RES.toLocaleString()}밧은 남김). 기존 보유 종목도 AI에 맞춰 바뀝니다.</span><br>지금: <b style="color:#ffb627">${cur ? cur.emoji + ' ' + cur.name + ' 위탁 중' + (M.d ? ` (마지막 매매 ${M.d})` : '') : '직접 투자'}</b><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">` +
+    L.map(a => `<button class="go" style="flex:1 1 45%;margin:0;padding:6px;font-size:12px;${M && M.ag === a.id ? 'background:#ffb627;color:#000' : 'background:#24364a;color:#fff'}" onclick="aiMgrSet('${a.id}')">${a.emoji} ${a.name.replace(/[<>&'"]/g, '')}</button>`).join('') +
+    `<button class="go" style="flex:1 1 100%;margin:0;padding:6px;font-size:12px;background:#3a2a2a;color:#fff" onclick="aiMgrSet(null)">✋ 직접 투자 (위탁 해제)</button></div></div>`; }
+function aiMgrSet(ag) { if (ag) { const ok = confirm('내 캐릭터 주식을 이 AI에게 맡깁니다.\n기존 보유 종목도 AI 포트폴리오에 맞춰 사고팝니다 (수수료·미장 양도세 발생). 진행할까요?'); if (!ok) return; SV.aiMgr = { on: true, ag, d: null }; } else SV.aiMgr = { on: false }; saveSV(); aiMgrRun(true).then(() => aiFundDraw()); }
+async function aiMgrRun(force) { const M = SV.aiMgr; if (!M || !M.on || !NET.ok || window.__inert) return; try { if (typeof inRound === 'function' && inRound()) return; } catch (e) { } await stkLoad(); let A = null; try { A = await nreq('GET', '/ai'); } catch (e) { } const ag = A && A.list && A.list[M.ag]; if (!ag || !ag.val || !STK.p) return; if (!force && M.d === A.d) return;
+  const tot = stkVal() + Math.max(0, SV.wallet - AIM_RES), tgt = {}; for (const c in (ag.stk || {})) if ((ag.stk[c].v || 0) > 0 && stkB(c)) tgt[c] = ag.stk[c].v / ag.val * tot; const cur = c => ((SV.stk || {})[c] ? SV.stk[c].q * stkB(c) : 0); let nb = 0, ns = 0;
+  for (const c of Object.keys(SV.stk || {})) { if (!tgt[c]) { stkSell(c, 1); ns++; } else if (cur(c) > tgt[c] * 1.1) { stkSell(c, (cur(c) - tgt[c]) / cur(c)); ns++; } }
+  for (const c in tgt) { const need = tgt[c] - cur(c), can = Math.floor(SV.wallet - AIM_RES); if (need > tgt[c] * 0.1 && can >= 100) { stkBuy(c, Math.min(Math.floor(need), can)); nb++; } }
+  SV.aiMgr.d = A.d; saveSV(); try { toast(`🤝 ${ag.emoji} ${ag.name} 위탁 매매: 매수 ${nb}건 · 매도 ${ns}건`, '#9fd3ff'); } catch (e) { } }
 $('#stkClose').onclick = () => { $('#sStk').classList.remove('on'); showMenu(); };
 // ===== 홀인원 보상: 골프장 홀인원 상금 + 보험금 + 전설 뽑기권 + 경험치·스탬프 =====
 const ACE_PRIZE = 300000, ACE_INS = 500000, ACE_PARTY = 20000, ACE_TIX = 3;
