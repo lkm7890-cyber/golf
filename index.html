@@ -351,21 +351,21 @@ function beep(f, d = .08, type = 'sine', vol = .06) { try { audio = audio || new
 // ================= 멤버 데이터 (카톡 대화 기반) =================
 // mult: 클럽 비거리 배율(드라이버 240야드 기준) / acc: 정확도 / putt: 퍼팅
 const CH = [
- { id: 'sg', port: 2, name: '정슬기', short: '정b', title: '총무부장 · 2포트장 · 특파원 (83↔101타)', color: '#9b59b6', ink: '#d9a6f0', hair: '#2d1e14', mult: 1.25, acc: .38, putt: .48, top: .07, hcp: 10,
+ { id: 'sg', port: 2, name: '정슬기', short: '정b', title: '총무부장 · 2포트장 · 특파원 (83↔101타)', color: '#9b59b6', ink: '#d9a6f0', hair: '#2d1e14', mult: 1.25, acc: .56, putt: .62, top: .05, hcp: 10,
    skill: '🪂 공중부양 점프샷(액티브) 비거리+20%·편차↑ / 83타 각성↔101타 백슬기(패시브) 매 홀 컨디션 랜덤 / 총무 하야(패시브) 첫 OB 리트라이', quote: '"1포트 똑똑, 2포트 왔어요"' },
  { id: 'yt', port: 1, name: '안유태', short: '안IS', title: '그린그룹 법인장 · 홀인원 달성자', color: '#1abc9c', ink: '#7fe8d2', hair: '#111', mult: 1.0, acc: .9, putt: .74, top: .03, ace: 3.2,
    skill: '⛳ 홀인원의 기운(패시브) 파3 홀인원 확률↑ / 💰 2포트 융단 폭격(액티브) 이번 홀 배판 / 상보 노쇼(패시브) 폭우 페널티 면역', quote: '"카즈하!"' },
- { id: 'gy', port: 1, name: '안경용', short: '안BJ', title: '주통방 의장 · 69타 싱글 · 큰형님', color: '#e74c3c', ink: '#ff9a8f', hair: '#222', mult: 1.02, acc: .9, putt: .76, top: .03,
+ { id: 'gy', port: 1, name: '안경용', short: '안BJ', title: '주통방 의장 · 69타 싱글 · 큰형님', color: '#e74c3c', ink: '#ff9a8f', hair: '#222', mult: 1.02, acc: .96, putt: .85, top: .03,
    skill: '📜 의장의 감봉 선고(액티브·1회) 선두 상대 이번 홀 상금 20%↓ / 버디 배판(패시브) 내 버디는 다음 홀 따당 / 약속의 두시(패시브) 2번째 홀 파워↑', quote: '"70의 벽을 깼다"' },
- { id: 'gm', port: 2, name: '이규만', short: '이B', title: 'AI센터장 · 숏게임 귀신 · 올타이틀', color: '#3b6fd4', ink: '#9dbcff', hair: '#111', afro: true, mult: .98, acc: .9, putt: .95, top: .03, drvDie: .05,
+ { id: 'gm', port: 2, name: '이규만', short: '이B', title: 'AI센터장 · 숏게임 귀신 · 올타이틀', color: '#3b6fd4', ink: '#9dbcff', hair: '#111', afro: true, mult: .98, acc: .75, putt: .8, top: .03, drvDie: .05,
    skill: '🧲 퍼터신(패시브) 8야드 이내 퍼팅 정확도 2배 / 🦱 마이콜 파마(액티브·1회) 상대 다음 홀 쪼루 2배 / 지옥훈련(패시브) 폭우·강풍 면역', quote: '"나는 원래 말 안 하니까"' },
- { id: 'hw', port: 1, name: '신현욱', short: '신B', title: '주통배 회장 · 파타나 제2황자 · 인간 역지표', color: '#f39c12', ink: '#ffd27a', hair: '#3a2a1a', caddie: .03, mult: 1.18, acc: .5, putt: .66, top: .04, wild: 1.15,
+ { id: 'hw', port: 1, name: '신현욱', short: '신B', title: '주통배 회장 · 파타나 제2황자 · 인간 역지표', color: '#f39c12', ink: '#ffd27a', hair: '#3a2a1a', caddie: .03, mult: 1.18, acc: .76, putt: .66, top: .04, wild: 1.0,
    skill: '📉 인간 역지표(패시브) 내가 보기 이상이면 남들 다음 홀 버프 / 🛡 노노해 철벽(패시브) 모든 디버프 무효 / 🍱 도시락 배급(패시브) 손실 상한 -1,500밧', quote: '"옆 홀로 가서 문제죠"' },
  { id: 'du', port: 2, name: '윤대욱', short: '대우기', title: '유니온타이 사장님 · 현실파 실무형', color: '#8a96a0', ink: '#cfd8df', hair: '#3b2c20', mult: .92, acc: .78, putt: .64, top: .04,
    skill: '💣 물웅덩이 지뢰 탐지(패시브) 해저드·폭우 경고 + 폭우 면역 / 정품 로트 확인(패시브) 미스샷 확률 절반', quote: '"일단 방파콩 일요일 1시"' },
- { id: 'jt', port: 0, name: '김정태', short: 'K대표', title: '건양테크노봇 대표 · 0포트 은둔고수', color: '#a07840', ink: '#e3c48f', hair: '#8a8a8a', mult: .92, acc: .78, putt: .76, top: .04,
+ { id: 'jt', port: 0, name: '김정태', short: 'K대표', title: '건양테크노봇 대표 · 0포트 은둔고수', color: '#a07840', ink: '#e3c48f', hair: '#8a8a8a', mult: .92, acc: .92, putt: .86, top: .04,
    skill: '🥷 0포트 은둔고수(패시브) 견제 면역, 후반 홀 정확도·퍼팅↑ / 📰 아침 브리핑(패시브) 다음 주식 시황 미리 보기', quote: '"기다려 보죠 장투"' },
- { id: 'ej', port: 2, name: '권어진', short: '어진', title: '삼화산업 막내 · 1분 칼답 · 캐스팅보트', color: '#e67e9a', ink: '#ffb3c9', hair: '#1c1c1c', mult: .92, acc: .66, putt: .66, top: .05,
+ { id: 'ej', port: 2, name: '권어진', short: '어진', title: '삼화산업 막내 · 1분 칼답 · 캐스팅보트', color: '#e67e9a', ink: '#ffb3c9', hair: '#1c1c1c', mult: .92, acc: .76, putt: .66, top: .04,
    skill: '⚡ 1분 칼답·레디골프(패시브) 게이지가 느려져 치기 쉬움 / 🗳 캐스팅보트(액티브·1회) 이번 홀 배판 가결/부결', quote: '"넵"' },
 ];
 const SELF = {
@@ -2340,7 +2340,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v0.61.0';
+const VERSION = 'v0.61.1';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -2365,6 +2365,7 @@ const ABOUT = [
  ['저장', '지갑·레벨·장비·스토리는 이 기기 브라우저에 저장됩니다. 결과는 카톡 붙여넣기용으로 복사할 수 있습니다.'],
 ];
 const CHANGELOG = [
+   ['v0.61.1', '2026-12-10', ['⚖️ 캐릭터 밸런스 패치: 정슬기·신현욱·권어진 정확도↑(정슬기 퍼팅↑·쪼루↓), 안경용·김정태 정확도·퍼팅↑, 이규만 정확도·퍼팅↓(셀프 버프 의혹 해소) — 시뮬레이션 평균 격차 +5~+32타 → +6~+23타']],
    ['v0.61.0', '2026-12-07', ['🤝 AI 위탁 투자: 주식 투자 화면 맨 아래 "내 주식을 AI에게 맡기기"에서 AI 1명을 고르면, 내 캐릭터 돈으로 그 AI와 같은 종목·같은 비중으로 매일 자동 매매 (시세가 바뀐 날 게임에 들어오면 1회 실행, 지갑 20,000밧은 그린피용으로 남김)', '맡기면 기존 보유 종목도 AI 포트폴리오에 맞춰 바뀜 · 언제든 "직접 투자"로 해제']],
    ['v0.60.0', '2026-12-07', ['🤖 마을 AI 투자단 등장: 팀장 Claude·제미나이·코파일럿·ChatGPT 4명이 각자 5만 밧으로 같은 실제 시세에 매일 모의 투자 — 주식 투자 화면 아래에서 AI 수익률 순위·보유 종목·오늘 매매 이유 확인, 내 수익률과 비교', 'AI는 멤버 자산 랭킹에는 들어가지 않음 (따로 표시)']],
    ['v0.59.4', '2026-11-28', ['📖 스킬 설명: RPG 로비 스킬 칸 아래에 직업별 스킬 3개의 효과(현재 스킬 레벨 기준 수치)·MP·쿨타임과 직업 특성 표시']],
