@@ -2826,7 +2826,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.13.0';
+const VERSION = 'v2.14.0';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3560,7 +3560,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.13.0', W2A = 'rpg2/', W2AV = '7'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.14.0', W2A = 'rpg2/', W2AV = '7'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
@@ -3571,6 +3571,7 @@ const W2MAP = {
   lake: { n: '얼어붙은 쿠우마 호수', safe: 0, lit: .3, spawn: [26, 28], arr: [26, 28], lv: 30, tint: '#c8dcf4', snow: 1, zk: z => z[4] === 'antlion_ice' ? (z[1] < 45 ? 'iant' : null) : z[4] === 'undead' ? 'imag' : z[4] === 'goblin' ? 'ygob' : z[1] >= 70 ? 'wyv2' : 'wyv', boss: ['storm', 98, 100] },
   pit: { n: '망각의 구덩이', safe: 0, lit: .64, spawn: [71, 71], arr: [71, 71], lv: 40, tint: '#e0906a', ember: 1, zk: () => null, boss: ['oblv', 26, 5],
     xz: [[56, 56, 5, 7, 'fant', 5], [59, 65, 8, 4, 'fant', 4], [40, 47, 14, 7, 'arm', 6], [30, 49, 9, 5, 'arm', 4], [47, 16, 12, 8, 'fwyv', 5], [52, 30, 10, 8, 'fwyv', 5], [28, 21, 16, 10, 'hmag', 6], [37, 8, 13, 5, 'hmag', 4], [6, 9, 9, 14, 'arm2', 6], [8, 21, 14, 5, 'arm2', 4]] },
+  tower: { n: '무한의 탑', safe: 0, tower: 1, lit: .5, tint: '#b090ff', fog: 1, spawn: [0, 0], zk: () => null, boss: null },
   gcave: { n: '고블린 동굴', safe: 0, lit: .66, spawn: [18, 44], lv: 15, via: 'gob', tint: '#c09060', ember: 1, zk: z => z[1] >= 30 ? 'hob' : z[1] >= 12 ? (z[0] >= 20 ? 'ant' : 'hob') : 'ant', boss: ['chief', 5, 5] }
 };
 const W2EVT = { lochport: 'town', lochport_cemetery: 'cem', goblin_camp: 'gob', goblin_cave: 'gcave', stormrock_ruins: 'ruin', lake_kuuma: 'lake', the_pit: 'pit' }; // Flare 맵 이름 → 우리 맵
@@ -3672,7 +3673,7 @@ async function w2Load(job) {
   const [mp] = await Promise.all([w2Json('maps'), ...ks.map(k => w2Json(k))]); W2.as = mp; w2Img('tiles');
   await Promise.all(['tiles', ...ks].map(k => { const im = w2Img(k); return im.complete && im.naturalWidth ? 0 : new Promise(r => { im.onload = r; im.onerror = r; setTimeout(r, 20000); }); }));
 }
-function w2MapKeys(mk) { const M = W2.as && W2.as.maps[mk]; return [...new Set([...Object.values(W2MON).filter(d => d.map === mk).map(d => d.a), ...(M && M.ts && M.ts !== 'tiles' ? [M.ts] : [])])]; }
+function w2MapKeys(mk) { if (mk === 'tower') { const p = W2.S && W2.S.twP, M2 = p && W2.as && W2.as.maps[p.base]; return p ? [...new Set([...p.ks, ...(p.boss ? [p.boss] : [])].map(k => W2MON[k].a).concat(M2 && M2.ts && M2.ts !== 'tiles' ? [M2.ts] : []))] : []; } const M = W2.as && W2.as.maps[mk]; return [...new Set([...Object.values(W2MON).filter(d => d.map === mk).map(d => d.a), ...(M && M.ts && M.ts !== 'tiles' ? [M.ts] : [])])]; }
 function w2Ready(k) { const im = W2.img[k]; return (k.startsWith('tiles') || !!W2.js[k]) && im && im.complete && im.naturalWidth > 0; }
 function w2Ensure(k) { const im = w2Img(k); return Promise.all([k.startsWith('tiles') ? 0 : w2Json(k).catch(() => { }), im.complete && im.naturalWidth ? 0 : new Promise(r => { im.addEventListener('load', r); im.addEventListener('error', r); setTimeout(r, 20000); })]); }
 function w2Hero(j) { const k = 'h_' + j; if (!W2.js[k]) { w2Json(k).catch(() => { }); w2Img(k); } return k; } // 다른 멤버 직업 그림은 보일 때 불러옴
@@ -3718,12 +3719,12 @@ function w2Close(toLobby) { const S = W2.S; if (S) { try { w2Save(S, 1); w2NetLe
 function w2Enter(S, mk, at) { const ks = w2MapKeys(mk).filter(k => !w2Ready(k)); if (ks.length) { if (S.entering) return; S.entering = 1; S.ban = { t: `🌀 ${W2MAP[mk].n}(으)로 이동 중…`, c: '#9fe0ff', until: S.t + 30 }; Promise.all(ks.map(w2Ensure)).then(() => { S.entering = 0; if (W2.S === S) { S.ban = null; w2Enter(S, mk, at); } }); return; } w2Enter0(S, mk, at); }
 function w2Arrive(M, x, y) { const bad = (a, b) => M.ev.some(e => W2EVT[e.to] && a > e.x - 1.6 && a < e.x + e.w + 1.6 && b > e.y - 1.6 && b < e.y + e.h + 1.6); const ix = Math.floor(x), iy = Math.floor(y); for (let r = 0; r < 10; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const a = ix + dx + .5, b = iy + dy + .5; if (w2Free(M, a, b) && !bad(a, b)) return [a, b]; } return w2Near(M, ix, iy); }
 function w2Enter0(S, mk, at) {
-  w2NetLeave(S); const M = W2.as.maps[mk]; S.mk = mk; S.M = M; S.mons = []; S.drops = []; S.pr = []; S.P.path = null; S.P.tgt = null; S.rp = {};
+  w2NetLeave(S); if (mk === 'tower' && !S.twP) mk = 'town'; if (mk !== 'tower') { S.twP = null; S.tw = null; const tb = $('#w2TwB'); if (tb) tb.style.display = 'none'; } const M = W2.as.maps[mk === 'tower' ? S.twP.base : mk]; S.mk = mk; S.M = M; S.mons = []; S.drops = []; S.pr = []; S.P.path = null; S.P.tgt = null; S.rp = {};
   const sp = w2Arrive(M, ...(at || W2MAP[mk].spawn)); S.P.x = sp[0]; S.P.y = sp[1]; S.cam = null;
   S.npcs = mk === 'town' ? Object.entries(W2NPC).map(([k, n]) => { const q = w2Near(M, n.at[0], n.at[1]); return { k, n: n.n, a: n.a, x: q[0], y: q[1], dir: 7, at: Math.random() * 3, npc: 1 }; }) : [];
-  if (!W2MAP[mk].safe) w2Spawns(S);
-  S.zones = S.zones || {}; if (S.arrPend) { S.arrPend = 0; S.arrFx = S.t; } if (!S.nmSug) { const lv = rpgSV().lv, b = w2BestMap(lv); if (b && b !== mk && W2MAP[b].lv > (W2MAP[mk].lv || 1) + 3) { S.nmSug = 1; setTimeout(() => { if (W2.S === S && !S.tpc) w2NewMap(S, b); }, 2500); } } S.ban = { t: W2MAP[mk].n + (W2MAP[mk].safe ? ' · 안전지대' : ' · 전투지역 (PK 가능)'), c: W2MAP[mk].safe ? '#9fffb0' : '#ff9a7a', until: S.t + 3.5 };
-  w2Save(S, 1); w2NetJoin(S); w2Mini(S, 1);
+  if (mk === 'tower') w2TwSpawn(S); else if (!W2MAP[mk].safe) w2Spawns(S);
+  S.zones = S.zones || {}; if (S.arrPend) { S.arrPend = 0; S.arrFx = S.t; } if (!S.nmSug) { const lv = rpgSV().lv, b = w2BestMap(lv); if (b && b !== mk && W2MAP[b].lv > (W2MAP[mk].lv || 1) + 3) { S.nmSug = 1; setTimeout(() => { if (W2.S === S && !S.tpc) w2NewMap(S, b); }, 2500); } } S.ban = { t: mk === 'tower' ? `🗼 무한의 탑 ${S.twP.f}층 · 몬스터를 모두 처치하세요` : W2MAP[mk].n + (W2MAP[mk].safe ? ' · 안전지대' : ' · 전투지역 (PK 가능)'), c: W2MAP[mk].safe ? '#9fffb0' : '#ff9a7a', until: S.t + 3.5 };
+  w2Save(S, 1); if (mk !== 'tower') w2NetJoin(S); w2Mini(S, 1);
 }
 // 사냥터 몬스터 배치: 입구(아래쪽)에서 멀어질수록 강해짐
 function w2Spawns(S) { /* 맵에 적힌 몬스터 구역을 우리 몬스터로 바꿔 배치 */
@@ -3732,8 +3733,8 @@ function w2Spawns(S) { /* 맵에 적힌 몬스터 구역을 우리 몬스터로 
   for (const z of D.xz || []) Z.push({ k: z[4], x: z[0], y: z[1], w: z[2], h: z[3], n: z[5] }); for (const z of Z) for (let i = 0; i < z.n; i++) S.mons.push(w2MonNew(S, z.k, z));
   if (D.boss) { S.bossZ = { k: D.boss[0], x: D.boss[1], y: D.boss[2], w: 3, h: 3, n: 1 }; S.mons.push(w2MonNew(S, D.boss[0], S.bossZ)); }
 }
-function w2MonNew(S, k, z) {
-  const D = W2MON[k], lv = D.lv[0] + Math.floor(Math.random() * (D.lv[1] - D.lv[0] + 1)), mk = S.mkS || { h: 1, a: 1 }, lvk = 1 + lv * .005;
+function w2MonNew(S, k, z, lvo) {
+  const D = W2MON[k], lv = lvo || (D.lv[0] + Math.floor(Math.random() * (D.lv[1] - D.lv[0] + 1))), mk = S.mkS || { h: 1, a: 1 }, lvk = 1 + lv * .005;
   const hp = Math.round(48 * MOBK.hp * mobSc(lv) * 3.2 * lvk * (D.hpk || 1) * mk.h * .55), atk = Math.round(7 * MOBK.atk * mobSc(lv) * .34 * lvk * (D.atkk || 1) * mk.a * 2.6); /* 초반에도 맞으면 아프게 */
   const m = { k, D, n: D.n, lv, hp, max: hp, atk, x: 0, y: 0, z, dir: Math.floor(Math.random() * 8), an: 'stance', at: Math.random() * 2, st: 'idle', cd: 0, wt: Math.random() * 4, hf: 0 }; w2MonPlace(S, m); return m;
 }
@@ -3814,7 +3815,7 @@ function w2Tap(S, sx, sy) {
 }
 function w2GoTo(S, x, y, k = 'auto') { const p = w2Path(S.M, S.P.x, S.P.y, x, y); S.P.path = p && p.length ? p : null; S.P.pathK = S.P.path ? k : null; return !!S.P.path; }
 function w2AtkBtn(S) { const t = S.P.tgt; if (t && (t.hp > 0) && !t.npc) return; const m = w2Nearest(S, 7); if (m) { S.P.tgt = m; S.qGo = null; } else w2Log(S, '근처에 몬스터가 없어요', '#aaa'); }
-function w2QK(S) { const w = rpgSV().w2, q = W2Q[w.q]; return q && w.qs === 'go' && q.goal.t === 'kill' && (W2MON[q.goal.m] || {}).map === S.mk ? q.goal.m : (q && w.qs === 'go' && q.goal.t === 'kill' && S.mk === 'cem' && !(W2MON[q.goal.m] || {}).map ? q.goal.m : null); } /* v2.7.0 지금 맵에 있는 퀘스트 몬스터 */
+function w2QK(S) { return null; /* v2.14.0 부장님 지시: AUTO는 사냥만, 퀘스트 몬스터 우선 사냥 안 함 */ const w = rpgSV().w2, q = W2Q[w.q]; return q && w.qs === 'go' && q.goal.t === 'kill' && (W2MON[q.goal.m] || {}).map === S.mk ? q.goal.m : (q && w.qs === 'go' && q.goal.t === 'kill' && S.mk === 'cem' && !(W2MON[q.goal.m] || {}).map ? q.goal.m : null); } /* v2.7.0 지금 맵에 있는 퀘스트 몬스터 */
 function w2Nearest(S, r, k) { let b = null, bd = r; for (const m of S.mons) if (m.hp > 0 && (!k || m.k === k)) { const d = Math.hypot(m.x - S.P.x, m.y - S.P.y); if (d < bd) { bd = d; b = m; } } return b; }
 
 // ----- 전투 -----
@@ -3825,7 +3826,7 @@ function w2HitMon(S, m, mul) {
   if (S.st.ls) S.P.hp = Math.min(S.st.hpMax, S.P.hp + d * S.st.ls); if (m.hp <= 0) w2Kill(S, m);
 }
 function w2Kill(S, m) { S.kc = (S.kc | 0) + 1; try { w2DexKill(S, m); } catch (e) { }
-  m.hp = 0; m.st = 'dead'; m.an = 'die'; m.at = 0; m.rsp = S.t + (m.D.boss ? 300 : 14 + Math.random() * 8); if (S.P.tgt === m) S.P.tgt = null;
+  m.hp = 0; m.st = 'dead'; m.an = 'die'; m.at = 0; m.rsp = m.tw ? Infinity : S.t + (m.D.boss ? 300 : 14 + Math.random() * 8); if (S.P.tgt === m) S.P.tgt = null;
   const pn = Math.min(3, Object.keys(S.rp).filter(id => w2InPt(S, id) && Math.hypot(S.rp[id].x - m.x, S.rp[id].y - m.y) < 15).length), xp = Math.max(1, Math.round(rNeed(m.lv) / 22 / (1 + 4.5 * Math.pow(m.lv / 10, 2.4)) * m.D.xpk * (1 + .2 * pn) * w2ClXp(S))); /* v2.11.2 리니지식: 솔로 AUTO 한 마리 4초 기준 Lv.1→50 약 60시간 (Lv.20 한 레벨 약 29분, Lv.40 약 2시간 29분) */ try { const lv0 = rpgSV().lv; rpgXp(xp); w2Fx(S, m.x, m.y - .2, '+' + xp + ' EXP' + (pn ? ' 🤝' : ''), '#9fe0ff'); if (rpgSV().lv > lv0) w2LvUp(S); } catch (e) { }
   const R = Math.random, J = rpgSV().job; if (R() < .72) S.drops.push({ k: 'gold', v: Math.round((8 + m.lv * 10) * (1 + R()) * (J === 'du' ? 1.15 : 1) * (m.D.boss ? 30 : 1)), x: m.x + (R() - .5) * .6, y: m.y + (R() - .5) * .6, t0: S.t });
   if (R() < (m.D.boss ? 1 : .06)) S.drops.push({ k: 'mpo', v: m.D.boss ? 10 : 1, x: m.x + (R() - .5) * .8, y: m.y + (R() - .5) * .8, t0: S.t });
@@ -3836,7 +3837,7 @@ function w2Kill(S, m) { S.kc = (S.kc | 0) + 1; try { w2DexKill(S, m); } catch (e
   for (const d of S.drops) if (d.t0 === S.t && d.sx == null) { d.sx = m.x; d.sy = m.y; d.hh = .8 + Math.random() * .5; } /* 드롭 튀어 오르기 출발점 */
   if (m.el) w2EliteDrop(S, m, xp); try { w2BqKill(S, m); } catch (e) { }
   if (m.D.boss) { S.ban = { t: `🏆 ${m.n} 처치!`, c: '#ffd54a', until: S.t + 4 }; try { sfx('bosskill'); chat('📡 AI특파원', `[속보] ${S.c.name}, ${W2MAP[S.mk].n}의 ${m.n}을(를) 쓰러뜨렸다!`, '#ffd54a'); } catch (e) { } S.shk = .5; }
-  const w = rpgSV().w2, q = W2Q[w.q]; if (q && w.qs === 'go' && q.goal.t === 'kill' && q.goal.m === m.k) { w.qc = (w.qc | 0) + 1; if (w.qc >= q.goal.n) { w.qs = 'ret'; S.ban = { t: `✔ 퀘스트 완료: ${q.t}` + (w.auto ? ' — 다음 퀘스트로 자동 진행' : ' — 퀘스트 띠를 눌러 보상'), c: '#ffd54a', until: S.t + 4 }; try { sfx('lvup'); } catch (e) { } if (w.auto) setTimeout(() => { if (W2.S === S && rpgSV().w2.qs === 'ret') { S.qChain = 1; w2QDone(S); } }, 1600); } }
+  const w = rpgSV().w2, q = W2Q[w.q]; if (q && w.qs === 'go' && q.goal.t === 'kill' && q.goal.m === m.k) { w.qc = (w.qc | 0) + 1; if (w.qc >= q.goal.n) { w.qs = 'ret'; S.ban = { t: `✔ 퀘스트 완료: ${q.t} — 퀘스트 띠를 눌러 보상 받기`, c: '#ffd54a', until: S.t + 4 }; try { sfx('lvup'); } catch (e) { } } }
 }
 function w2NewMap(S, mk) { const D = W2MAP[mk]; if (!D) return; let o = $('#w2NM'); if (!o) { o = document.createElement('div'); o.id = 'w2NM'; o.style.cssText = 'position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);z-index:8;min-width:min(86vw,340px);padding:16px 18px;text-align:center;background:linear-gradient(#2a1c0c,#0c0806);border:2px solid #ffd54a;border-radius:8px;box-shadow:0 0 30px #000,0 0 18px #ffb62788'; $('#w2Box').appendChild(o); }
   o.style.display = 'block'; o.innerHTML = `<div style="font-size:12px;color:#c8a870;letter-spacing:2px">NEW HUNTING GROUND</div><div style="font-size:20px;font-weight:bold;color:#ffe08a;margin:6px 0">🗺 새 사냥터가 열렸어요!</div><div style="font-size:16px;color:#fff">「${D.n}」 <small style="color:#ffd54a">Lv.${D.lv}~</small></div><div style="font-size:12px;opacity:.8;margin:6px 0 12px">지금 레벨에 맞는 몬스터가 나와요. 경험치와 아이템이 더 좋아요.</div><div style="display:flex;gap:8px;justify-content:center"><button id="w2NMgo" style="font:inherit;font-size:14px;font-weight:bold;padding:9px 16px;border-radius:6px;border:1px solid #ffd54a;background:#7a4a0a;color:#fff">✨ 바로 이동</button><button id="w2NMx" style="font:inherit;font-size:14px;padding:9px 14px;border-radius:6px;border:1px solid #6a4a2a;background:#1a120a;color:#ccc">나중에</button></div>`;
@@ -4041,6 +4042,37 @@ function w2Bounty(S) { const R_ = rpgSV(), w = R_.w2, b = w.bq, o = w2BqOpts(R_.
   const g = p.querySelector('#w2BqGo'); if (g) g.onclick = () => { p.style.display = 'none'; const mk = W2MON[b.m].map || 'cem'; if (S.mk !== mk) w2TpCast(S, `${W2MAP[mk].n}(으)로 순간이동`, () => w2Enter(S, mk, W2MAP[mk].arr || W2MAP[mk].spawn)); };
   const x = p.querySelector('#w2BqX'); if (x) x.onclick = () => { w.bq = null; w2Save(S, 1); w2Bounty(S); };
   p.querySelector('#w2BqA').onchange = e => { w.bqA = e.target.checked; w2Save(S, 1); }; }
+// ----- 무한의 탑: 층마다 몬스터를 제한 시간 안에 모두 처치 (혼자 도전, PK 없음) -----
+const W2TWB = [[1, 'cem'], [11, 'gcave'], [21, 'ruin'], [31, 'lake'], [41, 'pit']], W2TWLIM = 180, W2TWLV = 10;
+function w2TwBase(f) { if (f > 50) return W2TWB[Math.floor((f - 1) / 10) % 5][1]; let b = 'cem'; for (const [a, k] of W2TWB) if (f >= a) b = k; return b; }
+function w2TwPlan(f) { const base = w2TwBase(f), pool = Object.keys(W2MON).filter(k => (W2MON[k].map || 'cem') === base && !W2MON[k].boss), n = Math.min(12, 6 + Math.floor(f / 4)), ks = [];
+  for (let i = 0; i < n; i++) ks.push(pool[(i + f) % pool.length]); const boss = f % 10 === 0 ? Object.keys(W2MON).find(k => (W2MON[k].map || 'cem') === base && W2MON[k].boss) || null : null; return { f, base, L: 3 + f, ks, boss }; }
+function w2TwRw(f, first) { const r = { gold: Math.round(800 * f * (first ? 1 : .2)) }; if (first && f % 5 === 0) r.scr = 1 + Math.floor(f / 20); if (first && f % 10 === 0) { r.bscr = 1; r.elx = Math.random() < .3; } return r; }
+function w2TwStart(S, f) { const R_ = rpgSV(); if (R_.lv < W2TWLV) { w2Log(S, `🔒 무한의 탑은 Lv.${W2TWLV}부터 도전할 수 있어요`, '#aaa'); return; } if (S.dead) return; const p = w2TwPlan(f), B = W2MAP[p.base]; S.twP = p; S.tw = { t0: null, done: 0 };
+  Object.assign(W2MAP.tower, { lit: B.lit, tint: B.tint, fog: B.fog, snow: B.snow, ember: B.ember, n: `무한의 탑 ${f}층` }); w2TpCast(S, `무한의 탑 ${f}층으로 순간이동`, () => w2Enter(S, 'tower', B.arr || B.spawn)); }
+function w2TwSpawn(S) { const p = S.twP, z = { x: S.P.x - 7, y: S.P.y - 7, w: 14, h: 14, n: 1 }; S.zl = [z]; S.bossZ = null;
+  for (const k of p.ks) { const m = w2MonNew(S, k, z, p.L); m.tw = 1; m.st = 'chase'; S.mons.push(m); } if (p.boss) { const m = w2MonNew(S, p.boss, z, p.L + 3); m.tw = 1; m.st = 'chase'; S.mons.push(m); } S.tw.t0 = S.t; }
+function w2TwTick(S) { const T = S.tw, p = S.twP; if (!T || !p || T.done || T.t0 == null) return w2TwBar(S); const left = W2TWLIM - (S.t - T.t0), alive = S.mons.filter(m => m.tw && m.st !== 'dead').length;
+  if (!alive) { T.done = 1; return w2TwEnd(S, 1); } if (left <= 0) { T.done = 2; return w2TwEnd(S, 0); } w2TwBar(S, left, alive); }
+function w2TwBar(S, left, alive) { let b = $('#w2TwB'); if (!b) { b = document.createElement('div'); b.id = 'w2TwB'; b.style.cssText = 'position:absolute;left:50%;top:46px;transform:translateX(-50%);z-index:5;padding:4px 14px;border:1px solid #b090ff;border-radius:14px;background:rgba(20,10,40,.8);color:#e8d8ff;font-size:12.5px;font-weight:bold;text-shadow:0 1px 2px #000;pointer-events:none;white-space:nowrap'; const box = $('#w2Box'); if (box) box.appendChild(b); }
+  if (S.mk !== 'tower' || !S.twP) { b.style.display = 'none'; return; } b.style.display = 'block'; const t = left == null ? `🗼 ${S.twP.f}층` : `🗼 ${S.twP.f}층 · 남은 몬스터 ${alive} · ⏱ ${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}`; if (b.textContent !== t) b.textContent = t; b.style.color = left != null && left < 30 ? '#ff9a7a' : '#e8d8ff'; }
+function w2TwEnd(S, ok) { const R_ = rpgSV(), f = S.twP.f; R_.tw = R_.tw || {}; let h = '';
+  if (ok) { const first = f > (R_.tw.best | 0), r = w2TwRw(f, first), got = []; SV.wallet += r.gold; got.push(r.gold.toLocaleString() + '밧'); try { led('🗼 RPG 무한의 탑'); } catch (e) { } R_.scr = R_.scr || {};
+    if (r.scr) { for (let i = 0; i < r.scr; i++) { const k = ['w', 'a', 'c'][Math.floor(Math.random() * 3)]; R_.scr[k] = (R_.scr[k] | 0) + 1; } got.push(`강화 주문서 ${r.scr}장`); } if (r.bscr) { const k = ['bw', 'ba', 'bc'][Math.floor(Math.random() * 3)]; R_.scr[k] = (R_.scr[k] | 0) + 1; got.push(W2SCR[k][0]); }
+    if (r.elx) { const k = ['s', 'd', 'v', 'e'][Math.floor(Math.random() * 4)]; R_.elx = R_.elx || {}; R_.elx[k] = (R_.elx[k] | 0) + 1; try { S.st = rpgStats(S.c); } catch (e) { } got.push(({ s: '힘', d: '민첩', v: '체력', e: '지능' })[k] + '의 영약'); }
+    if (first) { R_.tw.best = f; R_.tw.ts = Date.now(); try { nreq('PUT', '/rftw4/' + SV.myCh, { t: S.c.name, f, j: S.j, lv: R_.lv, ts: Date.now() }).catch(() => { }); } catch (e) { } if (f % 10 === 0) try { chat('📡 AI특파원', `[속보] ${S.c.name}, 무한의 탑 ${f}층 돌파!`, '#b090ff'); } catch (e) { } }
+    S.ban = { t: `🗼 ${f}층 돌파!`, c: '#ffd54a', until: S.t + 3 }; try { sfx('lvup'); } catch (e) { } h = `<div style="font-size:16px;color:#ffd54a;font-weight:bold;margin-bottom:6px">🗼 ${f}층 돌파!${first ? ' (최고 기록)' : ''}</div><div style="font-size:12.5px;margin-bottom:10px">보상: ${got.join(', ')}${first ? '' : '<br><small style="opacity:.7">이미 깬 층이라 보상이 적어요</small>'}</div>`; }
+  else h = `<div style="font-size:16px;color:#ff9a7a;font-weight:bold;margin-bottom:6px">⏱ 시간 초과</div><div style="font-size:12.5px;margin-bottom:10px">${f}층 도전에 실패했어요. 장비를 강화하거나 레벨을 올려 다시 도전해 보세요.</div>`;
+  w2Save(S, 1); const p = w2Win(S, '무한의 탑', 225, h + `<div style="display:flex;gap:6px;justify-content:center">${w2Btn('id="w2TwN"', ok ? `▶ ${f + 1}층 도전` : `↻ ${f}층 다시 도전`, '#2a1a40')}${w2Btn('id="w2TwH"', '마을로', '#2a1a0c')}</div>`);
+  $('#w2TwN').onclick = () => { p.style.display = 'none'; w2TwStart(S, ok ? f + 1 : f); }; $('#w2TwH').onclick = () => { p.style.display = 'none'; w2TpCast(S, '마을로 귀환', () => w2Enter(S, 'town')); }; }
+async function w2Tower(S) { const R_ = rpgSV(), best = (R_.tw || {}).best | 0, nx = best + 1, pl = w2TwPlan(nx), r = w2TwRw(nx, 1), lock = R_.lv < W2TWLV;
+  const nm = [...new Set(pl.ks)].map(k => W2MON[k].n).join(', ') + (pl.boss ? ` + 👑 ${W2MON[pl.boss].n}` : '');
+  const h = `<div style="font-size:12.5px;line-height:1.55">층마다 나오는 몬스터를 <b>3분 안에</b> 모두 처치하면 다음 층이 열려요. 혼자 도전하고, 다른 멤버의 공격(PK)이 없어요. 쓰러져도 경험치를 잃지 않아요. 10층마다 보스가 나와요.</div>
+  <div style="margin:10px 0;padding:8px;border:1px solid #6a4a9a;border-radius:6px;background:#1a1030"><b style="color:#d8c0ff">최고 기록 ${best}층</b> · 다음 도전 <b>${nx}층</b><br><small style="opacity:.8">몬스터 Lv.${pl.L} · ${nm}</small><br><small style="color:#ffd54a">첫 돌파 보상: ${r.gold.toLocaleString()}밧${r.scr ? ` · 강화 주문서 ${r.scr}장` : ''}${r.bscr ? ' · 축복받은 주문서 · 영약(30%)' : ''}</small></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap">${w2Btn('id="w2TwGo"', lock ? `🔒 Lv.${W2TWLV}부터` : `▶ ${nx}층 도전`, '#2a1a40')}${best ? w2Btn('id="w2TwR"', `↻ ${best}층 다시 (보상 20%)`, '#1a1428') : ''}</div>
+  <div style="margin-top:12px;font-size:12px;color:#d8c0ff">🏆 탑 순위</div><div id="w2TwRk" style="font-size:12px;opacity:.85">불러오는 중…</div>`;
+  const p = w2Win(S, '무한의 탑', 225, h); $('#w2TwGo').onclick = () => { if (lock) return; p.style.display = 'none'; w2TwStart(S, nx); }; const rr = $('#w2TwR'); if (rr) rr.onclick = () => { p.style.display = 'none'; w2TwStart(S, best); };
+  try { const d = (await nreq('GET', '/rftw4')) || {}; const L = Object.entries(d).filter(([, v]) => v && v.f).sort((a, b) => b[1].f - a[1].f || a[1].ts - b[1].ts).slice(0, 10); const el = $('#w2TwRk'); if (el) el.innerHTML = L.length ? L.map(([id, v], i) => `<div style="display:flex;justify-content:space-between;padding:2px 0;${id === SV.myCh ? 'color:#ffd54a' : ''}"><span>${i + 1}. ${v.t} <small style="opacity:.6">Lv.${v.lv}</small></span><b>${v.f}층</b></div>`).join('') : '아직 기록이 없어요. 첫 기록의 주인공이 되어 보세요!'; } catch (e) { const el = $('#w2TwRk'); if (el) el.textContent = '순위를 불러오지 못했어요'; } }
 const W2DXS = d => d.boss ? [[1, '등록', .005], [10, '숙련', .005]] : [[1, '등록', .001], [100, '숙련', .002], [500, '달인', .003]]; /* [처치 수, 단계, 오르는 양] */
 function w2McolB(R_) { const c = R_.mcol || {}; let b = 0; for (const [, , ks] of W2DXM) { let all = 1; for (const k of ks) { const n = c[k] | 0; if (!n) { all = 0; continue; } for (const [t, , v] of W2DXS(W2MON[k])) if (n >= t) b += v; } if (all) b += .01; } return b; }
 function w2PcolB(R_) { const ps = R_.pets || {}; let b = 0, n = 0; for (const k in ps) if (RPET[k]) { b += .002 * ((ps[k].g | 0) + 1); n++; } if (n >= Object.keys(RPET).length) b += .01; return b; }
@@ -4078,7 +4110,7 @@ function w2Mpo(S, manual) { const R_ = rpgSV(); if (S.dead) return; if (!(R_.mpo
 function w2Pot(S, manual) { const R_ = rpgSV(); if (S.dead) return; if (!R_.pot) { if (manual) w2Log(S, '🧪 물약이 없어요 — 상인 보로에게서 살 수 있어요', '#ffb0a0'); return; } if ((S.pcd || 0) > S.t) return; if (S.P.hp >= S.st.hpMax) { if (manual) w2Log(S, '체력이 가득해요', '#aaa'); return; } S.pcd = S.t + 1.2; R_.pot--; const h = Math.round(S.st.hpMax * .2); S.P.hp = Math.min(S.st.hpMax, S.P.hp + h); w2Fx(S, S.P.x, S.P.y, '🧪+' + h, '#7fe09a'); try { sfx('pot'); } catch (e) { } }
 function w2Hurt(S, d, from) { if (S.dead) return; const dm = Math.max(1, Math.round(d * 150 / (150 + S.st.def) * (S.guard > S.t ? .3 : 1))); S.P.hp -= dm; S.hitT = S.t; S.hurt = .18; w2Fx(S, S.P.x, S.P.y, '-' + dm, '#ff5a4a'); if (from && from.hp > 0 && !S.joy && !(S.P.tgt && (S.P.tgt.hp > 0 || S.P.tgt.npc)) && S.P.pathK !== 'tap' && !(S.manT > S.t)) { S.P.tgt = from; S.P.path = null; } /* 맞으면 반격 */ try { sfx('hurt'); } catch (e) { } if (S.P.hp <= 0) w2Die(S, from); }
 function w2Die(S, by) {
-  S.P.hp = 0; S.dead = true; S.P.path = null; S.P.tgt = null; const R_ = rpgSV(); let lost = 0; if (R_.lv >= 5) { lost = Math.round(rNeed(R_.lv) * .03); R_.xp = Math.max(0, R_.xp - lost); }
+  S.P.hp = 0; S.dead = true; S.P.path = null; S.P.tgt = null; const R_ = rpgSV(); let lost = 0; if (S.mk === 'tower' && S.tw) { S.tw.done = 2; } if (R_.lv >= 5 && S.mk !== 'tower') { lost = Math.round(rNeed(R_.lv) * .03); R_.xp = Math.max(0, R_.xp - lost); }
   if (by && by.pk) w2PkDrop(S, by); const d = $('#w2Die'); d.style.display = 'flex'; d.innerHTML = `<div>☠ 쓰러졌습니다</div><small style="font-size:12px;color:#ddd">${by && by.n ? by.n + '에게 당함' : ''}${lost ? ` · 경험치 -${lost}` : ' · Lv.5 전까지는 경험치를 잃지 않아요'}</small><button id="w2Rev" style="font:inherit;font-size:15px;padding:12px 26px;border-radius:24px;border:2px solid #d8b46a;background:#2a1a0a;color:#ffe0a8">마을에서 다시 시작</button>`;
   $('#w2Rev').onclick = () => { d.style.display = 'none'; S.dead = false; S.P.hp = S.st.hpMax; S.P.mp = S.st.mpMax; w2Enter(S, 'town'); }; w2Save(S, 1);
 }
@@ -4116,7 +4148,7 @@ function w2Tick(S, dt) {
     S.drops = S.drops.filter(d => !d.got && S.t - d.t0 < 90);
   }
   // 몬스터
-  for (const m of S.mons) w2MonTick(S, m, dt); try { w2EliteTick(S); } catch (e) { }
+  for (const m of S.mons) w2MonTick(S, m, dt); try { w2EliteTick(S); } catch (e) { } if (S.mk === 'tower') try { w2TwTick(S); } catch (e) { }
   // 투사체
   for (const p of S.pr) { const t = p.t, tx = p.me ? t.x : P.x, ty = p.me ? t.y : P.y, dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy), v = 11 * dt; if (d < v || d < .3) { p.done = 1; if (p.me) { if (t.hp > 0) w2HitMon(S, t, p.mul); } else w2Hurt(S, p.d, p.from); } else { p.x += dx / d * v; p.y += dy / d * v; } p.life = (p.life || 0) + dt; if (p.life > 3) p.done = 1; }
   S.pr = S.pr.filter(p => !p.done); S.fx = S.fx.filter(f => S.t - f.t0 < 1.1);
@@ -4131,7 +4163,7 @@ function w2AutoSk(S) { const as = rpgSV().w2.as || [], P = S.P, t = P.tgt && P.t
     if (s.t === 'mp') { if (P.mp < S.st.mpMax * .35) { w2Skill(S, i); return; } continue; }
     if (s.t === 'tfx') { if (!s.none && t && S.mons.filter(m => m.hp > 0 && Math.hypot(m.x - P.x, m.y - P.y) < 3).length >= 1) { w2Skill(S, i); return; } continue; }
     if (t && Math.hypot(t.x - P.x, t.y - P.y) < 7) { w2Skill(S, i); return; } } }
-function w2AutoBrain(S) { const P = S.P; const qk = w2QK(S), m = (qk && w2Nearest(S, 14, qk)) || w2Nearest(S, 9, null); if (m) { P.tgt = m; return; } const d = S.drops.find(d => Math.hypot(d.x - P.x, d.y - P.y) < 8); if (d) { w2GoTo(S, d.x, d.y); return; } const w = rpgSV().w2, q = W2Q[w.q]; const k = q && w.qs === 'go' && q.goal.t === 'kill' ? q.goal.m : null; const z = (S.zl || []).filter(z => !k || z.k === k).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y)); const zz = k && W2MON[k] && W2MON[k].boss ? S.bossZ : z[Math.floor(Math.random() * Math.min(2, z.length))]; if (zz) w2GoTo(S, zz.x + zz.w / 2, zz.y + zz.h / 2); }
+function w2AutoBrain(S) { const P = S.P; const qk = w2QK(S), m = (qk && w2Nearest(S, 14, qk)) || w2Nearest(S, 9, null); if (m) { P.tgt = m; return; } const d = S.drops.find(d => Math.hypot(d.x - P.x, d.y - P.y) < 8); if (d) { w2GoTo(S, d.x, d.y); return; } const k = null; const z = (S.zl || []).filter(z => !k || z.k === k).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y)); const zz = k && W2MON[k] && W2MON[k].boss ? S.bossZ : z[Math.floor(Math.random() * Math.min(2, z.length))]; if (zz) w2GoTo(S, zz.x + zz.w / 2, zz.y + zz.h / 2); }
 function w2MonTick(S, m, dt) {
   m.at += dt; m.hf = Math.max(0, m.hf - dt); const P = S.P, D = m.D;
   if (m.st === 'dead') { if (S.t > m.rsp) { Object.assign(m, { el: 0, esc: 0 }, w2MonNew(S, m.k, m.z)); } return; }
@@ -4150,7 +4182,7 @@ function w2Pick(S, d) { try { sfx((d.k === 'item' && (d.it.ra | 0) >= 2) || d.k 
 function w2QText(S) { const w = rpgSV().w2, q = W2Q[w.q]; if (!q) return ['📖 5장 완료', '다음 장은 업데이트로 이어져요', '#aaa']; const CHN = `[${q.ch || 1}장]`; const g = q.goal; if (w.qs === 'new') return [`${CHN} ${q.t}`, `▶ ${W2NPC[q.g].n}에게 말 걸기`, '#ffe8b0']; if (w.qs === 'ret') return [`${CHN} ${q.t}`, '✔ 완료! 눌러서 보상 받기', '#ffd54a']; if (g.t === 'talk') return [`${CHN} ${q.t}`, `▶ ${W2NPC[g.npc].n} 찾아가기`, '#ffe8b0']; return [`${CHN} ${q.t}`, `▶ ${(W2MAP[W2MON[g.m].map || 'cem'] || {}).n || ''}: ${W2MON[g.m].n} 처치 ${w.qc | 0}/${g.n}`, '#ffe8b0']; }
 function w2QGo(S, cont) {
   const w = rpgSV().w2, q = W2Q[w.q]; if (!q || S.tpc) return; if (w.qs === 'ret') { S.qChain = 1; return w2QDone(S); }
-  if (!cont) S.qChain = 1; if (w.qs === 'new' && S.qChain && w.auto) { w.qs = q.goal.t === 'talk' && q.goal.npc === q.g ? 'ret' : 'go'; w.qc = 0; w2Log(S, `📜 퀘스트 자동 수락: [${q.ch || 1}장] ${q.t} — ${q.say[q.say.length - 1]}`, '#ffe8b0'); w2Save(S, 1); if (w.qs === 'ret') return w2QDone(S); }
+  
   const npc = w.qs === 'new' ? q.g : q.goal.t === 'talk' ? q.goal.npc : null; S.qGo = 1; if (!cont) w2Log(S, '🧭 자동 이동', '#9fe0ff');
   if (npc) { if (S.mk !== 'town') { w2Enter(S, 'town'); return; } const n = S.npcs.find(x => x.k === npc); if (n) { if (Math.hypot(n.x - S.P.x, n.y - S.P.y) > 5) w2TpCast(S, n.n + ' 앞으로 순간이동', () => { w2Tp(S, n.x, n.y + 1.5); S.P.tgt = n; }); else S.P.tgt = n; } return; }
   // 사냥 퀘스트: 그 몬스터가 사는 맵으로 가서 자동 사냥 켜기
@@ -4164,7 +4196,7 @@ function w2QDone(S) {
   if (r.item != null) { const it = itemGen(1, 2 + w.q, r.item, 'w2'); R_.inv.push(it); got.push(`${w2Ic(w2ItIc(it), 16)} ${it.n}`); try { if (R_.autoEq !== false && rpgEqAuto(R_)) S.st = rpgStats(S.c); } catch (e) { } }
   w2Log(S, `🎁 보상: ${got.join(', ')}`, '#ffd54a'); w.q++; w.qs = 'new'; w.qc = 0; try { sfx('lvup'); } catch (e) { }
   if (r.end) { const nm = ['', '1장 「판통 마을의 밤」', '2장 「고블린의 습격」', '3장 「폐허의 저주」', '4장 「얼어붙은 호수」', '5장 「망각의 구덩이」'][r.end] || ''; S.ban = { t: `📖 ${nm} 완료!`, c: '#ffd54a', until: S.t + 5 }; try { chat('📡 AI특파원', `[속보] ${S.c.name}, 판통 마을 ${nm} 완료!`, '#ffd54a'); } catch (e) { } }
-  w2Save(S, 1); const nq = W2Q[w.q]; if (nq && (S.mk === 'town' || (S.qChain && w.auto)) && nq.g) setTimeout(() => { if (W2.S === S && !S.tpc) w2QGo(S, 1); }, 900);
+  w2Save(S, 1); S.qChain = 0; S.qGo = null; /* v2.14.0: 다음 퀘스트는 플레이어가 직접 받으러 감 */
 }
 function w2Talk(S, k) {
   if (k === 'gate' && S.qAuto) { const to = S.qAuto === true || S.qAuto === 1 ? 'cem' : S.qAuto; S.qAuto = 0; w2Log(S, `🌀 오벨리스크로 ${W2MAP[to].n}까지 이동`, '#9fe0ff'); w2Enter(S, to, W2MAP[to].arr); S.qGo = 1; setTimeout(() => { if (W2.S === S) w2QGo(S, 1); }, 400); return; }
@@ -4175,7 +4207,7 @@ function w2Talk(S, k) {
   else if (q && w.qs === 'ret' && (q.g === k || (q.goal.t === 'talk' && q.goal.npc === k))) return w2QDone(S);
   else { lines = [{ mina: '판통 마을은 안전지대예요. 싸움이 없고 체력이 빨리 차요.', cap: '묘지 쪽 기운이 심상치 않소. 조심하시오.', shop: '체력 물약 한 개에 120밧! 몇 개 줄까?', smith: '장비를 더 세게 만들고 싶나? 내 망치에 맡겨 보게.', bank: '맡긴 물건은 잃어버릴 일이 없지요. 무엇을 맡기시겠어요?', gate: '오벨리스크가 빛난다. 어디로 이동할까?' }[k]]; }
   if (k === 'shop') btn.push(['상점 열기', () => w2Shop(S)], ['팔기', () => w2Shop(S, 'sell')]);
-  if (k === 'cap') btn.push(['📋 사냥 의뢰판', () => w2Bounty(S)]); if (k === 'smith') btn.push(['강화하기', () => w2Smith(S)]); if (k === 'bank') btn.push(['창고 열기', () => w2Bank(S)]);
+  if (k === 'cap') btn.push(['📋 사냥 의뢰판', () => w2Bounty(S)]); if (k === 'gate') btn.push([`🗼 무한의 탑 (${((rpgSV().tw || {}).best | 0) + 1}층 도전)`, () => w2Tower(S)]); if (k === 'smith') btn.push(['강화하기', () => w2Smith(S)]); if (k === 'bank') btn.push(['창고 열기', () => w2Bank(S)]);
   if (k === 'gate') for (const [mk2, D2] of Object.entries(W2MAP)) if (D2.arr) { const ok = rpgSV().lv >= D2.lv; btn.push([ok ? `${D2.n} (Lv.${D2.lv}~)` : `🔒 ${D2.n} (Lv.${D2.lv})`, () => { if (!ok) { w2Log(S, `🔒 ${D2.n}은(는) Lv.${D2.lv}부터 갈 수 있어요`, '#aaa'); return; } w2TpCast(S, `${D2.n}(으)로 순간이동`, () => w2Enter(S, mk2, D2.arr)); }]); }
   btn.push(['닫기', () => { }]); let i = 0;
   const show = () => { const last = i >= lines.length - 1; d.style.display = 'block'; d.innerHTML = `<div style="display:flex;gap:10px;align-items:flex-start"><canvas id="w2NpcP" width="64" height="72" style="width:64px;height:72px;border:2px solid #8a6a3a;border-radius:4px;background:#0a0604;flex:none"></canvas><div style="flex:1"><b style="color:#e8c87a;letter-spacing:1px">${N.n}</b> <small style="opacity:.6">${N.role}</small><div style="margin-top:4px;font-size:14px;line-height:1.5">${lines[i] || ''}</div></div></div><div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px">${last ? btn.map((b, j) => `<button data-b="${j}" style="font:inherit;padding:8px 14px;border-radius:6px;border:1px solid #b8924a;background:${j === 0 ? '#5a3a10' : '#1a120a'};color:#ffe0a8">${b[0]}</button>`).join('') : '<button data-n="1" style="font:inherit;padding:8px 18px;border-radius:6px;border:1px solid #b8924a;background:#5a3a10;color:#ffe0a8">다음 ▶</button>'}</div>`;
@@ -4490,7 +4522,7 @@ function w2QLog(S) { const w = rpgSV().w2, CHN = ['', '1장 「판통 마을의 
     const done = i < w.q, cur = i === w.q, g = q.goal, prog = cur && w.qs === 'go' && g.t === 'kill' ? ` ${w.qc | 0}/${g.n}` : ''; h += `<div style="display:flex;gap:8px;align-items:center;padding:5px 4px;${cur ? 'background:#2a1c0a;border:1px solid #b8924a;border-radius:4px' : ''};opacity:${done ? .55 : i > w.q ? .4 : 1}">${w2Ic(done ? 224 : cur ? 72 : 226, 26)}<div style="flex:1;font-size:12.5px"><b style="color:${cur ? '#ffd54a' : '#e8dcc8'}">${i > w.q + 1 ? '???' : q.t}</b>${cur ? `<small style="color:#9fe0ff">${prog} · ${w.qs === 'ret' ? '보고하러 가기' : w.qs === 'new' ? '받으러 가기' : '진행 중'}</small>` : done ? ' <small style="color:#7fe09a">완료</small>' : ''}<br><small style="opacity:.7">${i > w.q + 1 ? '' : q.tip || ''}</small></div></div>`; });
   const p = w2Win(S, '퀘스트', 224, h + `<div style="display:flex;justify-content:space-between;gap:6px;margin-top:10px">${w2Btn('id="w2QBq"', '📋 사냥 의뢰판' + (w2BqText() ? ' (진행 중)' : ''), '#10243a')}${w2Btn('id="w2QGo2"', '▶ 현재 퀘스트로 자동 이동', '#3a2a08')}</div>`); $('#w2QGo2').onclick = () => { p.style.display = 'none'; w2QGo(S); }; $('#w2QBq').onclick = () => w2Bounty(S); }
 // ----- 지도 -----
-function w2Map(S) { const p = w2Win(S, '지도 · ' + W2MAP[S.mk].n, 225, `<canvas id="w2BigMap" width="640" height="420" style="width:100%;max-height:70vh;background:#05040a;border:1px solid #4a3418"></canvas><div style="font-size:11.5px;opacity:.75;margin-top:6px">⚪ 나 · 🟡 NPC/보스 · 🔵 출입구 · 🟢 멤버 · 🔴 몬스터</div><div style="margin-top:8px;font-size:12px;color:#e8c87a">✨ 순간이동 (누르면 바로 이동)</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">${Object.entries(W2MAP).map(([k, D]) => { const ok = !D.lv || rpgSV().lv >= D.lv; return `<button data-tp="${k}" style="font:inherit;font-size:12px;padding:6px 9px;border-radius:6px;border:1px solid ${ok ? '#8a6a3a' : '#333'};background:${k === S.mk ? '#3a2a10' : '#140e06'};color:${ok ? '#f0d8a8' : '#666'}">${ok ? '' : '🔒 '}${D.n}${D.lv ? ` <small>Lv.${D.lv}</small>` : ''}</button>`; }).join('')}</div>`);
+function w2Map(S) { const p = w2Win(S, '지도 · ' + W2MAP[S.mk].n, 225, `<canvas id="w2BigMap" width="640" height="420" style="width:100%;max-height:70vh;background:#05040a;border:1px solid #4a3418"></canvas><div style="font-size:11.5px;opacity:.75;margin-top:6px">⚪ 나 · 🟡 NPC/보스 · 🔵 출입구 · 🟢 멤버 · 🔴 몬스터</div><div style="margin-top:8px;font-size:12px;color:#e8c87a">✨ 순간이동 (누르면 바로 이동)</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">${Object.entries(W2MAP).filter(([, D]) => !D.tower).map(([k, D]) => { const ok = !D.lv || rpgSV().lv >= D.lv; return `<button data-tp="${k}" style="font:inherit;font-size:12px;padding:6px 9px;border-radius:6px;border:1px solid ${ok ? '#8a6a3a' : '#333'};background:${k === S.mk ? '#3a2a10' : '#140e06'};color:${ok ? '#f0d8a8' : '#666'}">${ok ? '' : '🔒 '}${D.n}${D.lv ? ` <small>Lv.${D.lv}</small>` : ''}</button>`; }).join('')}</div>`);
   p.querySelectorAll('[data-tp]').forEach(b => b.onclick = () => { const k = b.dataset.tp, D = W2MAP[k]; if (D.lv && rpgSV().lv < D.lv) { w2Log(S, `🔒 ${D.n}은(는) Lv.${D.lv}부터 갈 수 있어요`, '#aaa'); return; } p.style.display = 'none'; if (k === S.mk) { w2TpCast(S, '입구로 순간이동', () => w2Tp(S, ...(D.arr || D.spawn))); return; } w2TpCast(S, `${D.n}(으)로 순간이동`, () => w2Enter(S, k, D.arr || D.spawn)); });
   const cv = $('#w2BigMap'), x = cv.getContext('2d'), M = S.M, W = cv.width, H = cv.height, k = Math.min(W / (M.w + M.h), H / ((M.w + M.h) / 2)) * .96, ox = W / 2 - (M.w - M.h) / 2 * k, oy = (H - (M.w + M.h) / 2 * k) / 2, pr = (a, b) => [ox + (a - b) * k, oy + (a + b) / 2 * k];
   for (let j = 0; j < M.h; j++) for (let i = 0; i < M.w; i++) { const t = j * M.w + i; if (!M.bg[t]) continue; const [px, py] = pr(i, j); x.fillStyle = M.col[t] ? (M.col[t] === 2 ? '#14283a' : '#2a2018') : (W2MAP[S.mk].safe ? '#4a5a34' : '#3a3a2a'); x.fillRect(px - k / 2, py, k + .6, k / 2 + .6); }
@@ -4498,9 +4530,9 @@ function w2Map(S) { const p = w2Win(S, '지도 · ' + W2MAP[S.mk].n, 225, `<canv
   for (const m of S.mons) if (m.hp > 0) dot(m.x, m.y, m.D.boss ? '#ffd54a' : '#e03a3a', m.D.boss ? 5 : 2.4, m.D.boss ? m.n : ''); for (const e of M.ev) if (W2EVT[e.to]) dot(e.x + e.w / 2, e.y + e.h / 2, '#5ab0ff', 5, W2MAP[W2EVT[e.to]] ? W2MAP[W2EVT[e.to]].n : ''); for (const n of S.npcs) dot(n.x, n.y, '#ffe8b0', 4, n.n.split(' ').pop()); for (const q of Object.values(S.rp)) if (q.hp > 0) dot(q.x, q.y, w2InPt(S, q.id) ? '#4aa8ff' : '#3dff7a', 4, q.n); dot(S.P.x, S.P.y, '#fff', 5, '나'); }
 // ----- 메뉴 -----
 function w2Menu(S) { const it = (id, ic, t) => `<button id="${id}" style="font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:1px solid #5a4020;border-radius:6px;background:radial-gradient(circle at 50% 30%,#2a1c0c,#0c0804);color:#e8d0a0;font-size:12px">${w2Ic(ic, 40)}${t}</button>`;
-  const body = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px">${it('w2M_inv', 30, '인벤토리')}${it('w2M_q', 224, '퀘스트')}${it('w2M_map', 225, '지도')}${it('w2M_trf', 29, '변신')}${it('w2M_dex', 224, '도감')}${it('w2M_more', 28, '경매장')}${it('w2M_snd', 6, '소리 켜기/끄기')}${it('w2M_fs', 16, '전체 화면')}${it('w2M_cr', 43, '제작자 표기')}${it('w2M_ga', 29, '뽑기')}${it('w2M_pet', 31, '펫')}${it('w2M_dol', 31, '동료')}${it('w2M_cl', 31, '혈맹')}${it('w2M_gr', 29, '승급·각성·판매')}${it('w2M_sk', 2, '스킬')}${it('w2M_ch', 31, '능력치·캐릭터 정보')}${it('w2M_ps', 225, '절전 모드')}${it('w2M_out', 226, '게임 나가기')}</div><div style="font-size:11px;opacity:.6;margin-top:10px">판통 월드 v${W2V} · 채팅창을 누르면 전체·맵·파티 채팅 · 멤버를 누르면 파티 초대 · AUTO를 켜면 스킬도 자동 사용(스킬 위 「자동」으로 끌 수 있음) · 지도에서 사냥터 순간이동 · 🌙 절전 모드 · 레벨이 오르면 열려요: Lv.3 두 번째 기술, Lv.10 변신·고블린 야영지, Lv.15 고블린 동굴, Lv.20 폭풍바위 폐허, Lv.30 얼어붙은 쿠우마 호수</div>`;
+  const body = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px">${it('w2M_inv', 30, '인벤토리')}${it('w2M_q', 224, '퀘스트')}${it('w2M_map', 225, '지도')}${it('w2M_trf', 29, '변신')}${it('w2M_dex', 224, '도감')}${it('w2M_tw', 225, '무한의 탑')}${it('w2M_more', 28, '경매장')}${it('w2M_snd', 6, '소리 켜기/끄기')}${it('w2M_fs', 16, '전체 화면')}${it('w2M_cr', 43, '제작자 표기')}${it('w2M_ga', 29, '뽑기')}${it('w2M_pet', 31, '펫')}${it('w2M_dol', 31, '동료')}${it('w2M_cl', 31, '혈맹')}${it('w2M_gr', 29, '승급·각성·판매')}${it('w2M_sk', 2, '스킬')}${it('w2M_ch', 31, '능력치·캐릭터 정보')}${it('w2M_ps', 225, '절전 모드')}${it('w2M_out', 226, '게임 나가기')}</div><div style="font-size:11px;opacity:.6;margin-top:10px">판통 월드 v${W2V} · 채팅창을 누르면 전체·맵·파티 채팅 · 멤버를 누르면 파티 초대 · AUTO를 켜면 스킬도 자동 사용(스킬 위 「자동」으로 끌 수 있음) · 지도에서 사냥터 순간이동 · 🌙 절전 모드 · 레벨이 오르면 열려요: Lv.3 두 번째 기술, Lv.10 변신·고블린 야영지, Lv.15 고블린 동굴, Lv.20 폭풍바위 폐허, Lv.30 얼어붙은 쿠우마 호수</div>`;
   const p = w2Win(S, '메뉴', 28, body), on = (id, f) => { const b = document.getElementById(id); if (b) b.onclick = f; };
-  on('w2M_inv', () => w2Bag(S)); on('w2M_q', () => w2QLog(S)); on('w2M_map', () => w2Map(S)); on('w2M_trf', () => w2Trf(S)); on('w2M_more', () => w2Lobby(S, 'auc')); on('w2M_dex', () => w2Dex(S));
+  on('w2M_inv', () => w2Bag(S)); on('w2M_q', () => w2QLog(S)); on('w2M_map', () => w2Map(S)); on('w2M_trf', () => w2Trf(S)); on('w2M_more', () => w2Lobby(S, 'auc')); on('w2M_dex', () => w2Dex(S)); on('w2M_tw', () => w2Tower(S));
   on('w2M_snd', () => { const R_ = rpgSV(); R_.sfx = R_.sfx === false; w2Log(S, R_.sfx === false ? '소리 끔' : '소리 켬'); p.style.display = 'none'; });
   on('w2M_fs', () => { try { const el = $('#w2Box'); if (!document.fullscreenElement) el.requestFullscreen({ navigationUI: 'hide' }).catch(() => { }); else document.exitFullscreen(); } catch (e) { } p.style.display = 'none'; });
   on('w2M_cr', () => w2Win(S, '제작자 표기', 43, `<div style="font-size:12.5px;line-height:1.7">캐릭터·몬스터·NPC·맵·아이템 아이콘 그림: <b>Flare</b> 게임 아트<br>© 2010-2013 Clint Bellanger 및 Flare 기여자들<br>라이선스: CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0)<br>원본: github.com/flareteam/flare-game<br><br>게임에 맞게 크기를 줄이고 한데 모아 다시 저장했습니다. 바꾼 그림도 같은 CC BY-SA 3.0 조건으로 공개합니다.</div>`));
@@ -4537,7 +4569,7 @@ function w2Trf(S, edit) { const R_ = rpgSV(); R_.w2.tq = R_.w2.tq || [];
   p.querySelectorAll('[data-tq]').forEach(b => b.onclick = () => { const id = b.dataset.tq; if (edit != null) { R_.w2.tq[edit] = id; w2Save(S, 1); w2TQDraw(S); return w2Trf(S, Math.min(2, edit + 1)); } w2TfSet(S, id); w2Trf(S); });
   p.querySelectorAll('[data-tmg]').forEach(b => b.onclick = () => rpgMergeRun(R_, +b.dataset.tmg, false, re)); }
 W2.f = { w2Kill, w2Dex, w2McolB, w2DolGa, w2Dols, w2ClPoll, w2Grow };
-W2.f.w2EliteTick = w2EliteTick; W2.f.w2Bounty = w2Bounty; W2.f.w2BqTake = w2BqTake;
+W2.f.w2EliteTick = w2EliteTick; W2.f.w2TwStart = w2TwStart; W2.f.w2Tower = w2Tower; W2.f.w2Bounty = w2Bounty; W2.f.w2BqTake = w2BqTake;
 window.__W2 = W2; window.w2Open = w2Open;
 
 })();
