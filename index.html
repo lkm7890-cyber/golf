@@ -2820,7 +2820,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.3.4';
+const VERSION = 'v2.3.5';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3554,7 +3554,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.3.4', W2A = 'rpg2/', W2AV = '4'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.3.5', W2A = 'rpg2/', W2AV = '4'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
@@ -3831,10 +3831,10 @@ function w2Tick(S, dt) {
     if (!mv && P.path && P.path.length) { const [gx, gy] = P.path[0], dx = gx - P.x, dy = gy - P.y, d = Math.hypot(dx, dy); if (!P.pg || P.pg.w !== P.path[0] || d < P.pg.d - .1) P.pg = { w: P.path[0], d, t: S.t }; else if (S.t - P.pg.t > 1.2) { P.path = null; P.pg = null; } /* 1.2초 동안 못 다가가면 경로 포기 */
       if (P.path) { if (d < (P.path.length === 1 ? .3 : .15)) { P.path.shift(); if (!P.path.length) P.path = null; } else mv = [dx / d, dy / d]; } }
     if (!P.path) { if (P.pathK === 'tap') S.manT = S.t + 4; P.pathK = null; } if (S.joy) S.manT = S.t + 4;
-    if (mv) { const l = Math.hypot(mv[0], mv[1]); if (l > 0) { const st = spd * dt * Math.min(1, l), nx = P.x + mv[0] / l * st, ny = P.y + mv[1] / l * st; if (w2Free(M, nx, ny)) { P.x = nx; P.y = ny; } else if (w2Free(M, nx, P.y)) P.x = nx; else if (w2Free(M, P.x, ny)) P.y = ny; else if (P.path) P.path = null; const d2 = w2Dir(mv[0], mv[1]); if (d2 >= 0) P.dir = d2; if (P.an !== 'atk' || P.at > .3) P.an = 'run'; } }
+    if (mv) { const l = Math.hypot(mv[0], mv[1]); if (l > 0) { const st = spd * dt * Math.min(1, l), nx = P.x + mv[0] / l * st, ny = P.y + mv[1] / l * st; if (w2Free(M, nx, ny)) { P.x = nx; P.y = ny; } else if (w2Free(M, nx, P.y)) P.x = nx; else if (w2Free(M, P.x, ny)) P.y = ny; else if (P.path) P.path = null; const d2 = w2Dir(mv[0], mv[1]); if (d2 >= 0 && d2 !== P.dir) { if (S.joy || P.an !== 'run') P.dir = d2; else if (S.dirW !== d2) { S.dirW = d2; S.dirT = S.t; } else if (S.t - S.dirT > .12) P.dir = d2; } if (P.an !== 'atk' || P.at > .3) P.an = 'run'; } }
     else if (P.an === 'run') P.an = 'stance';
     P.cd -= dt; if (P.hitAt && S.t >= P.hitAt) { const ht = P.hitT; P.hitAt = 0; if (ht && ht.hp > 0) { if (w2Rng(S.j) > 2) S.pr.push({ x: P.x, y: P.y, t: ht, mul: 1, me: 1, c: S.j === 'ej' ? '#e8e0c0' : '#9fd0ff' }); else { w2HitMon(S, ht, 1); S.slash = { t0: S.t, d: P.dir }; } } }
-    P.at += dt; if (P.an === 'atk' && P.at > .45) P.an = mv ? 'run' : 'stance';
+    P.at += dt * (P.an === 'run' ? w2RunRate(rpgSV().trf, spd) : 1); if (P.an === 'atk' && P.at > .45) P.an = mv ? 'run' : 'stance';
     // 맵 이동 (출입구)
     for (const e of M.ev) if (W2EVT[e.to] && P.x >= e.x - .2 && P.x <= e.x + e.w + .2 && P.y >= e.y - .2 && P.y <= e.y + e.h + .2) { const to = W2EVT[e.to]; w2Log(S, `🚪 ${W2MAP[to].n}(으)로 이동`, '#9fe0ff'); w2Enter(S, to, [e.tx + .5, e.ty + .5]); if (S.qGo) setTimeout(() => { if (W2.S === S) w2QGo(S, 1); }, 500); return; }
     // 회복·자동 물약
@@ -4002,7 +4002,7 @@ function w2NetOn(S, k, d) {
   const K = (d.k || {})[me] || {}, kd = {}; for (const [kk, v] of Object.entries(K)) { kd[kk] = null; if (S.rfSeen[kk] || !v) continue; S.rfSeen[kk] = 1; if (now - (v.t || 0) < 20000) w2PkWin(S, v.v, !!v.c); } if (Object.keys(kd).length) nreq('PATCH', '/rf/' + k + '/k/' + me, kd).catch(() => { });
 }
 function w2NetTick(S, dt) {
-  const now = performance.now(); for (const [id, q] of Object.entries(S.rp)) { if (now - (q.rt || now) > 8000) { if (S.P.tgt === q) S.P.tgt = null; delete S.rp[id]; continue; } const dx = q.nx - q.x, dy = q.ny - q.y, d = Math.hypot(dx, dy); if (d > 4) { q.x = q.nx; q.y = q.ny; } else { const f = Math.min(1, dt * 7); q.x += dx * f; q.y += dy * f; } q.an = q.an2 || (d > .05 ? 'run' : 'stance'); q.at = (q.at || 0) + dt; q.hf = Math.max(0, (q.hf || 0) - dt); }
+  const now = performance.now(); for (const [id, q] of Object.entries(S.rp)) { if (now - (q.rt || now) > 8000) { if (S.P.tgt === q) S.P.tgt = null; delete S.rp[id]; continue; } const dx = q.nx - q.x, dy = q.ny - q.y, d = Math.hypot(dx, dy); if (d > 4) { q.x = q.nx; q.y = q.ny; } else { const f = Math.min(1, dt * 7); q.x += dx * f; q.y += dy * f; } q.an = q.an2 === 'run' && d < .03 && now - (q.rt || 0) > 700 ? 'stance' : (q.an2 || (d > .05 ? 'run' : 'stance')); q.at = (q.at || 0) + dt * (q.an === 'run' ? w2RunRate(q.tf, 3.5) : 1); q.hf = Math.max(0, (q.hf || 0) - dt); }
   if (!S.nk || !rfOk() || !SV.myCh) return; S.npT -= dt; if (S.npT > 0) return; S.npT = .5; const R_ = rpgSV(); nreq('PUT', '/rf/' + S.nk + '/p/' + SV.myCh, { x: +S.P.x.toFixed(2), y: +S.P.y.toFixed(2), hp: S.dead ? 0 : Math.max(0, Math.round(S.P.hp)), hm: S.st.hpMax, df: Math.round(S.st.def || 0), lv: R_.lv | 0, j: S.j, tf: R_.trf || '', dr: S.P.dir, an: S.P.an, c: R_.chao || 0, t: Date.now() }).catch(() => { });
 }
 function w2PvpHit(S, q, mul) { if (W2MAP[S.mk].safe || !S.nk || !rfOk() || w2InPt(S, q.id)) return; const [d, cr] = w2Dmg(S, mul || 1); nreq('POST', '/rf/' + S.nk + '/h/' + q.id, { f: SV.myCh, d, cr: cr ? 1 : 0, t: Date.now() }).catch(() => { }); const est = Math.max(1, Math.min(Math.round((q.max || 1) * RPV.cap), Math.round(d * RPV.k * 150 / (150 + (q.df || 0))))); w2Dps(S, est); q.hf = .15; w2Fx(S, q.x, q.y, (cr ? '💥' : '') + est, cr ? '#ffd54a' : '#fff', cr); try { sfx(cr ? 'crit' : 'hit'); } catch (e) { } S.npT = Math.min(S.npT, .1); }
@@ -4188,6 +4188,7 @@ const W2TF = { wolf: ['e_minotaur', 1.05, 'sepia(.6) brightness(.85)'], bat: ['e
 function w2TfOf(trf) { if (!trf || typeof trf !== 'string') return null; const [f, g] = trf.split(':'), D = W2TF[f]; if (!D) return null; if (!W2.js[D[0]]) { w2Json(D[0]).catch(() => { }); w2Img(D[0]); } return { k: D[0], sc: D[1], fl: D[2], g: +g || 0, f }; }
 function w2DrawTf(x, S, tf, an, at, dir, cx, cy, o) { x.save(); try { if (tf.fl && 'filter' in x) x.filter = tf.fl; } catch (e) { } const ok = w2Spr(x, S, tf.k, an || 'stance', at || 0, dir, cx, cy, Object.assign({}, o, { sc: tf.sc })); x.restore(); return ok; }
 function w2TfRing(x, S, tf, cx, cy) { const c = TRG[tf.g] ? TRG[tf.g][1] : '#ccc', Z = S.Z; x.save(); x.strokeStyle = c; x.globalAlpha = .55 + .25 * Math.sin(S.t * 3); x.lineWidth = 2; x.shadowColor = c; x.shadowBlur = 8; x.beginPath(); x.ellipse(cx, cy, 24 * Z, 11 * Z, 0, 0, 6.29); x.stroke(); x.restore(); }
+function w2RunRate(trf, spd) { const tf = w2TfOf(trf); return 1.3 * (spd / 3.5) / (tf ? tf.sc : 1); }
 function w2Dps(S, d) { (S.dpsL = S.dpsL || []).push([S.t, d]); if (S.dpsL.length > 200) S.dpsL.shift(); }
 window.addEventListener('popstate', () => { const p = document.getElementById('w2Pnl'); if (p && p.style.display === 'block') p.style.display = 'none'; }); /* 휴대폰 뒤로가기로 가방·메뉴 닫기 */
 // ----- 변신 창: 판통 월드 위에 바로 뜸 (옛 로비로 가지 않음) -----
