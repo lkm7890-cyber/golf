@@ -1,1 +1,1 @@
-{"fw": 131, "fh": 129, "ax": 65, "ay": 99, "an": {"stance": {"n": 8, "dur": 1600, "type": "looped", "row": 0}, "run": {"n": 8, "dur": 533, "type": "looped", "row": 8}, "atk": {"n": 8, "dur": 1066, "type": "play_once", "row": 16}, "die": {"n": 8, "dur": 1066, "type": "back_forth", "row": 24}}}
+{"fw":131,"fh":129,"ax":65,"ay":99,"an":{"stance":{"n":8,"dur":1600,"type":"looped","row":0},"run":{"n":16,"dur":533,"type":"looped","row":8},"atk":{"n":8,"dur":1066,"type":"play_once","row":16},"die":{"n":8,"dur":1066,"type":"back_forth","row":24}}}
