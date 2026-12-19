@@ -1,1 +1,1 @@
-{"fw": 131, "fh": 128, "ax": 64, "ay": 104, "an": {"stance": {"n": 4, "dur": 800, "type": "back_forth", "row": 0}, "run": {"n": 8, "dur": 533, "type": "looped", "row": 8}, "atk": {"n": 4, "dur": 400, "type": "play_once", "row": 16}}}
+{"fw":131,"fh":128,"ax":64,"ay":104,"an":{"stance":{"n":4,"dur":800,"type":"back_forth","row":0},"run":{"n":16,"dur":533,"type":"looped","row":8},"atk":{"n":4,"dur":400,"type":"play_once","row":16}}}
