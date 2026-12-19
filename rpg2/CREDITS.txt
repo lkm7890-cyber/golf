@@ -1,0 +1,9 @@
+판통 월드 그림 출처 (Art credits)
+
+캐릭터·몬스터·NPC·맵 타일 그림은 Flare 게임의 아트를 사용했습니다.
+Flare art © 2010-2013 Clint Bellanger and Flare contributors
+License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0/
+Source: https://github.com/flareteam/flare-game
+
+이 폴더의 그림은 원본을 줄이고 한 장으로 모아(아틀라스) 다시 저장한 것입니다.
+바꾼 그림도 같은 CC BY-SA 3.0 조건으로 공개합니다.
