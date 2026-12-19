@@ -3593,7 +3593,7 @@ function w2Skills(j) { const L = (ASK[j] || []).filter(s => W2SKT[s.t]); const d
 
 // ----- 에셋 불러오기 -----
 function w2Img(k) { if (!W2.img[k]) { const im = new Image(); im.src = W2A + k + '.webp?v=' + W2V; W2.img[k] = im; } return W2.img[k]; }
-async function w2Json(k) { if (!W2.js[k]) { const r = await fetch(W2A + k + '.json?v=' + W2V); if (!r.ok) throw new Error(k); W2.js[k] = await r.json(); } return W2.js[k]; }
+async function w2Json(k) { if (!W2.js[k]) { const r = await fetch(W2A + k + '.json?v=' + W2V); if (!r.ok) throw new Error(k + ' ' + r.status); W2.js[k] = await r.json(); } return W2.js[k]; }
 async function w2Load(job) {
   const ks = ['h_' + job, 'e_zombie', 'e_skeleton', 'e_skeleton_archer', 'e_zombie_dark', 'e_skeleton_knight_boss', ...Object.values(W2NPC).map(n => n.a)];
   const [mp] = await Promise.all([w2Json('maps'), ...ks.map(k => w2Json(k))]); W2.as = mp; w2Img('tiles');
@@ -3624,7 +3624,7 @@ async function w2Open() {
   const c = CH.find(x => x.id === SV.myCh); if (!c) return; const R_ = rpgSV(); if (!R_.job) { rpgOpen(); return; }
   let o = $('#w2Box'); if (!o) { o = document.createElement('div'); o.id = 'w2Box'; o.style.cssText = 'position:fixed;inset:0;z-index:99;background:#05060a;color:#eee;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:inherit'; document.body.appendChild(o); }
   o.style.display = 'block'; o.innerHTML = `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:radial-gradient(circle,#1a1420,#05060a)"><div style="font-size:22px;color:#d8b46a;letter-spacing:3px;text-shadow:0 0 12px #8a5a1a">판통 마을</div><div id="w2Ld" style="font-size:13px;opacity:.8">그림을 불러오는 중… (처음 한 번은 몇 초 걸려요)</div><div style="width:200px;height:4px;background:#222"><div style="width:60%;height:4px;background:#d8b46a;animation:w2ld 1.2s infinite alternate"></div></div><style>@keyframes w2ld{from{margin-left:0}to{margin-left:40%}}</style></div>`;
-  const job = rpgJob(c.id); try { W2.loading = W2.loading || w2Load(job); await W2.loading; } catch (e) { W2.loading = null; o.innerHTML = `<div style="padding:40px;text-align:center">그림을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 들어와 주세요.<br><br><button id="w2X0" style="font:inherit;padding:10px 20px">닫기</button></div>`; $('#w2X0').onclick = w2Close; return; }
+  const job = rpgJob(c.id); try { W2.loading = W2.loading || w2Load(job); await W2.loading; } catch (e) { W2.loading = null; o.innerHTML = `<div style="padding:40px;text-align:center">그림을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 들어와 주세요.<br><small style="opacity:.5">${String(e && e.message || e).slice(0, 120)}</small><br><br><button id="w2X0" style="font:inherit;padding:10px 20px">닫기</button></div>`; $('#w2X0').onclick = w2Close; return; }
   try { cancelAnimationFrame(RAF); if (RS) { try { rfLeave(RS); } catch (e) { } RS = null; } } catch (e) { }
   const st = rpgStats(c), w = R_.w2 = R_.w2 || { q: 0, qs: 'new', qc: 0, auto: false, ap: 50 };
   const S = W2.S = { c, j: job, st, t: 0, mk: '', M: null, P: { x: 0, y: 0, dir: 7, an: 'stance', at: 0, hp: st.hpMax, mp: st.mpMax, cd: 0, path: null }, mons: [], npcs: [], drops: [], fx: [], pr: [], rp: {}, sk: w2Skills(job), skc: [0, 0], buf: 0, log: [], last: 0, hitT: -9, dead: false, Z: 1 };
