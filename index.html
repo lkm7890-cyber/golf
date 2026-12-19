@@ -2826,7 +2826,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.11.0';
+const VERSION = 'v2.11.1';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3560,7 +3560,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.11.0', W2A = 'rpg2/', W2AV = '6'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.11.1', W2A = 'rpg2/', W2AV = '6'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
@@ -3810,7 +3810,7 @@ function w2HitMon(S, m, mul) {
 }
 function w2Kill(S, m) { S.kc = (S.kc | 0) + 1; try { w2DexKill(S, m); } catch (e) { }
   m.hp = 0; m.st = 'dead'; m.an = 'die'; m.at = 0; m.rsp = S.t + (m.D.boss ? 300 : 14 + Math.random() * 8); if (S.P.tgt === m) S.P.tgt = null;
-  const pn = Math.min(3, Object.keys(S.rp).filter(id => w2InPt(S, id) && Math.hypot(S.rp[id].x - m.x, S.rp[id].y - m.y) < 15).length), xp = Math.max(1, Math.round(rNeed(m.lv) / 22 / (1 + Math.pow(m.lv / 10, 2.4)) * m.D.xpk * (1 + .2 * pn) * w2ClXp(S))); /* v2.11.0 리니지식: 같은 레벨 몬스터 Lv.10 약 44마리, Lv.20 약 140마리, Lv.40 약 640마리에 1레벨 */ try { const lv0 = rpgSV().lv; rpgXp(xp); w2Fx(S, m.x, m.y - .2, '+' + xp + ' EXP' + (pn ? ' 🤝' : ''), '#9fe0ff'); if (rpgSV().lv > lv0) w2LvUp(S); } catch (e) { }
+  const pn = Math.min(3, Object.keys(S.rp).filter(id => w2InPt(S, id) && Math.hypot(S.rp[id].x - m.x, S.rp[id].y - m.y) < 15).length), xp = Math.max(1, Math.round(rNeed(m.lv) / 22 / (1 + 1.75 * Math.pow(m.lv / 10, 2.4)) * m.D.xpk * (1 + .2 * pn) * w2ClXp(S))); /* v2.11.1 리니지식: 솔로 AUTO 한 마리 4초 기준 Lv.1→50 약 30시간 (Lv.20 한 레벨 약 15분, Lv.40 약 73분) */ try { const lv0 = rpgSV().lv; rpgXp(xp); w2Fx(S, m.x, m.y - .2, '+' + xp + ' EXP' + (pn ? ' 🤝' : ''), '#9fe0ff'); if (rpgSV().lv > lv0) w2LvUp(S); } catch (e) { }
   const R = Math.random, J = rpgSV().job; if (R() < .72) S.drops.push({ k: 'gold', v: Math.round((8 + m.lv * 10) * (1 + R()) * (J === 'du' ? 1.15 : 1) * (m.D.boss ? 30 : 1)), x: m.x + (R() - .5) * .6, y: m.y + (R() - .5) * .6, t0: S.t });
   if (R() < (m.D.boss ? 1 : .06)) S.drops.push({ k: 'mpo', v: m.D.boss ? 10 : 1, x: m.x + (R() - .5) * .8, y: m.y + (R() - .5) * .8, t0: S.t });
   if (R() < (m.D.boss ? 1 : .1)) S.drops.push({ k: 'pot', v: m.D.boss ? 20 : 1 + (R() < .3 ? 1 : 0), x: m.x + (R() - .5) * .8, y: m.y + (R() - .5) * .8, t0: S.t });
