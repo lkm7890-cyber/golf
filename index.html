@@ -2826,7 +2826,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.11.2';
+const VERSION = 'v2.12.0';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3560,7 +3560,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.11.2', W2A = 'rpg2/', W2AV = '6'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.12.0', W2A = 'rpg2/', W2AV = '7'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
@@ -3569,9 +3569,11 @@ const W2MAP = {
   gob: { n: '고블린 야영지', safe: 0, lit: .3, spawn: [6, 4], arr: [7, 5], lv: 10, tint: '#e0b080', ember: 1, zk: z => z[4] === 'undead' ? 'gmag' : z[0] >= 40 || z[4] === 'goblin_spearman' ? 'gel' : 'gob1', boss: null },
   ruin: { n: '폭풍바위 폐허', safe: 0, lit: .7, spawn: [48, 95], arr: [48, 95], lv: 20, tint: '#8a76b0', fog: 1, zk: z => z[1] >= 70 ? 'ghost' : z[1] >= 45 ? 'fmag' : z[1] >= 20 ? 'frozen' : 'mino', boss: ['lich', 19, 67] },
   lake: { n: '얼어붙은 쿠우마 호수', safe: 0, lit: .3, spawn: [26, 28], arr: [26, 28], lv: 30, tint: '#c8dcf4', snow: 1, zk: z => z[4] === 'antlion_ice' ? (z[1] < 45 ? 'iant' : null) : z[4] === 'undead' ? 'imag' : z[4] === 'goblin' ? 'ygob' : z[1] >= 70 ? 'wyv2' : 'wyv', boss: ['storm', 98, 100] },
+  pit: { n: '망각의 구덩이', safe: 0, lit: .64, spawn: [71, 71], arr: [71, 71], lv: 40, tint: '#e0906a', ember: 1, zk: () => null, boss: ['oblv', 26, 5],
+    xz: [[56, 56, 5, 7, 'fant', 5], [59, 65, 8, 4, 'fant', 4], [40, 47, 14, 7, 'arm', 6], [30, 49, 9, 5, 'arm', 4], [47, 16, 12, 8, 'fwyv', 5], [52, 30, 10, 8, 'fwyv', 5], [28, 21, 16, 10, 'hmag', 6], [37, 8, 13, 5, 'hmag', 4], [6, 9, 9, 14, 'arm2', 6], [8, 21, 14, 5, 'arm2', 4]] },
   gcave: { n: '고블린 동굴', safe: 0, lit: .66, spawn: [18, 44], lv: 15, via: 'gob', tint: '#c09060', ember: 1, zk: z => z[1] >= 30 ? 'hob' : z[1] >= 12 ? (z[0] >= 20 ? 'ant' : 'hob') : 'ant', boss: ['chief', 5, 5] }
 };
-const W2EVT = { lochport: 'town', lochport_cemetery: 'cem', goblin_camp: 'gob', goblin_cave: 'gcave', stormrock_ruins: 'ruin', lake_kuuma: 'lake' }; // Flare 맵 이름 → 우리 맵
+const W2EVT = { lochport: 'town', lochport_cemetery: 'cem', goblin_camp: 'gob', goblin_cave: 'gcave', stormrock_ruins: 'ruin', lake_kuuma: 'lake', the_pit: 'pit' }; // Flare 맵 이름 → 우리 맵
 // 몬스터 종류 (레벨대 Lv1~11)
 const W2MON = {
   zombie: { n: '썩은 좀비', a: 'e_zombie', lv: [1, 2], spd: 1.3, rng: 1.1, aggro: 3.2, cd: 1.6, xpk: 1 },
@@ -3595,6 +3597,12 @@ const W2MON = {
   wyv: { n: '얼음 와이번', a: 'e_wyvern_water', lv: [35, 36], spd: 2, rng: 1.6, aggro: 5.2, cd: 1.5, xpk: 1.2, hpk: 1.35, map: 'lake' },
   wyv2: { n: '툰드라 와이번', a: 'e_wyvern_water', lv: [37, 38], spd: 2.1, rng: 1.7, aggro: 5.5, cd: 1.4, xpk: 1.3, hpk: 1.5, atkk: 1.15, sc: 1.15, map: 'lake' },
   storm: { n: '폭풍의 비룡', a: 'e_wyvern_air_boss', lv: [41, 41], spd: 1.8, rng: 2, aggro: 7, cd: 1.6, boss: 1, xpk: 25, hpk: 10, atkk: 2.1, sc: 1.2, map: 'lake' },
+  fant: { n: '불개미', a: 'e_fire_ant', lv: [40, 41], spd: 2.2, rng: 1.2, aggro: 4.8, cd: 1.2, xpk: 1, map: 'pit' },
+  arm: { n: '갑각 개미귀신', a: 'e_antlion_armored', lv: [42, 43], spd: 1.9, rng: 1.4, aggro: 5, cd: 1.4, xpk: 1.1, hpk: 1.3, map: 'pit' },
+  fwyv: { n: '화염 와이번', a: 'e_wyvern_fire', lv: [44, 45], spd: 2.1, rng: 1.7, aggro: 5.5, cd: 1.4, xpk: 1.2, hpk: 1.4, atkk: 1.1, map: 'pit' },
+  hmag: { n: '지옥불 주술사', a: 'e_skeleton_mage_fire', lv: [46, 47], spd: 1.4, rng: 4.8, aggro: 6, cd: 1.9, ranged: 1, xpk: 1.2, hpk: 1.2, sc: 1.12, map: 'pit', pc: '#ff7040', fl: 'hue-rotate(-18deg) saturate(1.7) brightness(1.05)' },
+  arm2: { n: '화석 개미귀신', a: 'e_antlion_armored', lv: [48, 49], spd: 2, rng: 1.5, aggro: 5.5, cd: 1.3, xpk: 1.3, hpk: 1.55, atkk: 1.2, sc: 1.2, map: 'pit', fl: 'sepia(.7) saturate(.6) brightness(.9)' },
+  oblv: { n: '망각의 대마도사', a: 'e_skeleton_mage_boss', lv: [51, 51], spd: 1.4, rng: 4.8, aggro: 7, cd: 1.7, ranged: 1, boss: 1, xpk: 25, hpk: 11, atkk: 2.2, sc: 1.25, map: 'pit', pc: '#c070ff' },
   chief: { n: '고블린 족장', a: 'e_hobgoblin', lv: [21, 21], spd: 1.7, rng: 1.6, aggro: 6, cd: 1.4, boss: 1, xpk: 25, hpk: 10, atkk: 2.1, sc: 1.45, map: 'gcave' }
 };
 for (const k of ['zombie', 'skel', 'arch', 'dark', 'boss']) W2MON[k].map = 'cem';
@@ -3619,27 +3627,34 @@ const W2Q = [
   { g: 'cap', t: '검은 구울', say: ['궁수들 뒤에서 검은 구울이 무리를 이끌고 있다는 보고요.', '구울 4마리를 쓰러뜨리시오. 강하니 물약을 넉넉히 챙기시오.'], goal: { t: 'kill', m: 'dark', n: 4 }, rw: { xp: 4500, gold: 5000, item: 2 }, tip: '보스 전엔 Lv.9 이상 권장' },
   { g: 'cap', t: '묘지기 기사', say: ['모든 일의 원흉은 납골당 앞을 지키는 묘지기 기사요.', '그 녀석을 쓰러뜨리면 마을에 평화가 올 것이오. 부탁하오, 용사여.'], goal: { t: 'kill', m: 'boss', n: 1 }, rw: { xp: 8000, gold: 10000, item: 2, end: 1 }, tip: '1장 마지막 보스' },
   // ----- 2장: 고블린의 습격 (Lv.10~20) -----
-  { ch: 2, g: 'cap', t: '고블린의 그림자', say: ['묘지가 잠잠해지자 이번엔 북쪽에서 연기가 오르오.', '고블린 무리가 야영지를 차렸소. 오벨리스크로 고블린 야영지에 가서 약탈자 10마리를 쫓아내 주시오.'], goal: { t: 'kill', m: 'gob1', n: 10 }, rw: { xp: 5000, gold: 8000, item: 1 }, tip: '오벨리스크 → 고블린 야영지' },
-  { ch: 2, g: 'cap', t: '수상한 소문', say: ['창고지기 루카가 고블린에 대해 들은 게 있다고 하오. 찾아가 보시오.'], goal: { t: 'talk', npc: 'bank' }, rw: { xp: 1000, pot: 30 } , tip: '물약은 넉넉히' },
-  { ch: 2, g: 'bank', t: '해골 주술사', say: ['고블린들이 묘지에서 해골 주술사를 데려가 부리고 있대요.', '주술사는 멀리서 마법을 쏘니 붙어서 싸우세요. 8마리를 처리해 주세요.'], goal: { t: 'kill', m: 'gmag', n: 8 }, rw: { xp: 7000, gold: 6000, item: 1 }, tip: '원거리 몬스터는 붙어서' },
-  { ch: 2, g: 'smith', t: '창병 무리', say: ['고블린 창병이 쓰는 창이 내 대장간에서 훔쳐 간 것이더군!', '창병 10마리를 혼내 주고 오게. 그 사이 자네 장비를 손봐 두지.'], goal: { t: 'kill', m: 'gel', n: 10 }, rw: { xp: 9000, gold: 12000, item: 2 }, tip: '강화로 장비를 단단하게' },
-  { ch: 2, g: 'smith', t: '동굴 속으로', say: ['야영지 한가운데 동굴이 있네. 고블린들의 본거지지.', '안에는 덩치 큰 홉고블린 전사가 있네. 8마리를 쓰러뜨리게.'], goal: { t: 'kill', m: 'hob', n: 8 }, rw: { xp: 13000, gold: 15000, item: 2 }, tip: '야영지 가운데 동굴 입구' },
-  { ch: 2, g: 'cap', t: '개미귀신 소굴', say: ['동굴 깊은 곳에 개미귀신이 들끓는다는 보고요. 길을 열어 주시오.', '개미귀신 8마리를 처치하면 족장에게 갈 길이 열릴 것이오.'], goal: { t: 'kill', m: 'ant', n: 8 }, rw: { xp: 17000, gold: 20000, item: 2 }, tip: '족장 전엔 Lv.19 이상 권장' },
-  { ch: 2, g: 'cap', t: '고블린 족장', say: ['이제 남은 건 동굴 맨 안쪽의 고블린 족장뿐이오.', '족장을 쓰러뜨리면 판통 마을이 다시 평화를 찾을 것이오. 마지막 부탁이오!'], goal: { t: 'kill', m: 'chief', n: 1 }, rw: { xp: 30000, gold: 40000, item: 3, end: 2 }, tip: '2장 마지막 보스' },
+  { ch: 2, g: 'cap', t: '고블린의 그림자', say: ['묘지가 잠잠해지자 이번엔 북쪽에서 연기가 오르오.', '고블린 무리가 야영지를 차렸소. 오벨리스크로 고블린 야영지에 가서 약탈자 10마리를 쫓아내 주시오.'], goal: { t: 'kill', m: 'gob1', n: 10 }, rw: { xp: 2500, gold: 8000, item: 1 }, tip: '오벨리스크 → 고블린 야영지' },
+  { ch: 2, g: 'cap', t: '수상한 소문', say: ['창고지기 루카가 고블린에 대해 들은 게 있다고 하오. 찾아가 보시오.'], goal: { t: 'talk', npc: 'bank' }, rw: { xp: 500, pot: 30 } , tip: '물약은 넉넉히' },
+  { ch: 2, g: 'bank', t: '해골 주술사', say: ['고블린들이 묘지에서 해골 주술사를 데려가 부리고 있대요.', '주술사는 멀리서 마법을 쏘니 붙어서 싸우세요. 8마리를 처리해 주세요.'], goal: { t: 'kill', m: 'gmag', n: 8 }, rw: { xp: 3500, gold: 6000, item: 1 }, tip: '원거리 몬스터는 붙어서' },
+  { ch: 2, g: 'smith', t: '창병 무리', say: ['고블린 창병이 쓰는 창이 내 대장간에서 훔쳐 간 것이더군!', '창병 10마리를 혼내 주고 오게. 그 사이 자네 장비를 손봐 두지.'], goal: { t: 'kill', m: 'gel', n: 10 }, rw: { xp: 4500, gold: 12000, item: 2 }, tip: '강화로 장비를 단단하게' },
+  { ch: 2, g: 'smith', t: '동굴 속으로', say: ['야영지 한가운데 동굴이 있네. 고블린들의 본거지지.', '안에는 덩치 큰 홉고블린 전사가 있네. 8마리를 쓰러뜨리게.'], goal: { t: 'kill', m: 'hob', n: 8 }, rw: { xp: 6500, gold: 15000, item: 2 }, tip: '야영지 가운데 동굴 입구' },
+  { ch: 2, g: 'cap', t: '개미귀신 소굴', say: ['동굴 깊은 곳에 개미귀신이 들끓는다는 보고요. 길을 열어 주시오.', '개미귀신 8마리를 처치하면 족장에게 갈 길이 열릴 것이오.'], goal: { t: 'kill', m: 'ant', n: 8 }, rw: { xp: 8500, gold: 20000, item: 2 }, tip: '족장 전엔 Lv.19 이상 권장' },
+  { ch: 2, g: 'cap', t: '고블린 족장', say: ['이제 남은 건 동굴 맨 안쪽의 고블린 족장뿐이오.', '족장을 쓰러뜨리면 판통 마을이 다시 평화를 찾을 것이오. 마지막 부탁이오!'], goal: { t: 'kill', m: 'chief', n: 1 }, rw: { xp: 15000, gold: 40000, item: 3, end: 2 }, tip: '2장 마지막 보스' },
   // ----- 3장: 폐허의 저주 (Lv.20~30) -----
-  { ch: 3, g: 'cap', t: '폐허의 원혼', say: ['족장이 지니던 지도에 폭풍바위 폐허가 그려져 있었소.', '폐허를 떠도는 원혼들이 마을까지 내려오고 있소. 오벨리스크로 폐허에 가서 원혼 12마리를 잠재워 주시오.'], goal: { t: 'kill', m: 'ghost', n: 12 }, rw: { xp: 20000, gold: 20000, item: 2 }, tip: '오벨리스크 → 폭풍바위 폐허 (Lv.20~)' },
-  { ch: 3, g: 'cap', t: '불을 견디는 물약', say: ['폐허 안쪽엔 불꽃을 쏘는 주술사가 있다 하오. 상인 보로가 준비한 게 있다니 찾아가 보시오.'], goal: { t: 'talk', npc: 'shop' }, rw: { xp: 5000, pot: 50 }, tip: '체력 물약 50개 지급' },
-  { ch: 3, g: 'shop', t: '불꽃 주술사', say: ['체력 물약 50개일세. 불에 덴 데는 이게 최고지!', '주술사는 멀리서 불덩이를 던지니 바짝 붙어서 싸우게. 10마리를 부탁하네.'], goal: { t: 'kill', m: 'fmag', n: 10 }, rw: { xp: 30000, gold: 25000, item: 2 }, tip: '원거리 몬스터는 붙어서' },
-  { ch: 3, g: 'smith', t: '얼어붙은 시체', say: ['폐허 북쪽은 한여름에도 얼음이 언다더군. 거기 얼어붙은 시체들이 있네.', '12마리를 깨부수고 오면 좋은 장비를 하나 내주지.'], goal: { t: 'kill', m: 'frozen', n: 12 }, rw: { xp: 40000, gold: 30000, item: 2 }, tip: '장비 강화를 잊지 말기' },
-  { ch: 3, g: 'bank', t: '미노타우로스', say: ['폐허 가장 위쪽엔 소머리 괴물 미노타우로스가 산대요.', '힘이 엄청나니 체력을 넉넉히 하고 가세요. 8마리만 부탁해요.'], goal: { t: 'kill', m: 'mino', n: 8 }, rw: { xp: 55000, gold: 40000, item: 3 }, tip: '보스 전엔 Lv.29 이상 권장' },
-  { ch: 3, g: 'cap', t: '폐허의 대마법사', say: ['원혼과 시체를 깨운 건 폐허 서쪽 제단의 대마법사요.', '그를 쓰러뜨리면 폐허의 저주가 풀릴 것이오. 행운을 비오.'], goal: { t: 'kill', m: 'lich', n: 1 }, rw: { xp: 90000, gold: 80000, item: 3, end: 3 }, tip: '3장 마지막 보스' },
+  { ch: 3, g: 'cap', t: '폐허의 원혼', say: ['족장이 지니던 지도에 폭풍바위 폐허가 그려져 있었소.', '폐허를 떠도는 원혼들이 마을까지 내려오고 있소. 오벨리스크로 폐허에 가서 원혼 12마리를 잠재워 주시오.'], goal: { t: 'kill', m: 'ghost', n: 12 }, rw: { xp: 10000, gold: 20000, item: 2 }, tip: '오벨리스크 → 폭풍바위 폐허 (Lv.20~)' },
+  { ch: 3, g: 'cap', t: '불을 견디는 물약', say: ['폐허 안쪽엔 불꽃을 쏘는 주술사가 있다 하오. 상인 보로가 준비한 게 있다니 찾아가 보시오.'], goal: { t: 'talk', npc: 'shop' }, rw: { xp: 2500, pot: 50 }, tip: '체력 물약 50개 지급' },
+  { ch: 3, g: 'shop', t: '불꽃 주술사', say: ['체력 물약 50개일세. 불에 덴 데는 이게 최고지!', '주술사는 멀리서 불덩이를 던지니 바짝 붙어서 싸우게. 10마리를 부탁하네.'], goal: { t: 'kill', m: 'fmag', n: 10 }, rw: { xp: 15000, gold: 25000, item: 2 }, tip: '원거리 몬스터는 붙어서' },
+  { ch: 3, g: 'smith', t: '얼어붙은 시체', say: ['폐허 북쪽은 한여름에도 얼음이 언다더군. 거기 얼어붙은 시체들이 있네.', '12마리를 깨부수고 오면 좋은 장비를 하나 내주지.'], goal: { t: 'kill', m: 'frozen', n: 12 }, rw: { xp: 20000, gold: 30000, item: 2 }, tip: '장비 강화를 잊지 말기' },
+  { ch: 3, g: 'bank', t: '미노타우로스', say: ['폐허 가장 위쪽엔 소머리 괴물 미노타우로스가 산대요.', '힘이 엄청나니 체력을 넉넉히 하고 가세요. 8마리만 부탁해요.'], goal: { t: 'kill', m: 'mino', n: 8 }, rw: { xp: 27500, gold: 40000, item: 3 }, tip: '보스 전엔 Lv.29 이상 권장' },
+  { ch: 3, g: 'cap', t: '폐허의 대마법사', say: ['원혼과 시체를 깨운 건 폐허 서쪽 제단의 대마법사요.', '그를 쓰러뜨리면 폐허의 저주가 풀릴 것이오. 행운을 비오.'], goal: { t: 'kill', m: 'lich', n: 1 }, rw: { xp: 45000, gold: 80000, item: 3, end: 3 }, tip: '3장 마지막 보스' },
   // ----- 4장: 얼어붙은 호수 (Lv.30~40) -----
-  { ch: 4, g: 'cap', t: '북쪽에서 온 한기', say: ['대마법사가 쓰러지자 이번엔 북쪽 쿠우마 호수가 얼어붙었다는 소식이 왔소.', '호숫가에 서리 개미가 들끓는다 하오. 오벨리스크로 가서 15마리를 처치해 주시오.'], goal: { t: 'kill', m: 'iant', n: 15 }, rw: { xp: 120000, gold: 40000, item: 2 }, tip: '오벨리스크 → 얼어붙은 쿠우마 호수 (Lv.30~)' },
-  { ch: 4, g: 'cap', t: '얼음 주술의 흔적', say: ['개미들이 얼음을 뿜는 건 누군가 주술을 건 탓이오.', '호수 동쪽 언덕의 서리 주술사 12마리를 처치하시오. 멀리서 얼음을 던지니 조심하시오.'], goal: { t: 'kill', m: 'imag', n: 12 }, rw: { xp: 160000, gold: 50000, item: 2 }, tip: '원거리 몬스터는 붙어서' },
-  { ch: 4, g: 'shop', t: '털모자와 물약', say: ['추운 데서 싸우려면 물약이 넉넉해야지! 체력 물약 80개를 챙겨 가게.', '대신 부탁이 있네. 호숫가 약탈자들이 내 짐마차를 털어 갔어. 10마리만 혼내 주게.'], goal: { t: 'kill', m: 'ygob', n: 10 }, rw: { xp: 180000, gold: 60000, pot: 80, hpo: 10, item: 2 }, tip: '체력 물약 80개 지급' },
-  { ch: 4, g: 'smith', t: '와이번의 비늘', say: ['얼음 와이번 비늘로 갑옷을 만들면 추위도 칼날도 막지.', '와이번 12마리를 잡아 오게. 비늘로 좋은 장비를 만들어 주겠네.'], goal: { t: 'kill', m: 'wyv', n: 12 }, rw: { xp: 240000, gold: 80000, item: 3 }, tip: '장비 강화를 잊지 말기' },
-  { ch: 4, g: 'bank', t: '남쪽 설원의 거인 와이번', say: ['호수 남쪽엔 더 큰 툰드라 와이번이 산대요.', '10마리만 부탁해요. 그다음엔 비룡이 나타날지도 몰라요.'], goal: { t: 'kill', m: 'wyv2', n: 10 }, rw: { xp: 300000, gold: 100000, item: 3 }, tip: '보스 전엔 Lv.38 이상 권장' },
-  { ch: 4, g: 'cap', t: '폭풍의 비룡', say: ['호수를 얼린 건 남동쪽 끝에 둥지를 튼 폭풍의 비룡이오.', '파티를 꾸려 가도 좋소. 비룡을 쓰러뜨리면 판통에 봄이 올 것이오.'], goal: { t: 'kill', m: 'storm', n: 1 }, rw: { xp: 450000, gold: 150000, item: 4, end: 4 }, tip: '4장 마지막 보스 · 파티 추천' }
+  { ch: 4, g: 'cap', t: '북쪽에서 온 한기', say: ['대마법사가 쓰러지자 이번엔 북쪽 쿠우마 호수가 얼어붙었다는 소식이 왔소.', '호숫가에 서리 개미가 들끓는다 하오. 오벨리스크로 가서 15마리를 처치해 주시오.'], goal: { t: 'kill', m: 'iant', n: 15 }, rw: { xp: 24000, gold: 40000, item: 2 }, tip: '오벨리스크 → 얼어붙은 쿠우마 호수 (Lv.30~)' },
+  { ch: 4, g: 'cap', t: '얼음 주술의 흔적', say: ['개미들이 얼음을 뿜는 건 누군가 주술을 건 탓이오.', '호수 동쪽 언덕의 서리 주술사 12마리를 처치하시오. 멀리서 얼음을 던지니 조심하시오.'], goal: { t: 'kill', m: 'imag', n: 12 }, rw: { xp: 32000, gold: 50000, item: 2 }, tip: '원거리 몬스터는 붙어서' },
+  { ch: 4, g: 'shop', t: '털모자와 물약', say: ['추운 데서 싸우려면 물약이 넉넉해야지! 체력 물약 80개를 챙겨 가게.', '대신 부탁이 있네. 호숫가 약탈자들이 내 짐마차를 털어 갔어. 10마리만 혼내 주게.'], goal: { t: 'kill', m: 'ygob', n: 10 }, rw: { xp: 36000, gold: 60000, pot: 80, hpo: 10, item: 2 }, tip: '체력 물약 80개 지급' },
+  { ch: 4, g: 'smith', t: '와이번의 비늘', say: ['얼음 와이번 비늘로 갑옷을 만들면 추위도 칼날도 막지.', '와이번 12마리를 잡아 오게. 비늘로 좋은 장비를 만들어 주겠네.'], goal: { t: 'kill', m: 'wyv', n: 12 }, rw: { xp: 48000, gold: 80000, item: 3 }, tip: '장비 강화를 잊지 말기' },
+  { ch: 4, g: 'bank', t: '남쪽 설원의 거인 와이번', say: ['호수 남쪽엔 더 큰 툰드라 와이번이 산대요.', '10마리만 부탁해요. 그다음엔 비룡이 나타날지도 몰라요.'], goal: { t: 'kill', m: 'wyv2', n: 10 }, rw: { xp: 60000, gold: 100000, item: 3 }, tip: '보스 전엔 Lv.38 이상 권장' },
+  { ch: 4, g: 'cap', t: '폭풍의 비룡', say: ['호수를 얼린 건 남동쪽 끝에 둥지를 튼 폭풍의 비룡이오.', '파티를 꾸려 가도 좋소. 비룡을 쓰러뜨리면 판통에 봄이 올 것이오.'], goal: { t: 'kill', m: 'storm', n: 1 }, rw: { xp: 90000, gold: 150000, item: 4, end: 4 }, tip: '4장 마지막 보스 · 파티 추천' },
+  // ----- 5장: 망각의 구덩이 (Lv.40~50) -----
+  { ch: 5, g: 'cap', t: '땅 밑의 진동', say: ['비룡이 쓰러진 뒤로 마을 밑에서 땅울림이 멈추지 않소.', '오래전 메워 버린 망각의 구덩이가 다시 열렸다 하오. 오벨리스크로 가서 입구의 불개미 15마리를 처치해 주시오.'], goal: { t: 'kill', m: 'fant', n: 15 }, rw: { xp: 60000, gold: 60000, item: 3 }, tip: '오벨리스크 → 망각의 구덩이 (Lv.40~)' },
+  { ch: 5, g: 'smith', t: '단단한 껍질', say: ['구덩이 동굴의 갑각 개미귀신 껍질은 웬만한 칼날도 튕겨 낸다지.', '12마리를 잡아 껍질을 가져오게. 그걸로 갑옷을 보강해 주겠네.'], goal: { t: 'kill', m: 'arm', n: 12 }, rw: { xp: 70000, gold: 70000, scr: 'a', item: 3 }, tip: '갑옷 강화 주문서 지급' },
+  { ch: 5, g: 'shop', t: '불타는 하늘', say: ['동굴 위쪽 넓은 굴에 화염 와이번이 둥지를 틀었다네. 내 짐꾼이 다쳐서 돌아왔지 뭔가.', '물약 100개를 챙겨 가게. 와이번 12마리만 쫓아내 주면 고맙겠네.'], goal: { t: 'kill', m: 'fwyv', n: 12 }, rw: { xp: 80000, gold: 80000, pot: 100, hpo: 15, item: 3 }, tip: '체력 물약 100개 지급' },
+  { ch: 5, g: 'bank', t: '무덤 사이의 불빛', say: ['구덩이 안쪽에 오래된 무덤들이 있대요. 밤마다 붉은 불빛이 떠다닌다고 해요.', '지옥불 주술사 12마리를 처치해 주세요. 멀리서 불덩이를 던지니 붙어서 싸우세요.'], goal: { t: 'kill', m: 'hmag', n: 12 }, rw: { xp: 90000, gold: 90000, scr: 'w', item: 3 }, tip: '무기 강화 주문서 지급' },
+  { ch: 5, g: 'cap', t: '잊혀진 화석', say: ['구덩이 서쪽 끝엔 돌처럼 굳은 화석 개미귀신이 산다 하오.', '12마리를 처치하시오. 그 너머가 망각의 대마도사가 숨은 곳이오.'], goal: { t: 'kill', m: 'arm2', n: 12 }, rw: { xp: 100000, gold: 100000, item: 4 }, tip: '보스 전엔 Lv.48 이상 권장' },
+  { ch: 5, g: 'cap', t: '망각의 대마도사', say: ['판통의 모든 재앙 뒤엔 구덩이 꼭대기의 망각의 대마도사가 있었소.', '혈맹과 함께 가도 좋소. 그를 쓰러뜨리면 판통은 비로소 평화를 되찾을 것이오.'], goal: { t: 'kill', m: 'oblv', n: 1 }, rw: { xp: 150000, gold: 250000, item: 4, end: 5 }, tip: '5장 마지막 보스 · 파티·혈맹 추천' }
 ];
 const W2SKT = { nuke: 'one', bolt: 'one', exec: 'one', gold: 'one', aoe: 'aoe', heal: 'heal', buff: 'buf', crit: 'buf', weak: 'buf', multi: 'aoe', poison: 'aoe', guard: 'buf', dodge: 'buf', mana: 'mp' };
 const w2Rng = j => j === 'gm' || j === 'du' ? 4.2 : j === 'ej' ? 4.8 : 1.15;
@@ -3713,7 +3728,7 @@ function w2Enter0(S, mk, at) {
 function w2Spawns(S) { /* 맵에 적힌 몬스터 구역을 우리 몬스터로 바꿔 배치 */
   const M = S.M, D = W2MAP[S.mk], Z = []; S.zl = Z; S.bossZ = null;
   for (const z of M.zones || []) { if (['cursed_grave', 'goblin_chief', 'antlion_queen', 'antlion_burster'].includes(z[4])) continue; const k = D.zk(z); if (!k) continue; Z.push({ k, x: z[0], y: z[1], w: Math.max(3, z[2]), h: Math.max(3, z[3]), n: Math.min(6, Math.max(3, (z[5] | 0) + 2)) }); }
-  for (const z of Z) for (let i = 0; i < z.n; i++) S.mons.push(w2MonNew(S, z.k, z));
+  for (const z of D.xz || []) Z.push({ k: z[4], x: z[0], y: z[1], w: z[2], h: z[3], n: z[5] }); for (const z of Z) for (let i = 0; i < z.n; i++) S.mons.push(w2MonNew(S, z.k, z));
   if (D.boss) { S.bossZ = { k: D.boss[0], x: D.boss[1], y: D.boss[2], w: 3, h: 3, n: 1 }; S.mons.push(w2MonNew(S, D.boss[0], S.bossZ)); }
 }
 function w2MonNew(S, k, z) {
@@ -3810,7 +3825,7 @@ function w2HitMon(S, m, mul) {
 }
 function w2Kill(S, m) { S.kc = (S.kc | 0) + 1; try { w2DexKill(S, m); } catch (e) { }
   m.hp = 0; m.st = 'dead'; m.an = 'die'; m.at = 0; m.rsp = S.t + (m.D.boss ? 300 : 14 + Math.random() * 8); if (S.P.tgt === m) S.P.tgt = null;
-  const pn = Math.min(3, Object.keys(S.rp).filter(id => w2InPt(S, id) && Math.hypot(S.rp[id].x - m.x, S.rp[id].y - m.y) < 15).length), xp = Math.max(1, Math.round(rNeed(m.lv) / 22 / (1 + 3.6 * Math.pow(m.lv / 10, 2.4)) * m.D.xpk * (1 + .2 * pn) * w2ClXp(S))); /* v2.11.2 리니지식: 솔로 AUTO 한 마리 4초 기준 Lv.1→50 약 60시간 (Lv.20 한 레벨 약 29분, Lv.40 약 2시간 29분) */ try { const lv0 = rpgSV().lv; rpgXp(xp); w2Fx(S, m.x, m.y - .2, '+' + xp + ' EXP' + (pn ? ' 🤝' : ''), '#9fe0ff'); if (rpgSV().lv > lv0) w2LvUp(S); } catch (e) { }
+  const pn = Math.min(3, Object.keys(S.rp).filter(id => w2InPt(S, id) && Math.hypot(S.rp[id].x - m.x, S.rp[id].y - m.y) < 15).length), xp = Math.max(1, Math.round(rNeed(m.lv) / 22 / (1 + 4.5 * Math.pow(m.lv / 10, 2.4)) * m.D.xpk * (1 + .2 * pn) * w2ClXp(S))); /* v2.11.2 리니지식: 솔로 AUTO 한 마리 4초 기준 Lv.1→50 약 60시간 (Lv.20 한 레벨 약 29분, Lv.40 약 2시간 29분) */ try { const lv0 = rpgSV().lv; rpgXp(xp); w2Fx(S, m.x, m.y - .2, '+' + xp + ' EXP' + (pn ? ' 🤝' : ''), '#9fe0ff'); if (rpgSV().lv > lv0) w2LvUp(S); } catch (e) { }
   const R = Math.random, J = rpgSV().job; if (R() < .72) S.drops.push({ k: 'gold', v: Math.round((8 + m.lv * 10) * (1 + R()) * (J === 'du' ? 1.15 : 1) * (m.D.boss ? 30 : 1)), x: m.x + (R() - .5) * .6, y: m.y + (R() - .5) * .6, t0: S.t });
   if (R() < (m.D.boss ? 1 : .06)) S.drops.push({ k: 'mpo', v: m.D.boss ? 10 : 1, x: m.x + (R() - .5) * .8, y: m.y + (R() - .5) * .8, t0: S.t });
   if (R() < (m.D.boss ? 1 : .1)) S.drops.push({ k: 'pot', v: m.D.boss ? 20 : 1 + (R() < .3 ? 1 : 0), x: m.x + (R() - .5) * .8, y: m.y + (R() - .5) * .8, t0: S.t });
@@ -3992,7 +4007,7 @@ function w2Grow(S, tab = 'trf', msg) { const R_ = rpgSV(), aw = R_.aw = R_.aw ||
   p.querySelectorAll('[data-greg]').forEach(b => b.onclick = () => { const id = b.dataset.greg, keep = R_.dol === id ? 1 : 0; if ((R_.dc[id] | 0) - keep <= 0 || R_.dcol[id]) return; R_.dc[id]--; R_.dcol[id] = 1; const [d, g] = id.split(':'); w2DolBest(R_); re(`📖 동료 도감 등록: <b style="color:${TRG[+g][1]}">${TRG[+g][0]} ${RDOL[d][1]}</b> (모든 능력치 +${(.2 * (+g + 1)).toFixed(1)}%)`); });
 }
 // ----- 도감 (v2.7.0): 몬스터·장비·변신·펫. 처음 얻으면 등록, 묶음 완성 시 영구 능력치 -----
-const W2DXM = [['cem', '버려진 묘지', ['zombie', 'skel', 'arch', 'dark', 'boss']], ['gob', '고블린 야영지', ['gob1', 'gmag', 'gel']], ['gcave', '고블린 동굴', ['hob', 'ant', 'chief']], ['ruin', '폭풍바위 폐허', ['ghost', 'fmag', 'frozen', 'mino', 'lich']], ['lake', '얼어붙은 쿠우마 호수', ['iant', 'imag', 'ygob', 'wyv', 'wyv2', 'storm']]];
+const W2DXM = [['cem', '버려진 묘지', ['zombie', 'skel', 'arch', 'dark', 'boss']], ['gob', '고블린 야영지', ['gob1', 'gmag', 'gel']], ['gcave', '고블린 동굴', ['hob', 'ant', 'chief']], ['ruin', '폭풍바위 폐허', ['ghost', 'fmag', 'frozen', 'mino', 'lich']], ['lake', '얼어붙은 쿠우마 호수', ['iant', 'imag', 'ygob', 'wyv', 'wyv2', 'storm']], ['pit', '망각의 구덩이', ['fant', 'arm', 'fwyv', 'hmag', 'arm2', 'oblv']]];
 const W2DXS = d => d.boss ? [[1, '등록', .005], [10, '숙련', .005]] : [[1, '등록', .001], [100, '숙련', .002], [500, '달인', .003]]; /* [처치 수, 단계, 오르는 양] */
 function w2McolB(R_) { const c = R_.mcol || {}; let b = 0; for (const [, , ks] of W2DXM) { let all = 1; for (const k of ks) { const n = c[k] | 0; if (!n) { all = 0; continue; } for (const [t, , v] of W2DXS(W2MON[k])) if (n >= t) b += v; } if (all) b += .01; } return b; }
 function w2PcolB(R_) { const ps = R_.pets || {}; let b = 0, n = 0; for (const k in ps) if (RPET[k]) { b += .002 * ((ps[k].g | 0) + 1); n++; } if (n >= Object.keys(RPET).length) b += .01; return b; }
@@ -4099,7 +4114,7 @@ function w2DropIc(d) { return d.k === 'gold' ? 88 : d.k === 'pot' ? 64 : d.k ===
 function w2Pick(S, d) { try { sfx((d.k === 'item' && (d.it.ra | 0) >= 2) || d.k === 'elx' ? 'lvup' : 'coin'); } catch (e) { } if (d.k === 'scr') { const R0 = rpgSV(); R0.scr = R0.scr || {}; R0.scr[d.v] = (R0.scr[d.v] | 0) + 1; w2Log(S, `📜 ${W2SCR[d.v][0]} 획득`, d.v[0] === 'b' ? '#ffe27a' : '#cfe6ff'); return; } if (d.k === 'elx') { const R0 = rpgSV(), nm = { s: '힘', d: '민첩', v: '체력', e: '지능' }[d.v]; R0.elx = R0.elx || {}; R0.elx[d.v] = (R0.elx[d.v] | 0) + 1; S.st = rpgStats(S.c); S.ban = { t: `✨ 영약을 마셨다! ${nm} 영구 상승`, c: '#ffe27a', until: S.t + 3 }; w2Log(S, `🌟 ${nm}의 영약 획득 — ${nm}이(가) 영구히 올랐어요 (지금까지 ${R0.elx[d.v]}병)`, '#ffe27a'); try { chat('📡 AI특파원', `[속보] ${S.c.name}님 ${nm}의 영약 획득!`, '#ffe27a'); } catch (e) { } w2Save(S, 1); return; } const R_ = rpgSV(); if (d.k === 'gold') { SV.wallet += d.v; w2Fx(S, S.P.x, S.P.y, '+' + d.v + '밧', '#ffd54a'); } else if (d.k === 'mpo') { R_.mpo = (R_.mpo | 0) + d.v; w2Log(S, `🔷 마나 물약 ${d.v}개 획득`, '#9fc0ff'); } else if (d.k === 'pot') { R_.pot += d.v; w2Log(S, `🧪 체력 물약 ${d.v}개 획득`, '#9fffb0'); } else if (d.k === 'item') { R_.inv.push(d.it); const c = IRAR[d.it.ra] ? IRAR[d.it.ra][1] : '#fff'; w2Log(S, `${w2Ic(w2ItIc(d.it), 16)} ${d.it.n} 획득`, c); try { if (R_.autoEq !== false) { const n = rpgEqAuto(R_); if (n) { S.st = rpgStats(S.c); w2Log(S, '🛡 더 좋은 장비로 자동 착용', '#9fe0ff'); } } } catch (e) { } } try { sfx('coin'); } catch (e) { } }
 
 // ----- 퀘스트 -----
-function w2QText(S) { const w = rpgSV().w2, q = W2Q[w.q]; if (!q) return ['📖 4장 완료', '5장은 다음 업데이트에서 이어져요', '#aaa']; const CHN = `[${q.ch || 1}장]`; const g = q.goal; if (w.qs === 'new') return [`${CHN} ${q.t}`, `▶ ${W2NPC[q.g].n}에게 말 걸기`, '#ffe8b0']; if (w.qs === 'ret') return [`${CHN} ${q.t}`, '✔ 완료! 눌러서 보상 받기', '#ffd54a']; if (g.t === 'talk') return [`${CHN} ${q.t}`, `▶ ${W2NPC[g.npc].n} 찾아가기`, '#ffe8b0']; return [`${CHN} ${q.t}`, `▶ ${(W2MAP[W2MON[g.m].map || 'cem'] || {}).n || ''}: ${W2MON[g.m].n} 처치 ${w.qc | 0}/${g.n}`, '#ffe8b0']; }
+function w2QText(S) { const w = rpgSV().w2, q = W2Q[w.q]; if (!q) return ['📖 5장 완료', '다음 장은 업데이트로 이어져요', '#aaa']; const CHN = `[${q.ch || 1}장]`; const g = q.goal; if (w.qs === 'new') return [`${CHN} ${q.t}`, `▶ ${W2NPC[q.g].n}에게 말 걸기`, '#ffe8b0']; if (w.qs === 'ret') return [`${CHN} ${q.t}`, '✔ 완료! 눌러서 보상 받기', '#ffd54a']; if (g.t === 'talk') return [`${CHN} ${q.t}`, `▶ ${W2NPC[g.npc].n} 찾아가기`, '#ffe8b0']; return [`${CHN} ${q.t}`, `▶ ${(W2MAP[W2MON[g.m].map || 'cem'] || {}).n || ''}: ${W2MON[g.m].n} 처치 ${w.qc | 0}/${g.n}`, '#ffe8b0']; }
 function w2QGo(S, cont) {
   const w = rpgSV().w2, q = W2Q[w.q]; if (!q || S.tpc) return; if (w.qs === 'ret') { S.qChain = 1; return w2QDone(S); }
   if (!cont) S.qChain = 1; if (w.qs === 'new' && S.qChain && w.auto) { w.qs = q.goal.t === 'talk' && q.goal.npc === q.g ? 'ret' : 'go'; w.qc = 0; w2Log(S, `📜 퀘스트 자동 수락: [${q.ch || 1}장] ${q.t} — ${q.say[q.say.length - 1]}`, '#ffe8b0'); w2Save(S, 1); if (w.qs === 'ret') return w2QDone(S); }
@@ -4112,10 +4127,10 @@ function w2QGo(S, cont) {
 }
 function w2QDone(S) {
   const R_ = rpgSV(), w = R_.w2, q = W2Q[w.q]; if (!q) return; const r = q.rw, got = [];
-  if (r.xp) { const lv0 = R_.lv; rpgXp(r.xp); got.push(`경험치 ${r.xp.toLocaleString()}`); if (R_.lv > lv0) w2LvUp(S); } if (r.gold) { SV.wallet += r.gold; got.push(`${r.gold.toLocaleString()}밧`); } if (r.pot) { R_.pot += r.pot; got.push(`체력 물약 ${r.pot}개`); } if (r.hpo) { R_.hpo = (R_.hpo | 0) + r.hpo; got.push(`가속 물약 ${r.hpo}개`); }
+  if (r.xp) { const lv0 = R_.lv; rpgXp(r.xp); got.push(`경험치 ${r.xp.toLocaleString()}`); if (R_.lv > lv0) w2LvUp(S); } if (r.scr && W2SCR[r.scr]) { R_.scr = R_.scr || {}; R_.scr[r.scr] = (R_.scr[r.scr] | 0) + 3; got.push(`${W2SCR[r.scr][0]} 3장`); } if (r.gold) { SV.wallet += r.gold; got.push(`${r.gold.toLocaleString()}밧`); } if (r.pot) { R_.pot += r.pot; got.push(`체력 물약 ${r.pot}개`); } if (r.hpo) { R_.hpo = (R_.hpo | 0) + r.hpo; got.push(`가속 물약 ${r.hpo}개`); }
   if (r.item != null) { const it = itemGen(1, 2 + w.q, r.item, 'w2'); R_.inv.push(it); got.push(`${w2Ic(w2ItIc(it), 16)} ${it.n}`); try { if (R_.autoEq !== false && rpgEqAuto(R_)) S.st = rpgStats(S.c); } catch (e) { } }
   w2Log(S, `🎁 보상: ${got.join(', ')}`, '#ffd54a'); w.q++; w.qs = 'new'; w.qc = 0; try { sfx('lvup'); } catch (e) { }
-  if (r.end) { const nm = ['', '1장 「판통 마을의 밤」', '2장 「고블린의 습격」', '3장 「폐허의 저주」', '4장 「얼어붙은 호수」'][r.end] || ''; S.ban = { t: `📖 ${nm} 완료!`, c: '#ffd54a', until: S.t + 5 }; try { chat('📡 AI특파원', `[속보] ${S.c.name}, 판통 마을 ${nm} 완료!`, '#ffd54a'); } catch (e) { } }
+  if (r.end) { const nm = ['', '1장 「판통 마을의 밤」', '2장 「고블린의 습격」', '3장 「폐허의 저주」', '4장 「얼어붙은 호수」', '5장 「망각의 구덩이」'][r.end] || ''; S.ban = { t: `📖 ${nm} 완료!`, c: '#ffd54a', until: S.t + 5 }; try { chat('📡 AI특파원', `[속보] ${S.c.name}, 판통 마을 ${nm} 완료!`, '#ffd54a'); } catch (e) { } }
   w2Save(S, 1); const nq = W2Q[w.q]; if (nq && (S.mk === 'town' || (S.qChain && w.auto)) && nq.g) setTimeout(() => { if (W2.S === S && !S.tpc) w2QGo(S, 1); }, 900);
 }
 function w2Talk(S, k) {
@@ -4202,7 +4217,7 @@ function w2Draw(S) {
       continue; }
     if (e.mon) { const m = e.mon, [cx, cy] = pj(m.x, m.y); shadow(cx, cy, m.D.boss ? 30 : 18); const dead = m.st === 'dead'; if (dead) x.globalAlpha = Math.max(0, 1 - (S.t - (m.rsp - (m.D.boss ? 300 : 14)) - 1.5) / 1.5);
       if (m.D.boss && !dead) { x.save(); x.globalCompositeOperation = 'lighter'; const g = x.createRadialGradient(cx, cy - 30 * Z, 4, cx, cy - 30 * Z, 70 * Z); g.addColorStop(0, 'rgba(255,60,30,.35)'); g.addColorStop(1, 'rgba(255,60,30,0)'); x.fillStyle = g; x.fillRect(cx - 70 * Z, cy - 100 * Z, 140 * Z, 140 * Z); x.restore(); }
-      w2Spr(x, S, m.D.a, m.an, m.at, m.dir, cx, cy, { flash: m.hf > 0 ? .7 : 0, sc: m.D.sc || (m.D.boss ? 1.15 : 1) }); x.globalAlpha = 1;
+      if (m.D.fl) { x.save(); try { if ('filter' in x) x.filter = m.D.fl; } catch (e) { } } w2Spr(x, S, m.D.a, m.an, m.at, m.dir, cx, cy, { flash: m.hf > 0 ? .7 : 0, sc: m.D.sc || (m.D.boss ? 1.15 : 1) }); if (m.D.fl) x.restore(); x.globalAlpha = 1;
       if (!dead) { const js = W2.js[m.D.a], top = cy - (js ? js.ay : 60) * Z * (m.D.sc || (m.D.boss ? 1.15 : 1)) - 4; if (m.hp < m.max || m === tg) bar(cx, top - 4, m.hp / m.max, m.D.boss ? '#ffb020' : '#e03a3a'); name(cx, top - 8, `${m.n}`, m.D.boss ? '#ffd54a' : m.aggro ? '#ff9a7a' : '#e8d8c8'); } continue; }
     if (e.npc) { const n = e.npc, [cx, cy] = pj(n.x, n.y); shadow(cx, cy, 16); w2Spr(x, S, n.a, 'stance', S.t + n.at, n.dir, cx, cy); const js = W2.js[n.a], top = cy - (js ? js.ay : 70) * Z; const w = rpgSV().w2, q = W2Q[w.q]; const mk = q && ((w.qs === 'new' && q.g === n.k) || (q.goal.t === 'talk' && q.goal.npc === n.k && w.qs === 'go')) ? '❗' : q && w.qs === 'ret' && q.g === n.k ? '❓' : ''; name(cx, top - 4, n.n, '#ffe8b0'); if (mk) { x.font = `bold ${Math.round(20 * Z)}px sans-serif`; x.fillText(mk, cx, top - 18 * Z + Math.sin(S.t * 4) * 3); } continue; }
     if (e.rp) { const q = e.rp; if (q.hp <= 0) continue; const [cx, cy] = pj(q.x, q.y); shadow(cx, cy, 18); x.save(); x.strokeStyle = w2InPt(S, q.id) ? '#4aa8ff' : w2SameCl(S, q) ? '#b07aff' : q.chao ? '#ff3a3a' : '#3dff7a'; x.lineWidth = 2; x.globalAlpha = .6 + .3 * Math.sin(S.t * 4); x.beginPath(); x.ellipse(cx, cy, 20 * Z, 10 * Z, 0, 0, 6.29); x.stroke(); x.restore(); let hk = w2Hero(q.j), qsc = 1; try { w2EnGlow(x, S, cx, cy, q.we, q.dir, 90); } catch (e) { } const qtf = w2TfOf(q.tf, q.ts | 0); if (qtf) w2TfRing(x, S, qtf, cx, cy); if (qtf && w2DrawTf(x, S, qtf, q.an || 'stance', q.at || 0, q.dir == null ? 7 : q.dir, cx, cy, { flash: q.hf > 0 ? .6 : 0 })) { hk = qtf.k; qsc = qtf.sc; } else if (!w2Spr(x, S, hk, q.an || 'stance', q.at || 0, q.dir == null ? 7 : q.dir, cx, cy, { flash: q.hf > 0 ? .6 : 0 })) { x.font = '28px sans-serif'; x.textAlign = 'center'; x.fillText(RJOB[q.j] ? RJOB[q.j].ic : '🧍', cx, cy - 10); } const js = W2.js[hk], top = cy - (js ? js.ay : 70) * Z * qsc; const ip = w2InPt(S, q.id), sc2 = w2SameCl(S, q), cn = q.cl && S.clN && S.clN[q.cl] ? `[${S.clN[q.cl]}] ` : ''; bar(cx, top - 2, q.hp / (q.max || 1), ip ? '#4aa8ff' : sc2 ? '#b07aff' : '#3dff7a'); name(cx, top - 6, `${ip ? '🤝' : sc2 ? '⚜' : q.chao ? '🔴' : '🟢'} ${cn}${q.n} Lv.${q.lv}`, ip ? '#8ac8ff' : sc2 ? '#d8b8ff' : q.chao ? '#ff6a5a' : '#7aff9a'); if (q.dl) try { const [dk, dg] = q.dl.split(':'); if (RDOL[dk]) { x.save(); x.font = `${Math.round(18 * Z)}px sans-serif`; x.textAlign = 'center'; x.shadowColor = TRG[+dg | 0][1]; x.shadowBlur = 10; x.fillText(RDOL[dk][0], cx - 26 * Z, top + 4 * Z + Math.sin(S.t * 2.2 + cx) * 4); x.restore(); } } catch (e) { } if (q.bub && q.bub.until > S.t) w2BubDraw(x, cx, top - 22 * Z, q.bub.t, Z); continue; }
@@ -4437,7 +4452,7 @@ function w2Bank(S) { const R_ = rpgSV(); R_.wh = R_.wh || [];
   p.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const it = R_.wh[+b.dataset.w]; if (it) w2ItPop(S, it, { wh: +b.dataset.w }, () => w2Bank(S), 'bank'); });
   p.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const it = R_.inv[+b.dataset.i]; if (it) w2ItPop(S, it, { inv: +b.dataset.i }, () => w2Bank(S), 'bank'); }); }
 // ----- 퀘스트 창 -----
-function w2QLog(S) { const w = rpgSV().w2, CHN = ['', '1장 「판통 마을의 밤」', '2장 「고블린의 습격」', '3장 「폐허의 저주」', '4장 「얼어붙은 호수」']; let h = '', lastCh = 0;
+function w2QLog(S) { const w = rpgSV().w2, CHN = ['', '1장 「판통 마을의 밤」', '2장 「고블린의 습격」', '3장 「폐허의 저주」', '4장 「얼어붙은 호수」', '5장 「망각의 구덩이」']; let h = '', lastCh = 0;
   W2Q.forEach((q, i) => { const ch = q.ch || 1; if (ch !== lastCh) { lastCh = ch; h += `<div style="margin:10px 0 4px;color:#e8c87a;font-weight:bold;border-bottom:1px solid #5a4020">${CHN[ch] || ch + '장'}</div>`; }
     const done = i < w.q, cur = i === w.q, g = q.goal, prog = cur && w.qs === 'go' && g.t === 'kill' ? ` ${w.qc | 0}/${g.n}` : ''; h += `<div style="display:flex;gap:8px;align-items:center;padding:5px 4px;${cur ? 'background:#2a1c0a;border:1px solid #b8924a;border-radius:4px' : ''};opacity:${done ? .55 : i > w.q ? .4 : 1}">${w2Ic(done ? 224 : cur ? 72 : 226, 26)}<div style="flex:1;font-size:12.5px"><b style="color:${cur ? '#ffd54a' : '#e8dcc8'}">${i > w.q + 1 ? '???' : q.t}</b>${cur ? `<small style="color:#9fe0ff">${prog} · ${w.qs === 'ret' ? '보고하러 가기' : w.qs === 'new' ? '받으러 가기' : '진행 중'}</small>` : done ? ' <small style="color:#7fe09a">완료</small>' : ''}<br><small style="opacity:.7">${i > w.q + 1 ? '' : q.tip || ''}</small></div></div>`; });
   const p = w2Win(S, '퀘스트', 224, h + `<div style="text-align:right;margin-top:10px">${w2Btn('id="w2QGo2"', '▶ 현재 퀘스트로 자동 이동', '#3a2a08')}</div>`); $('#w2QGo2').onclick = () => { p.style.display = 'none'; w2QGo(S); }; }
