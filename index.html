@@ -1989,7 +1989,7 @@ function rpgJobSel() { const o = $('#rpgBox'), c = CH.find(x => x.id === SV.myCh
    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${Object.keys(RJOB).map(k => { const J = RJOB[k], on = sel === k; return `<button data-job="${k}" style="font:inherit;padding:8px 2px;border:2px solid ${on ? '#ffd54a' : '#4a3020'};background:${on ? 'radial-gradient(circle at 50% 30%,#5a3a10,#1a0e06)' : 'linear-gradient(#1c120c,#0c0806)'};color:#fff;border-radius:6px;box-shadow:${on ? '0 0 14px #ffb627' : 'none'}"><div>${rpgJobImg(k, 54)}</div><div style="font-size:11.5px;font-weight:bold;color:${on ? '#ffd54a' : '#e8d8c0'}">${J.ic} ${RROLE[k][1]}</div><div style="font-size:9.5px;opacity:.7">${RROLE[k][0]}</div></button>`; }).join('')}</div>
    ${sel ? (() => { const J = RJOB[sel]; return `<div style="margin-top:10px;padding:10px;border:2px solid #8a6a3a;background:linear-gradient(#1e140c,#0a0604)"><div style="display:flex;gap:10px;align-items:center"><div>${rpgJobImg(sel, 80)}</div><div style="flex:1"><b style="font-size:16px;color:#ffd54a">${RROLE[sel][1]}</b> <div style="font-size:11.5px;opacity:.85">${RROLE[sel][0]}</div></div></div>
      <div style="display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:11px;margin:8px 0;align-items:center">${[['체력', J.hp, '#ff6a6a'], ['공격', J.atk, '#ffb04a'], ['방어', J.def, '#7fb8ff'], ['마법', J.mag, '#c88cff']].map(([n, v, col]) => `<span>${n}</span>${bar(v, 1.5, col)}`).join('')}</div>
-     <div style="font-size:11.5px;color:#9fffb0;margin-bottom:4px">🧬 ${J.trait}</div><div style="font-size:11.5px;line-height:1.6">${ASK[sel].map(q => `${q.ic} <b>${q.n}</b> <small style="opacity:.7">MP${q.mp}</small>`).join('<br>')}</div>
+     <div style="font-size:11.5px;color:#9fffb0;margin-bottom:4px">🧬 ${J.trait}</div><div style="font-size:11.5px;line-height:1.6">${(typeof w2SkList === 'function' ? w2SkList(sel).map(q => `${q.ic} <b>${q.n}</b> <small style="opacity:.7">Lv.${q.lv} · MP${q.mp}</small>`) : ASK[sel].map(q => `${q.ic} <b>${q.n}</b> <small style="opacity:.7">MP${q.mp}</small>`)).join('<br>')}</div>
      <button id="jobGo" style="font:inherit;width:100%;margin-top:10px;padding:12px;border:0;border-radius:6px;background:linear-gradient(#ffc84a,#e08a10);color:#1a0e00;font-size:16px;font-weight:bold">⚔ ${RROLE[sel][1]}(으)로 시작</button></div>`; })() : '<div style="text-align:center;margin-top:14px;opacity:.6;font-size:12px">위에서 직업을 눌러 자세히 보기</div>'}
    <button id="jobX" style="font:inherit;width:100%;margin-top:8px;padding:8px;border:0;background:#222;color:#aaa">나가기</button></div>`;
   o.querySelectorAll('[data-job]').forEach(b => b.onclick = () => { G.jobPick = b.dataset.job; rpgJobSel(); });
@@ -2831,7 +2831,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.29.0';
+const VERSION = 'v2.29.1';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3565,7 +3565,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.29.0', W2A = 'rpg2/', W2AV = '8'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.29.1', W2A = 'rpg2/', W2AV = '8'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
