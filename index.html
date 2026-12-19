@@ -2820,7 +2820,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.2.0';
+const VERSION = 'v2.2.1';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3554,7 +3554,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.2.0', W2A = 'rpg2/', W2AV = '3'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.2.1', W2A = 'rpg2/', W2AV = '3'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
@@ -3662,7 +3662,7 @@ async function w2Open() {
   const c = CH.find(x => x.id === SV.myCh); if (!c) return; const R_ = rpgSV(); if (!R_.job) { rpgOpen(); return; }
   let o = $('#w2Box'); if (!o) { o = document.createElement('div'); o.id = 'w2Box'; o.style.cssText = 'position:fixed;inset:0;z-index:99;background:#05060a;color:#eee;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:inherit'; document.body.appendChild(o); }
   o.style.display = 'block'; o.innerHTML = `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:radial-gradient(circle,#1a1420,#05060a)"><div style="font-size:22px;color:#d8b46a;letter-spacing:3px;text-shadow:0 0 12px #8a5a1a">판통 마을</div><div id="w2Ld" style="font-size:13px;opacity:.8">그림을 불러오는 중… (처음 한 번은 몇 초 걸려요)</div><div style="width:200px;height:4px;background:#222"><div style="width:60%;height:4px;background:#d8b46a;animation:w2ld 1.2s infinite alternate"></div></div><style>@keyframes w2ld{from{margin-left:0}to{margin-left:40%}}</style></div>`;
-  const job = rpgJob(c.id); try { W2.loading = W2.loading || w2Load(job); await W2.loading; } catch (e) { W2.loading = null; o.innerHTML = `<div style="padding:40px;text-align:center">그림을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 들어와 주세요.<br><small style="opacity:.5">${String(e && e.message || e).slice(0, 120)}</small><br><br><button id="w2X0" style="font:inherit;padding:10px 20px">닫기</button></div>`; $('#w2X0').onclick = w2Close; return; }
+  const job = rpgJob(c.id); try { W2.loading = W2.loading || w2Load(job); await W2.loading; } catch (e) { W2.loading = null; o.innerHTML = `<div style="padding:40px;text-align:center">그림을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 들어와 주세요.<br><small style="opacity:.5">${String(e && e.message || e).slice(0, 120)}</small><br><br><button id="w2X0" style="font:inherit;font-size:14px;font-weight:bold;padding:7px 14px;border-radius:6px;border:1px solid #c89a4a;background:#5a2a0a;color:#ffe8c0">✕ 닫기</button></div>`; $('#w2X0').onclick = w2Close; return; }
   try { cancelAnimationFrame(RAF); if (RS) { try { rfLeave(RS); } catch (e) { } RS = null; } } catch (e) { }
   const st = rpgStats(c), w = R_.w2 = R_.w2 || { q: 0, qs: 'new', qc: 0, auto: false, ap: 50 };
   const S = W2.S = { c, j: job, st, t: 0, mk: '', M: null, P: { x: 0, y: 0, dir: 7, an: 'stance', at: 0, hp: st.hpMax, mp: st.mpMax, cd: 0, path: null }, mons: [], npcs: [], drops: [], fx: [], pr: [], rp: {}, sk: w2Skills(job), skc: [0, 0], buf: 0, log: [], last: 0, hitT: -9, dead: false, Z: 1 };
@@ -3727,8 +3727,9 @@ function w2UI(S) {
     <button id="w2Auto" style="position:absolute;right:2px;bottom:96px;width:56px;height:30px;border-radius:15px;border:2px solid #7a5a2a;background:#1a120a;color:#aaa;font:inherit;font-weight:bold;font-size:12px">AUTO</button></div>
   <div style="position:absolute;left:0;right:0;bottom:0;height:4px;background:#1a1408"><div id="w2Xp" style="height:100%;width:0;background:linear-gradient(90deg,#c89a2a,#ffe27a)"></div></div>
   <div id="w2Dlg" style="display:none;position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(94vw,560px);background:linear-gradient(#1c140c,#0c0806);border:2px solid #b8924a;border-radius:6px;padding:10px 12px;box-shadow:0 0 30px #000;z-index:5"></div>
+  <div id="w2PnlBg" style="display:none;position:absolute;inset:0;z-index:6;background:rgba(0,0,0,.35)"></div>
   <div id="w2Pnl" style="display:none;position:absolute;inset:8% 6%;background:rgba(12,8,6,.96);border:2px solid #b8924a;border-radius:6px;padding:10px;overflow:auto;z-index:6;touch-action:pan-y"></div>
-  <div id="w2Die" style="display:none;position:absolute;inset:0;background:rgba(40,0,0,.55);z-index:7;align-items:center;justify-content:center;flex-direction:column;gap:14px;font-size:20px;color:#ffb0a0;text-shadow:0 0 10px #000"></div>`;
+  <div id="w2Die" style="display:none;position:absolute;inset:0;background:rgba(40,0,0,.55);z-index:8;align-items:center;justify-content:center;flex-direction:column;gap:14px;font-size:20px;color:#ffb0a0;text-shadow:0 0 10px #000"></div>`;
   const cv = $('#w2Cv'), fit = () => { const w = o.clientWidth || innerWidth, h = o.clientHeight || innerHeight; cv.width = w; cv.height = h; S.Z = w < h ? .78 : (h < 420 ? .9 : 1); const cb = $('#w2Ch'); if (cb) cb.style.maxHeight = (h < 420 ? 62 : 92) + 'px'; }; fit(); S.fit = fit; window.addEventListener('resize', fit);
   // 조이스틱
   const jy = $('#w2Joy'), jk = $('#w2JoyK'); let jid = null; const jm = e => { const r = jy.getBoundingClientRect(), t = [...(e.changedTouches || [e])].find(q => (q.identifier ?? 'm') === jid) || (e.changedTouches ? null : e); if (!t) return; let dx = t.clientX - r.left - r.width / 2, dy = t.clientY - r.top - r.height / 2; const d = Math.hypot(dx, dy), mx = r.width / 2 - 10; if (d > mx) { dx *= mx / d; dy *= mx / d; } jk.style.transform = `translate(${dx}px,${dy}px)`; S.joy = d > 8 ? { x: dx / mx, y: dy / mx } : null; if (S.joy) { S.P.path = null; S.P.tgt = null; S.qGo = null; } };
@@ -3750,6 +3751,8 @@ function w2UI(S) {
   const chOpen = () => { ci.style.display = 'flex'; chSel(S.chCh); setTimeout(() => ct.focus(), 30); }, chShut = () => { ci.style.display = 'none'; ct.blur(); }, chGo = () => { const v = ct.value; ct.value = ''; if (v.trim()) w2ChatSend(S, S.chCh, v); chShut(); };
   on('w2Ch', chOpen); on('w2CS', chGo); on('w2CX', chShut); ct.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') chGo(); else if (e.key === 'Escape') chShut(); };
   S.chatD = 1;
+  const pbg = $('#w2PnlBg'), pnl = $('#w2Pnl'); pbg.onclick = e => { e.stopPropagation(); pnl.style.display = 'none'; }; pbg.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); pnl.style.display = 'none'; }, { passive: false });
+  new MutationObserver(() => { const on = pnl.style.display === 'block'; pbg.style.display = on ? 'block' : 'none'; if (on && !(history.state && history.state.w2p)) { try { history.pushState({ w2p: 1 }, ''); } catch (e) { } } else if (!on && history.state && history.state.w2p) { try { history.back(); } catch (e) { } } }).observe(pnl, { attributes: true, attributeFilter: ['style'] });
   on('w2Qb', () => w2QGo(S)); on('w2Bag', () => w2Bag(S)); on('w2Lob', () => w2Menu(S)); on('w2Ret', () => { if (S.mk !== 'town') { w2Log(S, '📜 귀환 주문서 — 마을로 돌아갑니다', '#9fe0ff'); w2Enter(S, 'town'); } else w2Log(S, '이미 마을이에요', '#aaa'); });
 }
 function w2Log(S, t, c = '#ddd') { S.log.push({ t, c, until: S.t + 6 }); if (S.log.length > 6) S.log.shift(); S.logD = 1; }
@@ -3904,16 +3907,16 @@ function w2Talk(S, k) {
 }
 function w2Lobby(S, tab) { w2Save(S, 1); w2Close(); rpgOpen(1); try { rpgLobby(tab); } catch (e) { } }
 function w2Menu(S) { const p = $('#w2Pnl'); p.style.display = 'block'; const b = (id, t) => `<button id="${id}" style="font:inherit;width:100%;padding:12px;margin:4px 0;border:1px solid #6a4a2a;background:#1a120a;color:#ffe0a8;border-radius:6px;text-align:left">${t}</button>`;
-  p.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#ffd54a">메뉴</b><button id="w2PX" style="font:inherit;padding:4px 12px">✕</button></div>${b('w2M1', '🏰 RPG 로비 (상점·강화·경매장·옛 사냥터)')}${b('w2M2', '🔊 소리 켜기/끄기')}${b('w2M3', '⛶ 전체 화면')}${b('w2M4', '📖 제작자 표기 (그림 출처)')}${b('w2M5', '🚪 게임 메뉴로 나가기')}<small style="opacity:.6">판통 월드 v${W2V} · 채팅창을 누르면 전체·맵·파티 채팅 · 멤버를 누르면 파티 초대 · 스킬 위 「자동」을 켜면 AUTO 중 스킬 자동 사용 · 1장 「판통 마을의 밤」·2장 「고블린의 습격」 ·3장 「폐허의 저주」 · 레벨이 오르면 열려요: Lv.3 두 번째 기술, Lv.10 변신 뽑기·고블린 야영지, Lv.15 고블린 동굴, Lv.20 폭풍바위 폐허</small>`;
+  p.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#ffd54a">메뉴</b><button id="w2PX" style="font:inherit;font-size:14px;font-weight:bold;padding:7px 14px;border-radius:6px;border:1px solid #c89a4a;background:#5a2a0a;color:#ffe8c0">✕ 닫기</button></div>${b('w2M1', '🏰 RPG 로비 (상점·강화·경매장·옛 사냥터)')}${b('w2M2', '🔊 소리 켜기/끄기')}${b('w2M3', '⛶ 전체 화면')}${b('w2M4', '📖 제작자 표기 (그림 출처)')}${b('w2M5', '🚪 게임 메뉴로 나가기')}<small style="opacity:.6">판통 월드 v${W2V} · 채팅창을 누르면 전체·맵·파티 채팅 · 멤버를 누르면 파티 초대 · 스킬 위 「자동」을 켜면 AUTO 중 스킬 자동 사용 · 1장 「판통 마을의 밤」·2장 「고블린의 습격」 ·3장 「폐허의 저주」 · 레벨이 오르면 열려요: Lv.3 두 번째 기술, Lv.10 변신 뽑기·고블린 야영지, Lv.15 고블린 동굴, Lv.20 폭풍바위 폐허</small>`;
   $('#w2PX').onclick = () => p.style.display = 'none'; $('#w2M1').onclick = () => w2Lobby(S, 'dun'); $('#w2M2').onclick = () => { const R_ = rpgSV(); R_.sfx = R_.sfx === false; w2Log(S, R_.sfx === false ? '🔇 소리 끔' : '🔊 소리 켬'); p.style.display = 'none'; };
   $('#w2M3').onclick = () => { try { const el = $('#w2Box'); if (!document.fullscreenElement) el.requestFullscreen({ navigationUI: 'hide' }).catch(() => { }); else document.exitFullscreen(); } catch (e) { } p.style.display = 'none'; };
-  $('#w2M4').onclick = () => { p.innerHTML = `<b style="color:#ffd54a">제작자 표기</b><div style="font-size:12.5px;line-height:1.6;margin-top:8px">캐릭터·몬스터·NPC·맵 그림: <b>Flare</b> 게임 아트<br>© 2010-2013 Clint Bellanger 및 Flare 기여자들<br>라이선스: CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0)<br>원본: github.com/flareteam/flare-game<br><br>게임에 맞게 크기를 줄이고 한데 모아 다시 저장했습니다. 바꾼 그림도 같은 CC BY-SA 3.0 조건으로 공개합니다.</div><button id="w2PX2" style="font:inherit;margin-top:10px;padding:8px 16px">닫기</button>`; $('#w2PX2').onclick = () => p.style.display = 'none'; };
+  $('#w2M4').onclick = () => { p.innerHTML = `<b style="color:#ffd54a">제작자 표기</b><div style="font-size:12.5px;line-height:1.6;margin-top:8px">캐릭터·몬스터·NPC·맵 그림: <b>Flare</b> 게임 아트<br>© 2010-2013 Clint Bellanger 및 Flare 기여자들<br>라이선스: CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0)<br>원본: github.com/flareteam/flare-game<br><br>게임에 맞게 크기를 줄이고 한데 모아 다시 저장했습니다. 바꾼 그림도 같은 CC BY-SA 3.0 조건으로 공개합니다.</div><button id="w2PX2" style="font:inherit;font-size:14px;font-weight:bold;padding:7px 14px;border-radius:6px;border:1px solid #c89a4a;background:#5a2a0a;color:#ffe8c0;margin-top:10px">✕ 닫기</button>`; $('#w2PX2').onclick = () => p.style.display = 'none'; };
   $('#w2M5').onclick = () => w2Close(); }
 function w2Bag(S) {
   const p = $('#w2Pnl'), R_ = rpgSV(); p.style.display = 'block'; const sl = Object.keys(ISLOT), c = it => IRAR[it.ra] ? IRAR[it.ra][1] : '#fff';
   const eq = sl.map(k => { const it = R_.eq[k]; return `<div style="border:1px solid #4a3020;padding:4px;font-size:11px;min-height:40px;background:#140c08"><small style="opacity:.6">${ISLOT[k]}</small><br>${it ? `<span style="color:${c(it)}">${it.ic} ${it.en ? '+' + it.en + ' ' : ''}${it.n}</span>` : '<span style="opacity:.4">없음</span>'}</div>`; }).join('');
   const inv = R_.inv.map((it, i) => `<button data-i="${i}" style="font:inherit;font-size:11px;text-align:left;padding:6px;border:1px solid #4a3020;background:#1a120a;color:${c(it)}">${it.ic} ${it.en ? '+' + it.en + ' ' : ''}${it.n}<br><small style="color:#aaa">${ISLOT[it.sl] || ''} · 눌러서 착용</small></button>`).join('') || '<div style="opacity:.6;font-size:12px">가방이 비어 있어요</div>';
-  p.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#ffd54a">🎒 가방 · 전투력 ${rPow(S.st).toLocaleString()} · 💰 ${SV.wallet.toLocaleString()}밧 · 🧪 ${R_.pot}</b><button id="w2PX" style="font:inherit;padding:4px 12px">✕</button></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:4px;margin:8px 0">${eq}</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px">${inv}</div>`;
+  p.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#ffd54a">🎒 가방 · 전투력 ${rPow(S.st).toLocaleString()} · 💰 ${SV.wallet.toLocaleString()}밧 · 🧪 ${R_.pot}</b><button id="w2PX" style="font:inherit;font-size:14px;font-weight:bold;padding:7px 14px;border-radius:6px;border:1px solid #c89a4a;background:#5a2a0a;color:#ffe8c0">✕ 닫기</button></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:4px;margin:8px 0">${eq}</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px">${inv}</div>`;
   $('#w2PX').onclick = () => p.style.display = 'none'; p.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const it = R_.inv[+b.dataset.i]; if (!it || !ISLOT[it.sl]) return; const cur = R_.eq[it.sl]; R_.eq[it.sl] = it; R_.inv.splice(+b.dataset.i, 1); if (cur) R_.inv.push(cur); S.st = rpgStats(S.c); w2Log(S, `${it.ic} ${it.n} 착용`, '#9fe0ff'); w2Save(S, 1); w2Bag(S); });
 }
 
@@ -4066,6 +4069,7 @@ function w2PeerMenu(S, q) { const dl = $('#w2Dlg'), safe = W2MAP[S.mk].safe, ip 
   const close = () => { dl.style.display = 'none'; }, on = (id, f) => { const b = document.getElementById(id); if (b) b.onclick = e => { e.stopPropagation(); close(); f(); }; };
   on('w2PmA', () => { q.pkOk = 1; S.P.tgt = q; S.qGo = null; S.P.path = null; w2Log(S, `⚔ ${q.n}님을 공격합니다 (PK) — 다음부터는 누르면 바로 공격`, '#ff7a6a'); });
   on('w2PmI', () => w2PtInvite(S, q)); on('w2PmC', () => { const b = document.getElementById('w2Ch'); if (b) b.click(); }); on('w2PmX', () => { }); }
+window.addEventListener('popstate', () => { const p = document.getElementById('w2Pnl'); if (p && p.style.display === 'block') p.style.display = 'none'; }); /* 휴대폰 뒤로가기로 가방·메뉴 닫기 */
 window.__W2 = W2; window.w2Open = w2Open;
 
 })();
