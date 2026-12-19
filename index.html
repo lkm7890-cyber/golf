@@ -1991,7 +1991,7 @@ function rpgJobSel() { const o = $('#rpgBox'), c = CH.find(x => x.id === SV.myCh
      <button id="jobGo" style="font:inherit;width:100%;margin-top:10px;padding:12px;border:0;border-radius:6px;background:linear-gradient(#ffc84a,#e08a10);color:#1a0e00;font-size:16px;font-weight:bold">⚔ ${RROLE[sel][1]}(으)로 시작</button></div>`; })() : '<div style="text-align:center;margin-top:14px;opacity:.6;font-size:12px">위에서 직업을 눌러 자세히 보기</div>'}
    <button id="jobX" style="font:inherit;width:100%;margin-top:8px;padding:8px;border:0;background:#222;color:#aaa">나가기</button></div>`;
   o.querySelectorAll('[data-job]').forEach(b => b.onclick = () => { G.jobPick = b.dataset.job; rpgJobSel(); });
-  { const g = $('#jobGo'); if (g) g.onclick = () => { const R_ = rpgSV(); R_.job = G.jobPick; G.jobPick = null; saveSV(); try { rpgSync(); } catch (e) { } toast(`⚔ ${RROLE[R_.job][1]} — 모험을 시작합니다!`, '#ffd54a'); try { chat('📡 AI특파원', `[속보] ${c.name}님 새 시즌 직업으로 「${RROLE[R_.job][1]}」 선택!`, '#ffd54a'); } catch (e) { } rpgLobby('dun'); }; }
+  { const g = $('#jobGo'); if (g) g.onclick = () => { const R_ = rpgSV(); R_.job = G.jobPick; G.jobPick = null; saveSV(); try { rpgSync(); } catch (e) { } toast(`⚔ ${RROLE[R_.job][1]} — 모험을 시작합니다!`, '#ffd54a'); try { chat('📡 AI특파원', `[속보] ${c.name}님 새 시즌 직업으로 「${RROLE[R_.job][1]}」 선택!`, '#ffd54a'); } catch (e) { } if (!window.__mockdb && typeof w2Open === 'function') { rpgClose(); w2Open(); } else rpgLobby('dun'); }; } /* v2.1.0: 직업 고르면 바로 판통 마을 */
   $('#jobX').onclick = () => { try { rpgClose(); } catch (e) { o.remove(); } }; }
 function rpgLobby(tab) { if (RS && !RS.over && RS.pause && $('#rpgEqP') && $('#rpgEqP').style.display === 'block') { rpgRestat(RS); RS.sk = askL(RS.id).map((_, i) => skOf(RS.id, i)); if ((RS.trfK || '') !== (rpgSV().trf || '')) { RS.trfK = rpgSV().trf || ''; G.reBar = 1; } rpgEqPanel(RS, 1); return; } cancelAnimationFrame(RAF); if (!rpgSV().job) return rpgJobSel(); { const bx = $('#rpgBox'); if (bx) bx.style.padding = '12px'; } G.rpgTab = tab = tab || G.rpgTab || 'dun'; if (!rpgLobby.once) { rpgLobby.once = 1; rpgSync(); rpgWeeklyClaim(); } rpgAucClaim(); { const R0 = rpgSV(); if (!rpgLobby.conq) { rpgLobby.conq = 1; Object.keys(RMAP).forEach(k => { if ((R0.best[k] || 0) > RFLOORS && !ownerOf(k)) rpgConquer(k).then(() => { if (G.rpgTab === 'dun' && RS == null) rpgLobby('dun'); }); }); } } /* 예전에 이미 18홀을 깬 구장도 주인 없으면 정복 인정 */ if (RS == null && SV.myCh) { const R0 = rpgSV(); if (R0.autoEq !== false) rpgEqAuto(R0); rpgColAuto(R0); setTimeout(rpgPowFx, 150); } if (tab === 'shop') return rpgShop(); if (tab === 'auc') return rpgAuc(); if (tab === 'rank') return rpgRank(); if (tab === 'duel') tab = 'dun'; /* v1.3.1: 저장 능력치 1:1 대결 없앰 (PK는 같은 홀 실제 접속 멤버끼리만) */ const c = CH.find(x => x.id === SV.myCh), J = RJOB[rpgJob(c.id)], st = rpgStats(c), R_ = rpgSV(), o = $('#rpgBox'), need = rNeed(R_.lv); G.rpgParty = G.rpgParty || [];
   RDIF = R_.dif | 0; const mks = Object.keys(RMAP).filter(k => COURSES[k]); if (!mks.includes(G.rpgMapSel)) G.rpgMapSel = mks.filter(k => R_.lv >= RMAP[k].lv).pop() || mks[0]; setTimeout(rpgOnlineBox, 50); const maps = `<div id="rpgOnline" style="margin:6px 0 0;padding:6px 8px;border:1px solid #2a5a3a;background:#0c140e">🟢 사냥 중인 멤버 확인 중…</div><div style="display:grid;grid-template-columns:repeat(${mks.length},1fr);gap:3px;margin:6px 0 0">${mks.map(k => `<button data-msel="${k}" style="font:inherit;font-size:10.5px;padding:6px 1px;border:1px solid ${k === G.rpgMapSel ? '#ffd54a' : '#3a2a20'};background:${k === G.rpgMapSel ? '#3a2a10' : '#120c0c'};color:${k === G.rpgMapSel ? '#ffd54a' : '#bbb'};line-height:1.3">${RMAP[k].boss[0]}<br>Lv.${RMAP[k].lv}</button>`).join('')}</div>` + mks.filter(k => k === G.rpgMapSel).map(k => { const M = RMAP[k], bst = R_.best[k] || 0, lock = false, low = R_.lv < M.lv; /* 맵 전부 개방 (레벨은 권장) */
@@ -2818,7 +2818,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.0.0';
+const VERSION = 'v2.1.0';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3552,13 +3552,14 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.0.0', W2A = 'rpg2/', W2AV = '2'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.1.0', W2A = 'rpg2/', W2AV = '3'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
   town: { n: '판통 마을', safe: 1, lit: .22, spawn: [33, 23] },
   cem: { n: '버려진 묘지', safe: 0, lit: .5, spawn: [47, 76], arr: [47.5, 76], lv: 1, tint: '#8a8aa8', fog: 1, zk: z => z[1] >= 55 ? 'zombie' : z[1] >= 34 ? 'skel' : z[1] >= 18 ? 'arch' : 'dark', boss: ['boss', 46, 50] },
   gob: { n: '고블린 야영지', safe: 0, lit: .42, spawn: [6, 4], arr: [7, 5], lv: 10, tint: '#a8988a', zk: z => z[4] === 'undead' ? 'gmag' : z[0] >= 40 || z[4] === 'goblin_spearman' ? 'gel' : 'gob1', boss: null },
+  ruin: { n: '폭풍바위 폐허', safe: 0, lit: .7, spawn: [48, 95], arr: [48, 95], lv: 20, tint: '#7a7a92', fog: 1, zk: z => z[1] >= 70 ? 'ghost' : z[1] >= 45 ? 'fmag' : z[1] >= 20 ? 'frozen' : 'mino', boss: ['lich', 19, 67] },
   gcave: { n: '고블린 동굴', safe: 0, lit: .66, spawn: [18, 44], lv: 15, via: 'gob', tint: '#8a7a6a', zk: z => z[1] >= 30 ? 'hob' : z[1] >= 12 ? (z[0] >= 20 ? 'ant' : 'hob') : 'ant', boss: ['chief', 5, 5] }
 };
 const W2EVT = { lochport: 'town', lochport_cemetery: 'cem', goblin_camp: 'gob', goblin_cave: 'gcave' }; // Flare 맵 이름 → 우리 맵
@@ -3574,6 +3575,11 @@ const W2MON = {
   gel: { n: '고블린 창병', a: 'e_goblin_elite', lv: [13, 14], spd: 2, rng: 1.4, aggro: 4.5, cd: 1.3, xpk: 1.1, hpk: 1.15, map: 'gob' },
   hob: { n: '홉고블린 전사', a: 'e_hobgoblin', lv: [16, 17], spd: 1.8, rng: 1.3, aggro: 4.5, cd: 1.4, xpk: 1.1, hpk: 1.2, map: 'gcave' },
   ant: { n: '동굴 개미귀신', a: 'e_antlion', lv: [18, 19], spd: 2.2, rng: 1.3, aggro: 5, cd: 1.2, xpk: 1.2, hpk: 1.3, map: 'gcave' },
+  ghost: { n: '폐허의 원혼', a: 'e_zombie_ghost', lv: [20, 21], spd: 1.7, rng: 1.1, aggro: 4.5, cd: 1.3, xpk: 1, map: 'ruin' },
+  fmag: { n: '불꽃 주술사', a: 'e_skeleton_mage_fire', lv: [22, 23], spd: 1.4, rng: 4.6, aggro: 5.5, cd: 2, ranged: 1, xpk: 1.1, map: 'ruin', pc: '#ff7a2a' },
+  frozen: { n: '얼어붙은 시체', a: 'e_frozen_zombie', lv: [24, 25], spd: 1.5, rng: 1.2, aggro: 4.5, cd: 1.5, xpk: 1.1, hpk: 1.25, map: 'ruin' },
+  mino: { n: '미노타우로스', a: 'e_minotaur', lv: [27, 28], spd: 1.9, rng: 1.5, aggro: 5, cd: 1.6, xpk: 1.25, hpk: 1.45, atkk: 1.2, map: 'ruin' },
+  lich: { n: '폐허의 대마법사', a: 'e_skeleton_mage_high_boss', lv: [31, 31], spd: 1.3, rng: 4.6, aggro: 6.5, cd: 1.8, ranged: 1, boss: 1, xpk: 25, hpk: 10, atkk: 2, map: 'ruin', pc: '#8ab4ff' },
   chief: { n: '고블린 족장', a: 'e_hobgoblin', lv: [21, 21], spd: 1.7, rng: 1.6, aggro: 6, cd: 1.4, boss: 1, xpk: 25, hpk: 10, atkk: 2.1, sc: 1.45, map: 'gcave' }
 };
 for (const k of ['zombie', 'skel', 'arch', 'dark', 'boss']) W2MON[k].map = 'cem';
@@ -3604,7 +3610,14 @@ const W2Q = [
   { ch: 2, g: 'smith', t: '창병 무리', say: ['고블린 창병이 쓰는 창이 내 대장간에서 훔쳐 간 것이더군!', '창병 10마리를 혼내 주고 오게. 그 사이 자네 장비를 손봐 두지.'], goal: { t: 'kill', m: 'gel', n: 10 }, rw: { xp: 9000, gold: 12000, item: 2 }, tip: '강화로 장비를 단단하게' },
   { ch: 2, g: 'smith', t: '동굴 속으로', say: ['야영지 한가운데 동굴이 있네. 고블린들의 본거지지.', '안에는 덩치 큰 홉고블린 전사가 있네. 8마리를 쓰러뜨리게.'], goal: { t: 'kill', m: 'hob', n: 8 }, rw: { xp: 13000, gold: 15000, item: 2 }, tip: '야영지 가운데 동굴 입구' },
   { ch: 2, g: 'cap', t: '개미귀신 소굴', say: ['동굴 깊은 곳에 개미귀신이 들끓는다는 보고요. 길을 열어 주시오.', '개미귀신 8마리를 처치하면 족장에게 갈 길이 열릴 것이오.'], goal: { t: 'kill', m: 'ant', n: 8 }, rw: { xp: 17000, gold: 20000, item: 2 }, tip: '족장 전엔 Lv.19 이상 권장' },
-  { ch: 2, g: 'cap', t: '고블린 족장', say: ['이제 남은 건 동굴 맨 안쪽의 고블린 족장뿐이오.', '족장을 쓰러뜨리면 판통 마을이 다시 평화를 찾을 것이오. 마지막 부탁이오!'], goal: { t: 'kill', m: 'chief', n: 1 }, rw: { xp: 30000, gold: 40000, item: 3, end: 2 }, tip: '2장 마지막 보스' }
+  { ch: 2, g: 'cap', t: '고블린 족장', say: ['이제 남은 건 동굴 맨 안쪽의 고블린 족장뿐이오.', '족장을 쓰러뜨리면 판통 마을이 다시 평화를 찾을 것이오. 마지막 부탁이오!'], goal: { t: 'kill', m: 'chief', n: 1 }, rw: { xp: 30000, gold: 40000, item: 3, end: 2 }, tip: '2장 마지막 보스' },
+  // ----- 3장: 폐허의 저주 (Lv.20~30) -----
+  { ch: 3, g: 'cap', t: '폐허의 원혼', say: ['족장이 지니던 지도에 폭풍바위 폐허가 그려져 있었소.', '폐허를 떠도는 원혼들이 마을까지 내려오고 있소. 오벨리스크로 폐허에 가서 원혼 12마리를 잠재워 주시오.'], goal: { t: 'kill', m: 'ghost', n: 12 }, rw: { xp: 20000, gold: 20000, item: 2 }, tip: '오벨리스크 → 폭풍바위 폐허 (Lv.20~)' },
+  { ch: 3, g: 'cap', t: '불을 막는 맥주', say: ['폐허 안쪽엔 불꽃을 쏘는 주술사가 있다 하오. 상인 보로가 준비한 게 있다니 찾아가 보시오.'], goal: { t: 'talk', npc: 'shop' }, rw: { xp: 5000, pot: 50 }, tip: '맥주 50병 지급' },
+  { ch: 3, g: 'shop', t: '불꽃 주술사', say: ['맥주 50병일세. 불에 덴 데는 이게 최고지!', '주술사는 멀리서 불덩이를 던지니 바짝 붙어서 싸우게. 10마리를 부탁하네.'], goal: { t: 'kill', m: 'fmag', n: 10 }, rw: { xp: 30000, gold: 25000, item: 2 }, tip: '원거리 몬스터는 붙어서' },
+  { ch: 3, g: 'smith', t: '얼어붙은 시체', say: ['폐허 북쪽은 한여름에도 얼음이 언다더군. 거기 얼어붙은 시체들이 있네.', '12마리를 깨부수고 오면 좋은 장비를 하나 내주지.'], goal: { t: 'kill', m: 'frozen', n: 12 }, rw: { xp: 40000, gold: 30000, item: 2 }, tip: '장비 강화를 잊지 말기' },
+  { ch: 3, g: 'bank', t: '미노타우로스', say: ['폐허 가장 위쪽엔 소머리 괴물 미노타우로스가 산대요.', '힘이 엄청나니 체력을 넉넉히 하고 가세요. 8마리만 부탁해요.'], goal: { t: 'kill', m: 'mino', n: 8 }, rw: { xp: 55000, gold: 40000, item: 3 }, tip: '보스 전엔 Lv.29 이상 권장' },
+  { ch: 3, g: 'cap', t: '폐허의 대마법사', say: ['원혼과 시체를 깨운 건 폐허 서쪽 제단의 대마법사요.', '그를 쓰러뜨리면 폐허의 저주가 풀릴 것이오. 행운을 비오.'], goal: { t: 'kill', m: 'lich', n: 1 }, rw: { xp: 90000, gold: 80000, item: 3, end: 3 }, tip: '3장 마지막 보스' }
 ];
 const W2SKT = { nuke: 'one', bolt: 'one', exec: 'one', gold: 'one', aoe: 'aoe', heal: 'heal', buff: 'buf', crit: 'buf', weak: 'buf' };
 const w2Rng = j => j === 'gm' || j === 'du' ? 4.2 : j === 'ej' ? 4.8 : 1.15;
@@ -3631,7 +3644,7 @@ function w2Free(M, x, y) { return w2Walk(M, x, y) && w2Walk(M, x + .22, y) && w2
 function w2Near(M, x, y) { if (w2Free(M, x + .5, y + .5)) return [x + .5, y + .5]; for (let r = 1; r < 12; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (Math.max(Math.abs(dx), Math.abs(dy)) === r && w2Free(M, x + dx + .5, y + dy + .5)) return [x + dx + .5, y + dy + .5]; return [x + .5, y + .5]; }
 function w2Los(M, ax, ay, bx, by) { const d = Math.hypot(bx - ax, by - ay), n = Math.ceil(d / .25); for (let i = 1; i < n; i++) { const t = i / n; if (!w2Free(M, ax + (bx - ax) * t, ay + (by - ay) * t)) return false; } return true; }
 // A* 길찾기 (타일 격자, 대각선 허용·모서리 통과 금지)
-function w2Path(M, ax, ay, bx, by, lim = 6000) {
+function w2Path(M, ax, ay, bx, by, lim = 30000) {
   const W = M.w, s = Math.floor(ay) * W + Math.floor(ax); let gx = Math.floor(bx), gy = Math.floor(by); if (!w2Walk(M, gx + .5, gy + .5)) { const q = w2Near(M, gx, gy); gx = Math.floor(q[0]); gy = Math.floor(q[1]); } const g = gy * W + gx; if (s === g) return [[bx, by]];
   const G = new Map([[s, 0]]), P = new Map(), open = [[0, s]], done = new Set(), H = i => { const x = i % W, y = (i / W) | 0, dx = Math.abs(x - gx), dy = Math.abs(y - gy); return Math.max(dx, dy) + .41 * Math.min(dx, dy); };
   let it = 0; while (open.length && it++ < lim) { let bi = 0; for (let k = 1; k < open.length; k++) if (open[k][0] < open[bi][0]) bi = k; const [, c] = open.splice(bi, 1)[0]; if (c === g) break; if (done.has(c)) continue; done.add(c); const cx = c % W, cy = (c / W) | 0;
@@ -3671,7 +3684,7 @@ function w2Enter0(S, mk, at) {
 // 사냥터 몬스터 배치: 입구(아래쪽)에서 멀어질수록 강해짐
 function w2Spawns(S) { /* 맵에 적힌 몬스터 구역을 우리 몬스터로 바꿔 배치 */
   const M = S.M, D = W2MAP[S.mk], Z = []; S.zl = Z; S.bossZ = null;
-  for (const z of M.zones || []) { if (z[4] === 'cursed_grave' || z[4] === 'goblin_chief') continue; const k = D.zk(z); Z.push({ k, x: z[0], y: z[1], w: Math.max(3, z[2]), h: Math.max(3, z[3]), n: Math.min(6, Math.max(3, (z[5] | 0) + 2)) }); }
+  for (const z of M.zones || []) { if (['cursed_grave', 'goblin_chief', 'antlion_queen', 'antlion_burster'].includes(z[4])) continue; const k = D.zk(z); Z.push({ k, x: z[0], y: z[1], w: Math.max(3, z[2]), h: Math.max(3, z[3]), n: Math.min(6, Math.max(3, (z[5] | 0) + 2)) }); }
   for (const z of Z) for (let i = 0; i < z.n; i++) S.mons.push(w2MonNew(S, z.k, z));
   if (D.boss) { S.bossZ = { k: D.boss[0], x: D.boss[1], y: D.boss[2], w: 3, h: 3, n: 1 }; S.mons.push(w2MonNew(S, D.boss[0], S.bossZ)); }
 }
@@ -3831,7 +3844,7 @@ function w2MonMove(S, m, gx, gy, st) { const dx = gx - m.x, dy = gy - m.y, d = M
 function w2Pick(S, d) { const R_ = rpgSV(); if (d.k === 'gold') { SV.wallet += d.v; w2Fx(S, S.P.x, S.P.y, '+' + d.v + '밧', '#ffd54a'); } else if (d.k === 'pot') { R_.pot += d.v; w2Log(S, `🍺 맥주 ${d.v}병 획득`, '#9fffb0'); } else if (d.k === 'item') { R_.inv.push(d.it); const c = IRAR[d.it.ra] ? IRAR[d.it.ra][1] : '#fff'; w2Log(S, `${d.it.ic} ${d.it.n} 획득`, c); try { if (R_.autoEq !== false) { const n = rpgEqAuto(R_); if (n) { S.st = rpgStats(S.c); w2Log(S, '🛡 더 좋은 장비로 자동 착용', '#9fe0ff'); } } } catch (e) { } } try { sfx('coin'); } catch (e) { } }
 
 // ----- 퀘스트 -----
-function w2QText(S) { const w = rpgSV().w2, q = W2Q[w.q]; if (!q) return ['📖 2장 완료', '3장은 다음 업데이트에서 이어져요', '#aaa']; const CHN = `[${q.ch || 1}장]`; const g = q.goal; if (w.qs === 'new') return [`${CHN} ${q.t}`, `▶ ${W2NPC[q.g].n}에게 말 걸기`, '#ffe8b0']; if (w.qs === 'ret') return [`${CHN} ${q.t}`, '✔ 완료! 눌러서 보상 받기', '#ffd54a']; if (g.t === 'talk') return [`${CHN} ${q.t}`, `▶ ${W2NPC[g.npc].n} 찾아가기`, '#ffe8b0']; return [`${CHN} ${q.t}`, `▶ ${W2MON[g.m].n} 처치 ${w.qc | 0}/${g.n}`, '#ffe8b0']; }
+function w2QText(S) { const w = rpgSV().w2, q = W2Q[w.q]; if (!q) return ['📖 3장 완료', '4장은 다음 업데이트에서 이어져요', '#aaa']; const CHN = `[${q.ch || 1}장]`; const g = q.goal; if (w.qs === 'new') return [`${CHN} ${q.t}`, `▶ ${W2NPC[q.g].n}에게 말 걸기`, '#ffe8b0']; if (w.qs === 'ret') return [`${CHN} ${q.t}`, '✔ 완료! 눌러서 보상 받기', '#ffd54a']; if (g.t === 'talk') return [`${CHN} ${q.t}`, `▶ ${W2NPC[g.npc].n} 찾아가기`, '#ffe8b0']; return [`${CHN} ${q.t}`, `▶ ${W2MON[g.m].n} 처치 ${w.qc | 0}/${g.n}`, '#ffe8b0']; }
 function w2QGo(S, cont) {
   const w = rpgSV().w2, q = W2Q[w.q]; if (!q) return; if (w.qs === 'ret') return w2QDone(S);
   const npc = w.qs === 'new' ? q.g : q.goal.t === 'talk' ? q.goal.npc : null; S.qGo = 1; if (!cont) w2Log(S, '🧭 자동 이동', '#9fe0ff');
@@ -3846,7 +3859,7 @@ function w2QDone(S) {
   if (r.xp) { const lv0 = R_.lv; rpgXp(r.xp); got.push(`경험치 ${r.xp.toLocaleString()}`); if (R_.lv > lv0) w2LvUp(S); } if (r.gold) { SV.wallet += r.gold; got.push(`${r.gold.toLocaleString()}밧`); } if (r.pot) { R_.pot += r.pot; got.push(`맥주 ${r.pot}병`); }
   if (r.item != null) { const it = itemGen(1, 2 + w.q, r.item, 'w2'); R_.inv.push(it); got.push(`${it.ic} ${it.n}`); try { if (R_.autoEq !== false && rpgEqAuto(R_)) S.st = rpgStats(S.c); } catch (e) { } }
   w2Log(S, `🎁 보상: ${got.join(', ')}`, '#ffd54a'); w.q++; w.qs = 'new'; w.qc = 0; try { sfx('lvup'); } catch (e) { }
-  if (r.end) { const nm = r.end === 2 ? '2장 「고블린의 습격」' : '1장 「판통 마을의 밤」'; S.ban = { t: `📖 ${nm} 완료!`, c: '#ffd54a', until: S.t + 5 }; try { chat('📡 AI특파원', `[속보] ${S.c.name}, 판통 마을 ${nm} 완료!`, '#ffd54a'); } catch (e) { } }
+  if (r.end) { const nm = ['', '1장 「판통 마을의 밤」', '2장 「고블린의 습격」', '3장 「폐허의 저주」'][r.end] || ''; S.ban = { t: `📖 ${nm} 완료!`, c: '#ffd54a', until: S.t + 5 }; try { chat('📡 AI특파원', `[속보] ${S.c.name}, 판통 마을 ${nm} 완료!`, '#ffd54a'); } catch (e) { } }
   w2Save(S, 1); const nq = W2Q[w.q]; if (nq && S.mk === 'town' && nq.g) setTimeout(() => { if (W2.S === S) w2QGo(S, 1); }, 600);
 }
 function w2Talk(S, k) {
@@ -3867,7 +3880,7 @@ function w2Talk(S, k) {
 }
 function w2Lobby(S, tab) { w2Save(S, 1); w2Close(); rpgOpen(1); try { rpgLobby(tab); } catch (e) { } }
 function w2Menu(S) { const p = $('#w2Pnl'); p.style.display = 'block'; const b = (id, t) => `<button id="${id}" style="font:inherit;width:100%;padding:12px;margin:4px 0;border:1px solid #6a4a2a;background:#1a120a;color:#ffe0a8;border-radius:6px;text-align:left">${t}</button>`;
-  p.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#ffd54a">메뉴</b><button id="w2PX" style="font:inherit;padding:4px 12px">✕</button></div>${b('w2M1', '🏰 RPG 로비 (상점·강화·경매장·옛 사냥터)')}${b('w2M2', '🔊 소리 켜기/끄기')}${b('w2M3', '⛶ 전체 화면')}${b('w2M4', '📖 제작자 표기 (그림 출처)')}${b('w2M5', '🚪 게임 메뉴로 나가기')}<small style="opacity:.6">판통 월드 v${W2V} · 1장 「판통 마을의 밤」·2장 「고블린의 습격」 · 레벨이 오르면 열려요: Lv.3 두 번째 기술, Lv.10 변신 뽑기·고블린 야영지, Lv.15 고블린 동굴</small>`;
+  p.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#ffd54a">메뉴</b><button id="w2PX" style="font:inherit;padding:4px 12px">✕</button></div>${b('w2M1', '🏰 RPG 로비 (상점·강화·경매장·옛 사냥터)')}${b('w2M2', '🔊 소리 켜기/끄기')}${b('w2M3', '⛶ 전체 화면')}${b('w2M4', '📖 제작자 표기 (그림 출처)')}${b('w2M5', '🚪 게임 메뉴로 나가기')}<small style="opacity:.6">판통 월드 v${W2V} · 1장 「판통 마을의 밤」·2장 「고블린의 습격」 ·3장 「폐허의 저주」 · 레벨이 오르면 열려요: Lv.3 두 번째 기술, Lv.10 변신 뽑기·고블린 야영지, Lv.15 고블린 동굴, Lv.20 폭풍바위 폐허</small>`;
   $('#w2PX').onclick = () => p.style.display = 'none'; $('#w2M1').onclick = () => w2Lobby(S, 'dun'); $('#w2M2').onclick = () => { const R_ = rpgSV(); R_.sfx = R_.sfx === false; w2Log(S, R_.sfx === false ? '🔇 소리 끔' : '🔊 소리 켬'); p.style.display = 'none'; };
   $('#w2M3').onclick = () => { try { const el = $('#w2Box'); if (!document.fullscreenElement) el.requestFullscreen({ navigationUI: 'hide' }).catch(() => { }); else document.exitFullscreen(); } catch (e) { } p.style.display = 'none'; };
   $('#w2M4').onclick = () => { p.innerHTML = `<b style="color:#ffd54a">제작자 표기</b><div style="font-size:12.5px;line-height:1.6;margin-top:8px">캐릭터·몬스터·NPC·맵 그림: <b>Flare</b> 게임 아트<br>© 2010-2013 Clint Bellanger 및 Flare 기여자들<br>라이선스: CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0)<br>원본: github.com/flareteam/flare-game<br><br>게임에 맞게 크기를 줄이고 한데 모아 다시 저장했습니다. 바꾼 그림도 같은 CC BY-SA 3.0 조건으로 공개합니다.</div><button id="w2PX2" style="font:inherit;margin-top:10px;padding:8px 16px">닫기</button>`; $('#w2PX2').onclick = () => p.style.display = 'none'; };
@@ -3976,6 +3989,12 @@ function w2PvpHit(S, q, mul) { if (W2MAP[S.mk].safe || !S.nk || !rfOk()) return;
 function w2PkWin(S, vid, chao) { const ch = CH.find(c => c.id === vid), R_ = rpgSV(), bounty = chao ? 3000 : 500; SV.wallet += bounty; if (!chao) R_.chao = Date.now() + 3 * 3600e3; const it = itemGen(1, 4, Math.random() < .3 ? 2 : 1, 'w2'); R_.inv.push(it); w2Save(S, 1); S.ban = { t: `🗡 ${ch ? ch.name : ''} PK! +${bounty.toLocaleString()}밧${chao ? ' (카오틱 처단)' : ' · 🔴 카오틱 3시간'}`, c: '#ff5a5a', until: S.t + 4 }; w2Log(S, `${it.ic} ${it.n} 획득`, '#ffd54a'); try { sfx('bosskill'); chat('📡 AI특파원', chao ? `[속보] 🗡 ${S.c.name}, 판통 묘지에서 카오틱 ${ch ? ch.name : ''} 처단! 현상금 3,000밧` : `[속보] 🔴 ${S.c.name}, 판통 묘지에서 ${ch ? ch.name : ''}을(를) PK! 카오틱 상태`, '#ff5a5a'); } catch (e) { } }
 function w2PkDrop(S, by) { const R_ = rpgSV(), pool = R_.inv.filter(it => !it.lk); if (pool.length && Math.random() < .35) { const it = pool[Math.floor(Math.random() * pool.length)]; R_.inv.splice(R_.inv.indexOf(it), 1); w2Log(S, `💀 PK로 ${it.n}을(를) 떨어뜨렸다`, '#ff6a6a'); try { chat('📡 AI특파원', `[속보] 🔴 ${S.c.name}, 판통 묘지에서 ${by.n}에게 PK당해 「${it.n}」 떨굼!`, '#ff5a5a'); } catch (e) { } } }
 window.__W2 = W2; window.w2Open = w2Open;
+// ----- 새 버전 자동 확인: 휴대폰이 옛 파일을 들고 있으면 새 버전 주소로 다시 열기 -----
+async function w2VerChk() { try { if (window.__mockdb || window.__inert || location.protocol !== 'https:' || document.hidden) return; if (W2.S && !W2.S.dead) { /* 사냥 중이면 저장만 */ } const r = await fetch(location.pathname + '?vchk=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const m = (await r.text()).match(/VERSION = '(v[\d.]+)'/); if (!m || verNum(m[1]) <= verNum(VERSION)) return; if (new URLSearchParams(location.search).get('v') === m[1].slice(1)) return; try { if (W2.S) w2Save(W2.S, 1); saveSV(); } catch (e) { } toast(`🆕 새 버전 ${m[1]} — 잠시 후 새로 고칩니다`, '#ffe08a'); setTimeout(() => location.replace(location.pathname + '?v=' + m[1].slice(1)), 1500); } catch (e) { } }
+setTimeout(w2VerChk, 5000); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(w2VerChk, 800); });
+// ----- 새 버전 자동 확인: 휴대폰이 옛 파일을 들고 있으면 새 버전 주소로 다시 열기 -----
+async function w2VerChk() { try { if (window.__mockdb || window.__inert || location.protocol !== 'https:' || document.hidden) return; if (W2.S && !W2.S.dead) { /* 사냥 중이면 저장만 */ } const r = await fetch(location.pathname + '?vchk=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const m = (await r.text()).match(/VERSION = '(v[\d.]+)'/); if (!m || verNum(m[1]) <= verNum(VERSION)) return; if (new URLSearchParams(location.search).get('v') === m[1].slice(1)) return; try { if (W2.S) w2Save(W2.S, 1); saveSV(); } catch (e) { } toast(`🆕 새 버전 ${m[1]} — 잠시 후 새로 고칩니다`, '#ffe08a'); setTimeout(() => location.replace(location.pathname + '?v=' + m[1].slice(1)), 1500); } catch (e) { } }
+setTimeout(w2VerChk, 5000); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(w2VerChk, 800); });
 
 })();
 </script>
