@@ -3672,7 +3672,7 @@ function w2UI(S) {
     <div style="display:flex;gap:4px">${sb('w2Bag', '🎒', '가방', 38)}${sb('w2Lob', '🏰', '메뉴', 38)}${sb('w2Ret', '📜', '귀환', 38)}</div></div>
   <div id="w2Qb" style="position:absolute;right:6px;top:156px;width:min(46vw,220px);background:linear-gradient(90deg,rgba(40,24,8,.2),rgba(40,24,8,.85));border-right:3px solid #d8b46a;padding:6px 8px;font-size:12px;text-align:right;cursor:pointer;text-shadow:0 1px 2px #000"></div>
   <div id="w2Log" style="position:absolute;left:8px;top:64px;width:58%;font-size:11.5px;line-height:1.4;pointer-events:none;text-shadow:0 1px 2px #000,0 0 3px #000"></div>
-  <div id="w2Ban" style="position:absolute;left:50%;top:22%;transform:translateX(-50%);font-size:16px;font-weight:bold;letter-spacing:1px;white-space:nowrap;pointer-events:none;text-shadow:0 0 8px #000,0 2px 3px #000"></div>
+  <div id="w2Ban" style="position:absolute;left:50%;top:22%;transform:translateX(-50%);font-size:min(16px,3.6vw);font-weight:bold;letter-spacing:1px;white-space:nowrap;pointer-events:none;text-shadow:0 0 8px #000,0 2px 3px #000"></div>
   <div id="w2Joy" style="position:absolute;left:14px;bottom:20px;width:112px;height:112px;border-radius:50%;background:radial-gradient(circle,rgba(60,44,30,.35),rgba(10,6,4,.6));border:2px solid rgba(216,180,106,.5);touch-action:none"><i id="w2JoyK" style="position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e8c47a,#6a4a1a);box-shadow:0 0 10px #000;pointer-events:none"></i></div>
   <div style="position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:8px;align-items:flex-end">${sb('w2Pot', '🍺', '0', 50)}<button id="w2AP" style="font:inherit;font-size:10px;padding:4px 6px;border-radius:8px;border:1px solid #7a5a2a;background:rgba(12,8,6,.8);color:#ffe0a8;line-height:1.2">🍺 자동<br><b id="w2APv"></b></button></div>
   <div style="position:absolute;right:14px;bottom:16px;width:178px;height:150px">
@@ -3900,10 +3900,10 @@ function w2Draw(S) {
   const shadow = (cx, cy, r) => { x.fillStyle = 'rgba(0,0,0,.38)'; x.beginPath(); x.ellipse(cx, cy, r * Z, r * .45 * Z, 0, 0, 6.29); x.fill(); };
   const name = (cx, cy, t, c) => { x.font = `bold ${Math.round(11 * Math.max(.85, Z))}px sans-serif`; x.textAlign = 'center'; x.lineWidth = 3; x.strokeStyle = 'rgba(0,0,0,.85)'; x.strokeText(t, cx, cy); x.fillStyle = c; x.fillText(t, cx, cy); };
   const bar = (cx, cy, v, c) => { x.fillStyle = 'rgba(0,0,0,.7)'; x.fillRect(cx - 18 * Z, cy, 36 * Z, 4); x.fillStyle = c; x.fillRect(cx - 18 * Z, cy, 36 * Z * Math.max(0, v), 4); };
-  const meNear = pj(S.P.x, S.P.y);
+  const meNear = pj(S.P.x, S.P.y), tgP = tg ? pj(tg.x, tg.y) : null;
   for (const e of L) {
     if (e.o) { // 플레이어 바로 앞을 가리는 건물·나무는 반투명
-      const T = A[e.o]; let fade = false; if (T && e.d > S.P.x + S.P.y + .2) { const l = e.cx - T[4] * Z, tp = e.cy - T[5] * Z, r = l + T[2] * Z, b = tp + T[3] * Z; fade = meNear[0] > l + 8 && meNear[0] < r - 8 && meNear[1] - 30 * Z > tp && meNear[1] - 30 * Z < b - 10; }
+      const T = A[e.o]; let fade = false; if (T) { const l = e.cx - T[4] * Z, tp = e.cy - T[5] * Z, r = l + T[2] * Z, b = tp + T[3] * Z, cov = (q, dd) => e.d > dd + .2 && q[0] > l + 8 && q[0] < r - 8 && q[1] - 30 * Z > tp && q[1] - 30 * Z < b - 10; fade = cov(meNear, S.P.x + S.P.y) || (tgP && cov(tgP, tg.x + tg.y)); } /* 나를 가리거나 내 대상을 가리면 반투명 */
       if (fade) x.globalAlpha = .45; dt(e.o, e.cx, e.cy); x.globalAlpha = 1; continue; }
     if (e.drop) { const d = e.drop, [cx, cy] = pj(d.x, d.y), bob = Math.sin(S.t * 5 + d.x) * 2; if (d.k === 'item') { const c = IRAR[d.it.ra] ? IRAR[d.it.ra][1] : '#fff'; x.save(); x.globalCompositeOperation = 'lighter'; const g = x.createLinearGradient(0, cy - 60 * Z, 0, cy); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, c); x.globalAlpha = .55 + .2 * Math.sin(S.t * 6); x.fillStyle = g; x.fillRect(cx - 5 * Z, cy - 60 * Z, 10 * Z, 60 * Z); x.restore(); }
       x.font = `${Math.round(16 * Z)}px sans-serif`; x.textAlign = 'center'; x.fillText(d.k === 'gold' ? '💰' : d.k === 'pot' ? '🍺' : d.it.ic, cx, cy - 4 + bob); continue; }
