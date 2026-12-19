@@ -1,0 +1,1 @@
+{"fw": 94, "fh": 78, "ax": 43, "ay": 63, "an": {"stance": {"n": 4, "dur": 800, "type": "back_forth", "row": 0}, "run": {"n": 8, "dur": 533, "type": "looped", "row": 8}, "atk": {"n": 3, "dur": 300, "type": "play_once", "row": 16}, "die": {"n": 6, "dur": 400, "type": "play_once", "row": 24}}}
