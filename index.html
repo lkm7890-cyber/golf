@@ -2820,7 +2820,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.2.1';
+const VERSION = 'v2.2.2';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3554,7 +3554,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.2.1', W2A = 'rpg2/', W2AV = '3'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.2.2', W2A = 'rpg2/', W2AV = '3'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
@@ -3709,7 +3709,7 @@ function w2UI(S) {
   <div id="w2Tg" style="display:none;position:absolute;left:50%;top:6px;transform:translateX(-50%);width:min(44vw,260px);pointer-events:none;text-align:center;font-size:11px;text-shadow:0 1px 2px #000"><div id="w2TgN"></div><div style="height:9px;background:#200;border:1px solid #6a2a1a"><div id="w2TgH" style="height:100%;background:linear-gradient(#ff7a3a,#9a1a0a)"></div></div></div>
   <div style="position:absolute;right:6px;top:6px;display:flex;flex-direction:column;align-items:flex-end;gap:4px">
     <div style="position:relative;border:2px solid #6a4a2a;background:rgba(0,0,0,.55)"><canvas id="w2Mn" width="128" height="80" style="display:block;width:128px;height:80px"></canvas><div id="w2MnT" style="position:absolute;left:0;right:0;bottom:0;font-size:10px;text-align:center;background:rgba(0,0,0,.6);pointer-events:none"></div></div>
-    <div style="display:flex;gap:4px">${sb('w2Bag', '🎒', '가방', 38)}${sb('w2Lob', '🏰', '메뉴', 38)}${sb('w2Ret', '📜', '귀환', 38)}</div></div>
+    <div style="display:flex;gap:4px"><span id="w2GchW" style="display:none">${sb('w2Gch', '🎴', '변신', 38)}</span>${sb('w2Bag', '🎒', '가방', 38)}${sb('w2Lob', '🏰', '메뉴', 38)}${sb('w2Ret', '📜', '귀환', 38)}</div></div>
   <div id="w2Qb" style="position:absolute;right:6px;top:156px;width:min(46vw,220px);background:linear-gradient(90deg,rgba(40,24,8,.2),rgba(40,24,8,.85));border-right:3px solid #d8b46a;padding:6px 8px;font-size:12px;text-align:right;cursor:pointer;text-shadow:0 1px 2px #000"></div>
   <div id="w2PtB" style="display:none;position:absolute;left:6px;top:58px;width:min(40vw,170px);background:rgba(8,16,28,.55);border-left:3px solid #4a9ad8;padding:3px 6px;font-size:11px;text-shadow:0 1px 2px #000"></div>
   <div id="w2Ch" style="position:absolute;left:8px;bottom:142px;width:min(58vw,300px);max-height:92px;overflow:hidden;font-size:11.5px;line-height:1.35;background:rgba(0,0,0,.38);border-radius:4px;padding:3px 6px;text-shadow:0 1px 2px #000;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end"></div>
@@ -3753,6 +3753,7 @@ function w2UI(S) {
   S.chatD = 1;
   const pbg = $('#w2PnlBg'), pnl = $('#w2Pnl'); pbg.onclick = e => { e.stopPropagation(); pnl.style.display = 'none'; }; pbg.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); pnl.style.display = 'none'; }, { passive: false });
   new MutationObserver(() => { const on = pnl.style.display === 'block'; pbg.style.display = on ? 'block' : 'none'; if (on && !(history.state && history.state.w2p)) { try { history.pushState({ w2p: 1 }, ''); } catch (e) { } } else if (!on && history.state && history.state.w2p) { try { history.back(); } catch (e) { } } }).observe(pnl, { attributes: true, attributeFilter: ['style'] });
+  on('w2Gch', () => { w2Lobby(S, 'dun'); setTimeout(() => { const b = document.getElementById('rpgDraw1'); try { if (b) b.scrollIntoView({ block: 'center' }); } catch (e) { } }, 300); });
   on('w2Qb', () => w2QGo(S)); on('w2Bag', () => w2Bag(S)); on('w2Lob', () => w2Menu(S)); on('w2Ret', () => { if (S.mk !== 'town') { w2Log(S, '📜 귀환 주문서 — 마을로 돌아갑니다', '#9fe0ff'); w2Enter(S, 'town'); } else w2Log(S, '이미 마을이에요', '#aaa'); });
 }
 function w2Log(S, t, c = '#ddd') { S.log.push({ t, c, until: S.t + 6 }); if (S.log.length > 6) S.log.shift(); S.logD = 1; }
@@ -3924,7 +3925,7 @@ function w2Bag(S) {
 function w2Hud(S) {
   const R_ = rpgSV(), P = S.P, st = S.st, $s = id => document.getElementById(id); if (!$s('w2Hp')) return; S.hudT = (S.hudT || 0) + 1; if (S.hudT % 3) return;
   $s('w2Hp').style.width = Math.max(0, P.hp / st.hpMax * 100) + '%'; $s('w2HpT').textContent = `${Math.max(0, Math.round(P.hp))} / ${st.hpMax}`; $s('w2Mp').style.width = Math.max(0, P.mp / st.mpMax * 100) + '%'; $s('w2MpT').textContent = `${Math.round(P.mp)} / ${st.mpMax}`;
-  $s('w2Lv').textContent = R_.lv; $s('w2Pw').textContent = '⚔' + rPow(st).toLocaleString(); $s('w2Xp').style.width = (R_.xp / rNeed(R_.lv) * 100) + '%';
+  $s('w2Lv').textContent = R_.lv; const gw = $s('w2GchW'); if (gw) { const v = R_.lv >= 10 ? 'contents' : 'none'; if (gw.style.display !== v) gw.style.display = v; } $s('w2Pw').textContent = '⚔' + rPow(st).toLocaleString(); $s('w2Xp').style.width = (R_.xp / rNeed(R_.lv) * 100) + '%';
   const pb = $s('w2Pot'); pb.querySelector('small').textContent = R_.pot; const mb = $s('w2Mpo'); if (mb) mb.querySelector('small').textContent = R_.mpo | 0; $s('w2APv').textContent = R_.w2.ap ? R_.w2.ap + '%' : '끔'; const ab = $s('w2Auto'); const on = !!R_.w2.auto; if (ab.dataset.on !== String(on)) { ab.dataset.on = on; ab.style.background = on ? 'radial-gradient(circle,#ffb627,#8a4a0a)' : '#1a120a'; ab.style.color = on ? '#fff' : '#aaa'; ab.style.boxShadow = on ? '0 0 12px #ffb627' : 'none'; }
   S.sk.forEach((s, i) => { const b = $s('w2S' + i); if (!b) return; const lk = R_.lv < s.lv, cd = Math.max(0, S.skc[i] - S.t); b.querySelector('.w2cd').style.height = lk ? '100%' : (cd / s.cd * 100) + '%'; b.style.opacity = lk ? .5 : 1; b.querySelector('small').textContent = lk ? `🔒Lv.${s.lv}` : s.n.slice(0, 5); });
   const as = R_.w2.as || []; S.sk.forEach((s, i) => { const b = $s('w2A' + i); if (!b) return; const on = !!as[i], k = (on ? 1 : 0) + '' + (R_.lv < s.lv ? 1 : 0); if (b.dataset.k === k) return; b.dataset.k = k; b.style.display = R_.lv < s.lv ? 'none' : ''; b.style.background = on ? '#ffb627' : '#1a120a'; b.style.color = on ? '#2a1400' : '#aaa'; b.style.fontWeight = on ? 'bold' : 'normal'; });
