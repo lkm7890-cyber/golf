@@ -2841,7 +2841,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.44.3';
+const VERSION = 'v2.45.0';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3575,7 +3575,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.44.3', W2A = 'rpg2/', W2AV = '8'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.45.0', W2A = 'rpg2/', W2AV = '8'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
@@ -3593,10 +3593,23 @@ const W2MAP = {
 Object.assign(W2MAP, {
   abyss: { n: '망각의 심연', base: 'pit', safe: 0, lit: .62, spawn: [71, 71], arr: [71, 71], lv: 50, tint: '#7a64d0', fog: 1, zk: () => null, boss: ['abboss', 26, 5], xz: W2MAP.pit.xz.map(z => [z[0], z[1], z[2], z[3], { fant: 'abant', arm: 'abarm', fwyv: 'abwyv', hmag: 'abmag', arm2: 'abkn' }[z[4]], z[5]]) },
   crypt: { n: '고대 왕의 무덤', base: 'ruin', safe: 0, lit: .62, spawn: [48, 95], arr: [48, 95], lv: 56, tint: '#c8a860', fog: 1, zk: z => z[1] >= 70 ? 'crghost' : z[1] >= 45 ? 'crmag' : z[1] >= 20 ? 'crzom' : 'crmino', boss: ['crking', 19, 67] },
+  field: { n: '판통 들판', safe: 0, lit: .12, spawn: [28, 50], arr: [28, 50], lv: 5, tint: '#b8e08a', gen: 1, zk: z => z[4], boss: null },
+  forest: { n: '속삭이는 숲', safe: 0, lit: .42, spawn: [30, 56], arr: [30, 56], lv: 25, tint: '#78b888', fog: 1, gen: 1, zk: z => z[4], boss: null },
   nest: { n: '용의 둥지', base: 'lake', safe: 0, lit: .7, spawn: [26, 28], arr: [26, 28], lv: 62, tint: '#e0704a', snow: 0, ember: 1, fog: 1, zk: z => z[4] === 'antlion_ice' ? (z[1] < 45 ? 'nant' : null) : z[4] === 'undead' ? 'nmag' : z[4] === 'goblin' ? 'nkob' : z[1] >= 70 ? 'nwyv2' : 'nwyv', boss: ['ndrag', 98, 100] } });
 const W2EVT = { lochport: 'town', lochport_cemetery: 'cem', goblin_camp: 'gob', goblin_cave: 'gcave', stormrock_ruins: 'ruin', lake_kuuma: 'lake', the_pit: 'pit' }; // Flare 맵 이름 → 우리 맵
 // 몬스터 종류 (레벨대 Lv1~11)
 const W2MON = {
+  /* v2.45.0 야외 사냥터 — 판통 들판(Lv.5~15) · 속삭이는 숲(Lv.25~35) */
+  fdant: { n: '들판 일개미', a: 'e_antlion', lv: [5, 7], spd: 1.8, rng: 1.1, aggro: 3.6, cd: 1.4, xpk: 1, map: 'field', fl: 'sepia(.6) hue-rotate(40deg) saturate(1.4)' },
+  fgob: { n: '풀숲 도적', a: 'e_goblin', lv: [8, 10], spd: 2, rng: 1.1, aggro: 4, cd: 1.3, xpk: 1.05, map: 'field', fl: 'hue-rotate(70deg) saturate(1.3)' },
+  fbug: { n: '독침 개미', a: 'e_fire_ant', lv: [11, 13], spd: 2.1, rng: 1.2, aggro: 4.4, cd: 1.3, xpk: 1.1, hpk: 1.1, map: 'field', fl: 'hue-rotate(95deg) saturate(1.6)' },
+  fhob: { n: '들판 약탈대', a: 'e_hobgoblin', lv: [13, 15], spd: 1.9, rng: 1.3, aggro: 4.6, cd: 1.4, xpk: 1.2, hpk: 1.3, map: 'field', fl: 'sepia(.4) hue-rotate(50deg) saturate(1.2)' },
+  fking: { n: '허수아비 왕', a: 'e_skeleton_knight_boss', lv: [17, 17], spd: 1.6, rng: 1.6, aggro: 6, cd: 1.5, boss: 1, xpk: 25, hpk: 10, atkk: 2.1, sc: 1.3, map: 'field', fl: 'sepia(1) hue-rotate(20deg) saturate(2.2) brightness(1.1)' },
+  wzom: { n: '이끼 덮인 시체', a: 'e_zombie', lv: [25, 27], spd: 1.5, rng: 1.2, aggro: 4.6, cd: 1.5, xpk: 1.05, hpk: 1.2, map: 'forest', fl: 'hue-rotate(60deg) saturate(1.8) brightness(.9)' },
+  wmag: { n: '숲의 주술사', a: 'e_skeleton_mage', lv: [28, 30], spd: 1.4, rng: 4.6, aggro: 5.6, cd: 1.9, ranged: 1, xpk: 1.1, map: 'forest', pc: '#7aff8a', fl: 'hue-rotate(80deg) saturate(1.6)' },
+  wmino: { n: '숲지기 뿔짐승', a: 'e_minotaur', lv: [31, 33], spd: 1.9, rng: 1.5, aggro: 5, cd: 1.6, xpk: 1.25, hpk: 1.45, atkk: 1.2, map: 'forest', fl: 'sepia(.7) hue-rotate(50deg) saturate(1.5)' },
+  wwyv: { n: '덤불 와이번', a: 'e_wyvern_water', lv: [33, 35], spd: 2, rng: 1.6, aggro: 5.2, cd: 1.5, xpk: 1.25, hpk: 1.4, map: 'forest', fl: 'hue-rotate(-90deg) saturate(1.7)' },
+  wking: { n: '고목의 수호자', a: 'e_minotaur', lv: [37, 37], spd: 1.7, rng: 1.8, aggro: 7, cd: 1.6, boss: 1, xpk: 25, hpk: 12, atkk: 2.2, sc: 1.6, map: 'forest', fl: 'sepia(1) hue-rotate(60deg) saturate(2.5) brightness(.85)' },
   zombie: { n: '썩은 좀비', a: 'e_zombie', lv: [1, 2], spd: 1.3, rng: 1.1, aggro: 3.2, cd: 1.6, xpk: 1 },
   skel: { n: '묘지 해골', a: 'e_skeleton', lv: [3, 4], spd: 1.7, rng: 1.1, aggro: 3.8, cd: 1.4, xpk: 1 },
   arch: { n: '해골 궁수', a: 'e_skeleton_archer', lv: [5, 6], spd: 1.5, rng: 4.6, aggro: 5.5, cd: 1.9, ranged: 1, xpk: 1.1 },
@@ -3740,10 +3753,40 @@ function w2SkSet(S) { const w = rpgSV().w2; if (!Array.isArray(w.sl) || w.sl.len
 
 // ----- 에셋 불러오기 -----
 function w2Img(k) { if (!W2.img[k]) { const im = new Image(); im.src = W2A + k + '.webp?v=' + W2AV; W2.img[k] = im; } return W2.img[k]; }
+/* v2.45.0 야외 사냥터 지형 생성: 모두 같은 모양이 나오게 고정 씨앗 사용 (판통 월드 자체 지형) */
+function w2SRng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function w2GenField(o) {
+  const R = w2SRng(o.seed), W = o.w, H = o.h, N = W * H, bg = new Array(N).fill(0), ob = new Array(N).fill(0), col = new Array(N).fill(3), I = (x, y) => y * W + x, pk = a => a[Math.floor(R() * a.length)];
+  const cx = W / 2, cy = H / 2 - 2, ph = [R() * 6, R() * 6, R() * 6];
+  const rad = (x, y) => { const a = Math.atan2(y - cy, x - cx); return (Math.min(W, H) / 2 - 3) * (.82 + .1 * Math.sin(a * 3 + ph[0]) + .06 * Math.sin(a * 5 + ph[1]) + .04 * Math.sin(a * 7 + ph[2])); };
+  const din = (x, y) => rad(x, y) - Math.hypot(x - cx, y - cy);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const d = din(x, y); if (d > 0) { const i = I(x, y); bg[i] = 16 + Math.floor(R() * 16); col[i] = 0; if (d < 2.6) { ob[i] = pk(o.edge); col[i] = 1; } } }
+  const sx = Math.round(cx); let sy = Math.round(cy); while (sy < H - 2 && din(sx, sy + 1) > 3.5) sy++; for (let y = sy - 3; y < H; y++) for (let x = sx - 2; x <= sx + 2; x++) if (x >= 0 && y >= 0 && x < W && y < H) { const i = I(x, y); if (!bg[i]) bg[i] = 16 + Math.floor(R() * 16); ob[i] = 0; col[i] = 0; }
+  let ey = sy; while (ey < H - 1 && bg[I(sx, ey + 1)]) ey++; const ev = [{ x: sx - 1, y: ey, w: 3, h: 1, to: 'lochport', tx: 43, ty: 2 }];
+  const walk = i => bg[i] && !col[i], reach = () => { const v = new Uint8Array(N), q = [I(sx, sy - 2)]; v[q[0]] = 1; let n = 0; while (q.length) { const i = q.pop(); n++; const x = i % W, y = (i / W) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = x + dx, b = y + dy; if (a < 0 || b < 0 || a >= W || b >= H) continue; const j = I(a, b); if (!v[j] && walk(j)) { v[j] = 1; q.push(j); } } } return [n, v]; };
+  let tot = 0; for (let i = 0; i < N; i++) if (walk(i)) tot++;
+  const near = (x, y) => Math.hypot(x - sx, y - sy) < 6;
+  for (let k = 0; k < o.clumps; k++) { const x0 = 4 + Math.floor(R() * (W - 8)), y0 = 4 + Math.floor(R() * (H - 8)); if (din(x0, y0) < 4 || near(x0, y0)) continue; const sz = o.cmin + Math.floor(R() * (o.cmax - o.cmin + 1)), put = [];
+    for (let t = 0; t < sz; t++) { const x = x0 + Math.floor((R() - .5) * 4), y = y0 + Math.floor((R() - .5) * 4), i = I(x, y); if (x > 0 && y > 0 && x < W && y < H && walk(i) && !near(x, y)) { put.push([i, ob[i]]); ob[i] = pk(o.tree); col[i] = 1; } }
+    const t2 = tot - put.length; if (reach()[0] !== t2) for (const [i, v] of put) { ob[i] = v; col[i] = 0; } else tot = t2; }
+  for (let i = 0; i < N; i++) { if (!walk(i) || ob[i]) continue; const x = i % W, y = (i / W) | 0; if (near(x, y)) continue; const r = R(); if (r < o.deco) ob[i] = pk(o.decos); else if (r < o.deco + o.rock) { ob[i] = pk(o.rocks); col[i] = 2; if (reach()[0] !== tot - 1) { ob[i] = 0; col[i] = 0; } else tot--; } }
+  ob[I(sx + 2, sy - 1)] = 138; col[I(sx + 2, sy - 1)] = 2;
+  const [, V] = reach(), pts = []; for (let i = 0; i < N; i++) if (V[i]) { const x = i % W, y = (i / W) | 0; if (din(x, y) > 5) pts.push([x, y, Math.hypot(x - sx, y - sy)]); }
+  const dmax = Math.max(...pts.map(p => p[2])), zones = [], far = pts.reduce((a, p) => p[2] > a[2] ? p : a, pts[0]);
+  for (let k = 0; k < o.zones; k++) { let p = null; for (let t = 0; t < 40 && !p; t++) { const c = pk(pts); if (c[2] > 9 && Math.hypot(c[0] - far[0], c[1] - far[1]) > 8 && zones.every(z => Math.hypot(z[0] - c[0], z[1] - c[1]) > 7)) p = c; } if (!p) continue;
+    const tier = Math.min(o.mons.length - 1, Math.max(0, Math.floor((p[2] - 9) / (dmax - 9) * o.mons.length))); zones.push([p[0] - 2, p[1] - 2, 5, 5, o.mons[tier], tier ? 2 : 1]); }
+  return { M: { w: W, h: H, bg, ob, col, hero: [sx, sy], ev, ts: 'tiles', zones }, boss: [far[0], far[1]] };
+}
+function w2GenMaps(mp) { try {
+  const G = { field: { seed: 5150, w: 60, h: 58, edge: [252, 253, 254, 255, 240, 241], tree: [252, 253, 254, 255, 240, 241, 242, 243], clumps: 16, cmin: 2, cmax: 5, deco: .09, rock: .012, decos: [112, 113, 116, 117, 118, 119, 120, 121, 124, 125, 126, 127], rocks: [128, 129, 130, 131, 136], zones: 14, mons: ['fdant', 'fgob', 'fbug', 'fhob'] },
+    forest: { seed: 777, w: 62, h: 64, edge: [248, 249, 250, 251, 252, 254], tree: [248, 249, 250, 251, 252, 253, 254, 255, 244, 246], clumps: 60, cmin: 3, cmax: 8, deco: .14, rock: .02, decos: [112, 113, 114, 115, 116, 117, 120, 121, 122, 123, 124, 126], rocks: [128, 130, 131, 136, 137], zones: 15, mons: ['wzom', 'wmag', 'wmino', 'wwyv'] } };
+  const BK = { field: 'fking', forest: 'wking' };
+  for (const [k, o] of Object.entries(G)) { if (mp.maps[k]) continue; const g = w2GenField(o); mp.maps[k] = g.M; W2MAP[k].boss = [BK[k], g.boss[0], g.boss[1]]; W2MAP[k].spawn = W2MAP[k].arr = g.M.hero.slice(); }
+} catch (e) { console.warn('w2GenMaps', e); } }
 async function w2Json(k) { if (!W2.js[k]) { const r = await fetch(W2A + k + '.json?v=' + W2AV); if (!r.ok) throw new Error(k + ' ' + r.status); W2.js[k] = await r.json(); } return W2.js[k]; }
 async function w2Load(job) {
   const ks = ['h_' + job, ...w2MapKeys('cem'), ...Object.values(W2NPC).map(n => n.a)];
-  const [mp] = await Promise.all([w2Json('maps'), ...ks.map(k => w2Json(k))]); W2.as = mp; w2Img('tiles');
+  const [mp] = await Promise.all([w2Json('maps'), ...ks.map(k => w2Json(k))]); W2.as = mp; w2GenMaps(mp); w2Img('tiles');
   await Promise.all(['tiles', ...ks].map(k => { const im = w2Img(k); return im.complete && im.naturalWidth ? 0 : new Promise(r => { im.onload = r; im.onerror = r; setTimeout(r, 20000); }); }));
 }
 function w2MapKeys(mk) { if (mk === 'tower') { const p = W2.S && W2.S.twP, M2 = p && W2.as && W2.as.maps[p.base]; return p ? [...new Set([...p.ks, ...(p.boss ? [p.boss] : [])].map(k => W2MON[k].a).concat(p.ex || [], M2 && M2.ts && M2.ts !== 'tiles' ? [M2.ts] : []))] : []; } const M = W2.as && W2.as.maps[(W2MAP[mk] && W2MAP[mk].base) || mk]; return [...new Set([...Object.values(W2MON).filter(d => d.map === mk).map(d => d.a), ...(M && M.ts && M.ts !== 'tiles' ? [M.ts] : [])])]; }
@@ -4174,7 +4217,7 @@ function w2Grow(S, tab = 'trf', msg) { const R_ = rpgSV(), aw = R_.aw = R_.aw ||
   p.querySelectorAll('[data-greg]').forEach(b => b.onclick = () => { const id = b.dataset.greg, keep = R_.dol === id ? 1 : 0; if ((R_.dc[id] | 0) - keep <= 0 || R_.dcol[id]) return; R_.dc[id]--; R_.dcol[id] = 1; const [d, g] = id.split(':'); w2DolBest(R_); re(`📖 마법인형 도감 등록: <b style="color:${TRG[+g][1]}">${TRG[+g][0]} ${RDOL[d][1]}</b> (모든 능력치 +${(.2 * (+g + 1)).toFixed(1)}%)`); });
 }
 // ----- 도감 (v2.7.0): 몬스터·장비·변신·펫. 처음 얻으면 등록, 묶음 완성 시 영구 능력치 -----
-const W2DXM = [['cem', '버려진 묘지', ['zombie', 'skel', 'arch', 'dark', 'boss']], ['gob', '고블린 야영지', ['gob1', 'gmag', 'gel', 'gking']], ['gcave', '고블린 동굴', ['hob', 'ant', 'chief']], ['ruin', '폭풍바위 폐허', ['ghost', 'fmag', 'frozen', 'mino', 'lich']], ['lake', '얼어붙은 쿠우마 호수', ['iant', 'imag', 'ygob', 'wyv', 'wyv2', 'storm']], ['pit', '망각의 구덩이', ['fant', 'arm', 'fwyv', 'hmag', 'arm2', 'oblv']], ['abyss', '망각의 심연', ['abant', 'abarm', 'abwyv', 'abmag', 'abkn', 'abboss']], ['crypt', '고대 왕의 무덤', ['crghost', 'crmag', 'crzom', 'crmino', 'crking']], ['nest', '용의 둥지', ['nant', 'nmag', 'nkob', 'nwyv', 'nwyv2', 'ndrag']]];
+const W2DXM = [['cem', '버려진 묘지', ['zombie', 'skel', 'arch', 'dark', 'boss']], ['field', '판통 들판', ['fdant', 'fgob', 'fbug', 'fhob', 'fking']], ['forest', '속삭이는 숲', ['wzom', 'wmag', 'wmino', 'wwyv', 'wking']], ['gob', '고블린 야영지', ['gob1', 'gmag', 'gel', 'gking']], ['gcave', '고블린 동굴', ['hob', 'ant', 'chief']], ['ruin', '폭풍바위 폐허', ['ghost', 'fmag', 'frozen', 'mino', 'lich']], ['lake', '얼어붙은 쿠우마 호수', ['iant', 'imag', 'ygob', 'wyv', 'wyv2', 'storm']], ['pit', '망각의 구덩이', ['fant', 'arm', 'fwyv', 'hmag', 'arm2', 'oblv']], ['abyss', '망각의 심연', ['abant', 'abarm', 'abwyv', 'abmag', 'abkn', 'abboss']], ['crypt', '고대 왕의 무덤', ['crghost', 'crmag', 'crzom', 'crmino', 'crking']], ['nest', '용의 둥지', ['nant', 'nmag', 'nkob', 'nwyv', 'nwyv2', 'ndrag']]];
 // ----- 밤의 축복(매일 22~23시) · 황금 몬스터 (v2.35.0) -----
 function w2EvNow() { return new Date(Date.now() + 7 * 3600e3).getUTCHours() === 22; }
 const W2GOLDF = 'sepia(1) saturate(5) hue-rotate(-8deg) brightness(1.35)';
@@ -4186,7 +4229,7 @@ function w2GoldDrop(S, m) { const R = Math.random, at = () => ({ x: m.x + (R() -
   try { chat('📡 AI특파원', `[속보] ${S.c.name}님 황금 몬스터 처치!`, '#ffe27a'); } catch (e) { } }
 function w2EvTick(S) { const on = w2EvNow(); if (S.evOn === on) return; const first = S.evOn == null; S.evOn = on; if (on) { S.ban = { t: '🌙 밤의 축복 — 경험치 +30% · 장비 드롭 1.5배 (23시까지)', c: '#c8b0ff', until: S.t + 4 }; w2Log(S, '🌙 밤의 축복 시간이에요 (매일 22~23시) — 경험치 +30%, 장비 드롭 1.5배, 황금 몬스터가 더 자주 나와요', '#c8b0ff'); } else if (!first) w2Log(S, '🌙 밤의 축복이 끝났어요. 내일 22시에 다시 와요', '#a8a0c8'); }
 // ----- 정예(네임드) 몬스터: 사냥터마다 가끔 강한 이름 붙은 몬스터가 나타남 -----
-const W2ELT = { cem: [['skel', '해골 백부장'], ['dark', '굶주린 구울']], gob: [['gel', '고블린 돌격대장'], ['gmag', '뼈의 예언자']], gcave: [['hob', '홉고블린 투사'], ['ant', '여왕의 호위 개미']], ruin: [['frozen', '얼음 무덤 파수꾼'], ['mino', '붉은 뿔 미노타우로스']], lake: [['ygob', '설원 약탈대장'], ['wyv2', '서리 이빨']], pit: [['fwyv', '잿불 날개'], ['arm2', '천년 화석 여왕']], abyss: [['abkn', '심연의 기사단장'], ['abwyv', '밤의 날개']], crypt: [['crmino', '왕릉의 문지기'], ['crzom', '왕의 근위 미라']], nest: [['nwyv2', '불꽃 비늘 장로'], ['nkob', '둥지의 약탈대장']] };
+const W2ELT = { cem: [['skel', '해골 백부장'], ['dark', '굶주린 구울']], gob: [['gel', '고블린 돌격대장'], ['gmag', '뼈의 예언자']], gcave: [['hob', '홉고블린 투사'], ['ant', '여왕의 호위 개미']], ruin: [['frozen', '얼음 무덤 파수꾼'], ['mino', '붉은 뿔 미노타우로스']], lake: [['ygob', '설원 약탈대장'], ['wyv2', '서리 이빨']], pit: [['fwyv', '잿불 날개'], ['arm2', '천년 화석 여왕']], abyss: [['abkn', '심연의 기사단장'], ['abwyv', '밤의 날개']], crypt: [['crmino', '왕릉의 문지기'], ['crzom', '왕의 근위 미라']], nest: [['nwyv2', '불꽃 비늘 장로'], ['nkob', '둥지의 약탈대장']], field: [['fhob', '들판의 우두머리'], ['fbug', '여왕 독침']], forest: [['wmino', '이끼 뿔 장로'], ['wwyv', '덤불 사냥꾼']] };
 function w2EliteTick(S) { const L = W2ELT[S.mk]; if (!L || W2MAP[S.mk].safe) return; if (S.mons.some(m => m.el && m.st !== 'dead')) return; if (S.elT == null) S.elT = S.t + 60 + Math.random() * 60; if (S.t < S.elT) return; S.elT = S.t + 150 + Math.random() * 120;
   const [k, nm] = L[Math.floor(Math.random() * L.length)], c = S.mons.filter(m => m.k === k && m.st !== 'dead' && !m.el && m.st === 'idle'); if (!c.length) return; const m = c[Math.floor(Math.random() * c.length)];
   m.el = 1; m.esc = 1.22; m.n = '★ ' + nm; m.lv += 2; m.max = m.hp = Math.round(m.max * 5); m.atk = Math.round(m.atk * 1.6); S.ban = { t: `★ 정예 몬스터 「${nm}」 출현!`, c: '#ffb627', until: S.t + 3.5 }; w2Log(S, `★ ${W2MAP[S.mk].n}에 정예 몬스터 「${nm}」이(가) 나타났어요 — 잡으면 좋은 물건을 줘요`, '#ffb627'); try { sfx('lvup'); } catch (e) { } }
@@ -5002,7 +5045,7 @@ async function w2Who(S) { const R_ = rpgSV(), w = R_.w2 = R_.w2 || {}, so = w.wh
 // ----- 제작 (v2.19.0): 사냥터별 재료 + 마력의 돌 → 대장장이 토르가 장비·주문서 제작 -----
 const W2MAT = { dust: ['마법 가루', 69, 'hue-rotate(170deg) saturate(1.6) brightness(1.25)', '장비 분해'], bone: ['망자의 수정', 71, 'grayscale(1) brightness(.8)', '버려진 묘지'], hide: ['녹옥 원석', 69, '', '고블린 야영지·동굴'], stone: ['폭풍 수정', 71, 'sepia(1) hue-rotate(220deg) saturate(3)', '폭풍바위 폐허'], frost: ['서리 결정', 68, '', '얼어붙은 쿠우마 호수'], ember: ['지옥불 정수', 70, '', '망각의 구덩이'], mana: ['마력의 돌', 71, 'sepia(1) hue-rotate(10deg) saturate(4) brightness(1.2)', '정예·보스 몬스터'], skb: ['스킬북', 225, 'hue-rotate(190deg) saturate(1.8) brightness(1.2)', '몬스터(정예 10%·보스 30%)·상인 보로'], jpf: ['판관의 인장 조각', 70, 'saturate(1.6) brightness(.9)', '보스 8% · 월드 보스·레이드 2개 · 정예 0.5%'] };
 // ----- 사냥터별 세트 장비 · 각인 (v2.32.0) -----
-const W2SETM = { cem: 'w_cem', gob: 'w_gob', gcave: 'w_gob', ruin: 'w_ruin', lake: 'w_lake', pit: 'w_pit', abyss: 'w_abyss', crypt: 'w_crypt', nest: 'w_nest' };
+const W2SETM = { field: 'w_cem', forest: 'w_ruin', cem: 'w_cem', gob: 'w_gob', gcave: 'w_gob', ruin: 'w_ruin', lake: 'w_lake', pit: 'w_pit', abyss: 'w_abyss', crypt: 'w_crypt', nest: 'w_nest' };
 function w2SetK(S) { const mk = S.mk === 'tower' && S.twP ? S.twP.base : S.mk; return W2SETM[mk] || 'w2'; }
 function w2SetHtml(R_) { const sc = setCount(R_), L = Object.entries(sc).filter(([k]) => RSET[k]); if (!L.length) return `<div style="font-size:11px;margin-top:6px;padding:6px;border:1px solid #2a4a3a;background:#0a140e;opacity:.85">🧩 <b style="color:#7fe09a">세트 장비</b> — 사냥터마다 그곳 이름이 붙은 세트 장비가 나와요. 같은 세트를 2·3·5부위 끼면 효과가 붙어요.</div>`;
   return `<div style="font-size:11.5px;margin-top:6px;padding:6px;border:1px solid #2a4a3a;background:#0a140e">${L.map(([k, n]) => `<div style="margin:2px 0"><b style="color:#7fe09a">${RSET[k][0]}</b> ${n}부위<br>${RSET[k][1].map(([need, bo]) => `<span style="color:${n >= need ? '#9fffb0' : '#777'}">${need}: ${Object.entries(bo).map(([a, v]) => `+${v} ${(IAFX.find(q => q[0] === a) || [, a])[1]}`).join(' ')}</span>`).join(' · ')}</div>`).join('')}${L.some(([, n]) => n >= 5) ? '<div style="color:#ffd54a">5부위 완성 — 모든 능력 +10%</div>' : ''}</div>`; }
@@ -5015,7 +5058,7 @@ function w2Engrave(S, it) { const R_ = rpgSV(), [mn, g] = w2EgCost(it); R_.mat =
   const v = Math.round(o[1] * (1 + (it.ra | 0) * .2) * lvm * (.6 + Math.random() * .8) * (star ? 1.8 : 1) * 10) / 10, old = it.eg; it.eg = [o[0], v, star ? 1 : 0]; const nm = (IAFX.find(q => q[0] === o[0]) || [, o[0]])[1];
   try { sfx(star ? 'lvup' : 'coin'); } catch (e) { } w2Log(S, `◆ ${it.n}에 각인: +${v} ${nm}${star ? ' ★강한 각인!' : ''}`, '#d8a8ff'); if (star && (it.ra | 0) >= 3) try { chat('📡 AI특파원', `[속보] ${S.c.name}님 「${it.n}」에 ★강한 각인 성공!`, '#d8a8ff'); } catch (e) { }
   return [1, `${old ? `이전 +${old[1]} ${(IAFX.find(q => q[0] === old[0]) || [, old[0]])[1]} → ` : ''}${star ? '★ ' : ''}+${v} ${nm} 각인!`]; }
-const W2MATM = { cem: 'bone', gob: 'hide', gcave: 'hide', ruin: 'stone', lake: 'frost', pit: 'ember', abyss: 'ember', crypt: 'stone', nest: 'ember' };
+const W2MATM = { field: 'hide', forest: 'stone', cem: 'bone', gob: 'hide', gcave: 'hide', ruin: 'stone', lake: 'frost', pit: 'ember', abyss: 'ember', crypt: 'stone', nest: 'ember' };
 const W2CRE = [['bone', 5, 5000, 10], ['hide', 10, 25000, 15], ['stone', 15, 70000, 25], ['frost', 20, 160000, 35], ['ember', 25, 320000, 45]]; /* [재료, 장비 단계(fl), 밧, 권장 Lv] · 장비 1개 = 재료 30 */
 const W2CRN = 30;
 // ----- v2.44.2 장비 컬렉션: 정해진 장비를 하나씩 등록(장비는 사라짐) → 모두 채우면 능력치 영구 상승 -----
@@ -5347,6 +5390,7 @@ function w2ScWin(S) { const L = w2ScList(), t = new Date(Date.now() + 7 * 3600e3
 function w2ScTick(S) { const R_ = rpgSV(), w = R_.w2 = R_.w2 || {}, day = w2DuDay(); if (w.scD !== day) { w.scD = day; w.scN = {}; } for (const e of w2ScList()) { if (e.left > 0 && e.left <= 5 && !w.scN[e.k]) { w.scN[e.k] = 1; S.ban = { t: `⏰ ${e.left}분 뒤 ${e.t}`, c: '#ffd54a', until: S.t + 4 }; w2Log(S, `⏰ ${e.left}분 뒤 ${e.ic} ${e.t} — 콘텐츠 → 시간표`, '#ffd54a'); try { sfx('lvup'); } catch (e2) { } } } }
 // ----- 새 소식 창 (v2.39.0): 새 버전으로 들어오면 한 번 보여 줌 -----
 const W2NEWS = [
+  ['2.45.0', ['🌾 새 야외 사냥터 「판통 들판」(Lv.5~) — 들판 일개미·풀숲 도적·독침 개미·들판 약탈대, 보스 허수아비 왕', '🌲 새 야외 사냥터 「속삭이는 숲」(Lv.25~) — 이끼 덮인 시체·숲의 주술사·숲지기 뿔짐승·덤불 와이번, 보스 고목의 수호자', '🌀 사냥터 이동·오벨리스크에서 바로 갈 수 있고, 아래쪽 길로 나가면 마을로 돌아와요', '📖 도감·세트 장비·재료도 함께 추가']],
   ['2.44.3', ['📈 스탯 직접 올리기 — 캐릭터 정보 창에서 힘·민첩·체력·지능 옆 +1·+5로 직접 찍거나, 「⚡ 자동 분배」 버튼으로 한 번에. 「레벨업 때 자동 분배」를 끄면 포인트가 그대로 남아요']],
   ['2.44.2', ['🔮 가방에 「줍는 즉시 자동 분해」 — 고른 등급 이하 장비를 밧 대신 마법 가루로 바로 바꿔요 (자동 판매보다 먼저, 강화된 장비는 빼고)', '🧩 장비 컬렉션 10종 — 메뉴 → 컬렉션. 정해진 장비(사냥터 세트, 강화 +7, 유니크·신화 등)를 하나씩 등록해 채우면 공격·방어·HP·치명이 영구로 올라요']],
   ['2.44.1', ['⚖ 장비 종합 점수 — 장비마다 점수(공격×3 + 방어×2 + HP×0.3 + 치명%×6 + 이동%×1.5 + 골드%×0.5 + 흡혈%×8, 강화·각인 포함)가 붙고, 자동 장착·일괄 장착은 점수가 높은 것으로 바꿔 껴요']],
