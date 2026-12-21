@@ -2880,7 +2880,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.54.3';
+const VERSION = 'v2.54.4';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3619,7 +3619,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.54.3', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.54.4', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
@@ -3635,7 +3635,7 @@ const W2MAP = {
 };
 /* v2.30.0 Lv.50 이후 사냥터: 기존 지형(base)을 다른 분위기·몬스터로 다시 씀 */
 Object.assign(W2MAP, {
-  abyss: { n: '망각의 심연', base: 'pit', safe: 0, lit: .62, spawn: [71, 71], arr: [71, 71], lv: 50, tint: '#7a64d0', fog: 1, zk: () => null, boss: ['abboss', 26, 5], xz: W2MAP.pit.xz.map(z => [z[0], z[1], z[2], z[3], { fant: 'abant', arm: 'abarm', fwyv: 'abwyv', hmag: 'abmag', arm2: 'abkn' }[z[4]], z[5]]) },
+  abyss: { n: '망각의 심연', base: 'pit', safe: 0, lit: .42, spawn: [71, 71], arr: [71, 71], lv: 50, tint: '#a898e0', fog: 1, zk: () => null, boss: ['abboss', 26, 5], xz: W2MAP.pit.xz.map(z => [z[0], z[1], z[2], z[3], { fant: 'abant', arm: 'abarm', fwyv: 'abwyv', hmag: 'abmag', arm2: 'abkn' }[z[4]], z[5]]) },
   crypt: { n: '고대 왕의 무덤', base: 'ruin', safe: 0, lit: .62, spawn: [48, 95], arr: [48, 95], lv: 56, tint: '#c8a860', fog: 1, zk: z => z[1] >= 70 ? 'crghost' : z[1] >= 45 ? 'crmag' : z[1] >= 20 ? 'crzom' : 'crmino', boss: ['crking', 19, 67] },
   field: { n: '판통 들판', safe: 0, lit: .12, spawn: [28, 50], arr: [28, 50], lv: 5, tint: '#b8e08a', gen: 1, zk: z => z[4], boss: null },
   forest: { n: '속삭이는 숲', safe: 0, lit: .42, spawn: [30, 56], arr: [30, 56], lv: 25, tint: '#78b888', fog: 1, gen: 1, zk: z => z[4], boss: null },
@@ -3730,6 +3730,7 @@ const W2MON = {
   wb_pit: { n: '👹 불멸의 군주', a: 'e_skeleton_mage_boss', lv: [52, 52], spd: 1.4, rng: 5, aggro: 9, cd: 1.6, ranged: 1, boss: 1, wbk: 1, xpk: 0, hpk: 1, atkk: 2.3, sc: 1.6, map: 'wb', pc: '#ff4060', fl: 'hue-rotate(320deg) saturate(1.8)' },
   chief: { n: '고블린 족장', a: 'e_hobgoblin', lv: [21, 21], spd: 1.7, rng: 1.6, aggro: 6, cd: 1.4, boss: 1, xpk: 25, hpk: 10, atkk: 2.1, sc: 1.45, map: 'gcave' }
 };
+for (const [k, D] of Object.entries(W2MON)) if (D.fl) { D.a0 = D.a; D.a = 'f_' + k; D.fl0 = D.fl; delete D.fl; } /* v2.54.4 렉 줄이기: 색 효과는 미리 칠해 둔 그림(f_몬스터)을 써서 매 장면 다시 칠하지 않음 */
 for (const k of ['zombie', 'skel', 'arch', 'dark', 'boss']) W2MON[k].map = 'cem';
 // 마을 NPC
 const W2NPC = {
@@ -5740,6 +5741,7 @@ function w2ScWin(S) { const L = w2ScList(), t = new Date(Date.now() + 7 * 3600e3
 function w2ScTick(S) { const R_ = rpgSV(), w = R_.w2 = R_.w2 || {}, day = w2DuDay(); if (w.scD !== day) { w.scD = day; w.scN = {}; } for (const e of w2ScList()) { if (e.left > 0 && e.left <= 5 && !w.scN[e.k]) { w.scN[e.k] = 1; S.ban = { t: `⏰ ${e.left}분 뒤 ${e.t}`, c: '#ffd54a', until: S.t + 4 }; w2Log(S, `⏰ ${e.left}분 뒤 ${e.ic} ${e.t} — 콘텐츠 → 시간표`, '#ffd54a'); try { sfx('lvup'); } catch (e2) { } } } }
 // ----- 새 소식 창 (v2.39.0): 새 버전으로 들어오면 한 번 보여 줌 -----
 const W2NEWS = [
+  ['2.54.4', ['🐢 렉 줄이기: 새 사냥터·망각의 심연 몬스터 52종의 색을 미리 칠해 두어 매 장면 다시 칠하지 않아요', '💡 망각의 심연이 너무 어둡던 것을 밝게 고쳤어요']],
   ['2.54.3', ['🤖 흑풍 혈맹 AI 고침: 자기 레벨에 맞는 사냥터에만 나오고, 직접 잡은 몬스터 수만큼만 성장 (너무 빨리 커서 Lv.1부터 다시)', '🤖 AI도 몬스터에게 맞고 쓰러질 수 있어요']],
   ['2.54.2', ['⚖ 직업별 밸런스: 최대 마나에 직업 배율 (마법사 2배·연금술사 1.6배·성기사 1.4배·군주·요정 1.2배·다크엘프 1.1배)', '⚖ 치명타·치명 피해·공격 속도·걸음 속도도 직업마다 다르게 (어느 직업도 약해지지 않음)']],
   ['2.54.1', ['🏴 혈맹 창 → 「다른 혈맹 보기」: 흑풍 혈맹의 혈맹장·인원·평균 레벨·혈맹원(직업·레벨·사냥 중)과 우리와의 전적, 다른 유저 혈맹도 볼 수 있어요', '💬 흑풍 혈맹장(군주 AI)만 가끔 전체 채팅: 유저가 접속하면 인사, 사냥터에서 싸울 때 한마디·이기면 놀림·지면 인정 (45초에 한 번까지, 같은 사람에게는 3분에 한 번까지)', '🔷 마나 물약 자동 사용 기준을 따로 고를 수 있어요 (메뉴 → 설정: 끔·15%·30%·50%) — 마법사는 기술을 자주 써서 주운 마나 물약을 바로 마셔 0개로 보였어요', '🤖 흑풍 혈맹 AI를 직업마다 1명씩 9명으로 (기사·군주·성기사·마법사·다크엘프·연금술사·전사·요정·암살자), 레벨은 유저들 레벨대에 고르게 · 유저가 9명을 넘으면 그만큼 늘어요']],
