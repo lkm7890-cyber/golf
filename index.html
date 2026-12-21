@@ -2880,7 +2880,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.54.5';
+const VERSION = 'v2.55.0';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3619,7 +3619,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.54.5', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.55.0', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
@@ -3886,6 +3886,18 @@ function w2GiftCards(R_) { const g = 3, rk = o => { const ks = Object.keys(o); r
   const tb = TRFB(), tf = tb[Math.floor(Math.random() * tb.length)]; R_.cards = R_.cards || {}; R_.cards[tf + ':' + g] = (R_.cards[tf + ':' + g] | 0) + 1;
   const df = rk(RDOL); R_.dc = R_.dc || {}; R_.dc[df + ':' + g] = (R_.dc[df + ':' + g] | 0) + 1; R_.dcol = R_.dcol || {}; try { w2DolBest(R_); } catch (e) { } try { rpgTcolReg(R_); } catch (e) { }
   return { p: [RPET[pf][0], RPET[pf][1], pf], t: [RTRF[tf][0], RTRF[tf][1], tf + ':' + g], d: [RDOL[df][0], RDOL[df][1], df + ':' + g] }; }
+/* v2.55.0 방치 보상 (부장님 요청): 접속하지 않은 동안에도 내 레벨에 맞는 사냥터에서 AUTO의 절반 속도로 사냥한 것으로 쳐서, 다음 접속 때 한 번에 받음. 10분 이상 비웠을 때, 최대 12시간 */
+const W2IDLE = { min: 600, max: 12 * 3600, rate: .5, sec: 4 };
+function w2Idle(S, R_) { if (!S.ls0Cap) { S.ls0Cap = 1; S.ls0 = (R_.w2 && R_.w2.ls) || 0; } const ls0 = +S.ls0 || 0; if (!(ls0 > 0)) return; const now = Date.now(), away = Math.floor((now - ls0) / 1000); if (away < W2IDLE.min) return; S.ls0 = now;
+  const sec = Math.min(away, W2IDLE.max), lv0 = R_.lv | 0, mk = w2BestMap(lv0) || 'cem', D = W2MAP[mk] || {}, mLv = Math.max(1, lv0), kills = Math.floor(sec / W2IDLE.sec * W2IDLE.rate);
+  if (kills < 1) return; const xpOf = L => rNeed(L) / 22 / (1 + 4.5 * Math.pow(L / 10, 2.4)), goldOf = L => .72 * (8 + L * 10) * 1.5 * (R_.job === 'du' ? 1.15 : 1), pot = Math.floor(kills * .1 * 1.3 * .5), mpo = Math.floor(kills * .06 * .5), nIt = Math.min(4, Math.floor(kills * .03 * .2)), its = [];
+  for (let i = 0; i < nIt; i++) { try { its.push(itemGen(1, Math.ceil(mLv / 2), 0, (() => { try { return w2SetK(S); } catch (e) { return null; } })())); } catch (e) { } }
+  let xp = 0, gold = 0; for (let k = 0; k < kills; k += 50) { const n = Math.min(50, kills - k), L = Math.max(1, R_.lv | 0), dx = Math.max(1, Math.round(n * xpOf(L))); xp += dx; gold += Math.round(n * goldOf(L)); try { rpgXp(dx); } catch (e) { } } /* 레벨이 오르면 그 레벨 사냥터 기준으로 다시 계산 */ SV.wallet = (SV.wallet | 0) + gold; R_.pot = (R_.pot | 0) + pot; R_.mpo = (R_.mpo | 0) + mpo; R_.inv = R_.inv || []; R_.inv.push(...its); S.st = rpgStats(S.c); w2Save(S, 1); try { rpgSync(); } catch (e) { }
+  const lv1 = R_.lv | 0, hh = Math.floor(sec / 3600), mm = Math.floor(sec % 3600 / 60), tx = (hh ? hh + '시간 ' : '') + mm + '분';
+  setTimeout(() => { if (W2.S !== S) return; if (lv1 > lv0) try { w2LvUp(S); } catch (e) { } w2Log(S, `💤 방치 보상: ${tx} 동안 ${D.n || '사냥터'}에서 ${kills.toLocaleString()}마리 사냥 → 경험치 +${xp.toLocaleString()} · ${gold.toLocaleString()}밧`, '#9fe0ff');
+    try { const pw = w2Win(S, '방치 보상', 30, `<div style="text-align:center;padding:4px 2px"><div style="font-size:30px">💤</div><div style="font-size:15px;font-weight:bold;color:#ffd54a;margin:4px 0">자리를 비운 동안에도 사냥했어요</div><div style="font-size:12px;opacity:.8;margin-bottom:8px">${tx}${away > W2IDLE.max ? ' (최대 12시간까지 계산)' : ''} · ${D.n || '사냥터'} · AUTO의 절반 속도</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px;margin-bottom:8px">${[['⚔ 사냥', kills.toLocaleString() + '마리'], ['✨ 경험치', '+' + xp.toLocaleString() + (lv1 > lv0 ? ` (Lv.${lv0}→${lv1})` : '')], ['💰 밧', '+' + gold.toLocaleString()], ['🧪 물약', `+${pot} · 마나 +${mpo}`], ['🎒 장비', its.length + '개']].map(([a, b]) => `<div style="padding:6px;border:1px solid #5a4a2a;border-radius:6px;background:rgba(40,30,10,.5)"><div style="opacity:.75;font-size:11.5px">${a}</div><div style="font-weight:bold">${b}</div></div>`).join('')}</div>
+      <button id="w2IdB" style="font:inherit;width:100%;padding:9px;border-radius:6px;border:2px solid #ffd54a;background:rgba(120,90,20,.6);color:#fff;font-weight:bold">받기</button></div>`); const b = document.getElementById('w2IdB'); if (b) b.onclick = () => { pw.style.display = 'none'; }; } catch (e) { } }, 1500); }
 function w2GiftEv(S, R_) { const j = R_.job || S.j, wt = RWT[j]; if (R_.gev1 || !wt) return; R_.gev1 = 1; const it = w2TopMake(wt); it.en = 10; it.bd = 1; const set = w2GiftSet(R_), all = [it, ...set]; R_.inv = R_.inv || []; R_.inv.push(...all); const cd = w2GiftCards(R_); w2Save(S, 1); try { rpgSync(); } catch (e) { }
   setTimeout(() => { if (W2.S !== S) return; w2Log(S, `🎁 증정 이벤트! 「+10 ${it.n}」 + 전설급 🐉 화룡 세트 ${set.length}부위 + 전설 펫 「${cd.p[1]}」·변신 「${cd.t[1]}」·마법인형 「${cd.d[1]}」 지급!`, '#ffd54a'); S.ban = { t: `🎁 증정 이벤트: +10 ${it.n} + 화룡 세트 + 전설 펫·변신·인형!`, c: '#ffd54a', until: S.t + 8 }; try { sfx('lvl'); } catch (e) { }
     try { const p = w2Win(S, '증정 이벤트', it.ic, `<div style="text-align:center;padding:6px 2px"><div style="font-size:15px;font-weight:bold;color:#ffe08a;margin-bottom:8px">🎁 직업별 전용 무기 + 전설급 세트·펫·변신·인형 증정!</div><div style="display:inline-block">${w2Cell(it, 64)}</div><div style="margin:6px 0 2px;font-size:16px;font-weight:bold;color:#ffd54a">+10 ${it.n}</div><div style="font-size:12px;opacity:.85">${(RJOB[j] || {}).job || ''} 직업 최고 무기 · <b style="color:#9fffb0">+10강</b> (대장간에서 진화할 수 있어요)</div><div style="margin:10px 0 4px;font-size:14px;font-weight:bold;color:#ff9a4a">🐉 화룡 세트 (전설급 ${set.length}부위)</div><div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap">${set.map(x => w2Cell(x, 44)).join('')}</div><div style="font-size:11.5px;opacity:.8;margin:6px 0 8px">5부위를 다 끼면 세트 효과 + 모든 능력 +10% · 거래소·창고에는 못 올려요</div><div style="display:flex;gap:6px;justify-content:center;margin-bottom:10px">${[['펫', cd.p], ['변신', cd.t], ['마법인형', cd.d]].map(([a, v]) => `<div style="flex:1;padding:6px 2px;border:2px solid ${TRG[3][1]};border-radius:6px;background:rgba(80,40,0,.45)"><div style="font-size:26px;filter:drop-shadow(0 0 6px ${TRG[3][1]})">${v[0]}</div><div style="font-size:11px;color:${TRG[3][1]};font-weight:bold">전설 ${a}</div><div style="font-size:12px">${v[1]}</div></div>`).join('')}</div><button id="w2GevB" style="font:inherit;width:100%;padding:10px;border-radius:6px;border:2px solid #ffd54a;background:rgba(120,90,20,.6);color:#fff;font-weight:bold">⚔ 한 번에 전부 장착</button></div>`); const b = document.getElementById('w2GevB');
@@ -3914,7 +3926,7 @@ function w2Path(M, ax, ay, bx, by, lim = 30000) {
 }
 
 // ----- 입장·맵 이동 -----
-function w2Save(S, now) { const R_ = rpgSV(); R_.w2 = Object.assign(R_.w2 || {}, { map: S.mk, x: +S.P.x.toFixed(2), y: +S.P.y.toFixed(2) }); if (now || S.t - (S.svT || -99) > 20) { S.svT = S.t; saveSV(); } try { w2DuPub(S); } catch (e) { } }
+function w2Save(S, now) { const R_ = rpgSV(); if (!S.ls0Cap) { S.ls0Cap = 1; S.ls0 = +((R_.w2 && R_.w2.ls) || 0); } R_.w2 = Object.assign(R_.w2 || {}, { map: S.mk, x: +S.P.x.toFixed(2), y: +S.P.y.toFixed(2), ls: Date.now() }); /* v2.55.0 마지막 접속 시각 (방치 보상용) */ if (now || S.t - (S.svT || -99) > 20) { S.svT = S.t; saveSV(); } try { w2DuPub(S); } catch (e) { } }
 const W2FPS = 30; const W2HSC = .9; /* v2.53.5 캐릭터 크기 90% (변신도 일반 몸 크기에 맞춤) */
 /* v2.53.5 사냥 화면 줌: 7단계 (멀리 0.65배 ~ 가까이 1.5배), 고른 단계는 저장 */
 const W2ZL = [.65, .75, .87, 1, 1.15, 1.3, 1.5];
@@ -3937,6 +3949,7 @@ async function w2Open() {
   if (!w.seen) { w.seen = 1; setTimeout(() => w2Talk(S, 'mina'), 900); }
   if (!R_.gsup1) { R_.gsup1 = 1; R_.mail = (R_.mail || []).slice(-29); R_.mail.push({ id: 'gs1' + Date.now().toString(36), ts: Date.now(), ic: '🎁', f: '🎁 뽑기 지원금', t: '판통 월드에서 보내는 뽑기 지원금이에요', it: { gold: 1000000 }, why: ['1,000,000밧 (한 사람에 한 번)'] }); w2Save(S, 1); } /* v2.52.0 부장님 결정: 뽑기 지원금 100만 밧 */
   w2GiftEv(S, R_); /* v2.53.1 직업별 최고 무기 증정 이벤트 */
+  try { w2Idle(S, R_); } catch (e) { } /* v2.55.0 방치 보상 */
   if ((R_.mail || []).length) setTimeout(() => { if (W2.S === S) w2Log(S, `📬 우편함에 ${R_.mail.some(m => m.ic === '🎁') ? '🎁 뽑기 지원금 100만 밧 포함 ' : '골프 보상 '}${R_.mail.length}건이 와 있어요 — ☰메뉴 → ⭐콘텐츠 → 우편함`, '#9fe0ff'); }, 1500);
   try { bgmStart('rpg'); } catch (e) { } try { rpgWake(true); } catch (e) { }
   S.last = performance.now(); const loop = now => { if (W2.S !== S) return; const fps = S.ps ? 10 : W2FPS; if (now - S.last < 1000 / fps - 3 || document.hidden) { W2.raf = requestAnimationFrame(loop); return; } /* v2.53.4 발열 줄이기: 120Hz 화면에서도 초당 30번만 그림 (절전 10번, 다른 앱으로 가면 멈춤) */ const dt = Math.min(.1, (now - S.last) / 1000); S.last = now; try { if (S.M) { const pt0 = performance.now(); w2Tick(S, dt); const pt1 = performance.now(); if (S.ps) w2PsTick(S); else w2Draw(S); const pf = W2.pf = W2.pf || { n: 0, tick: 0, draw: 0 }; pf.n++; pf.tick += pt1 - pt0; pf.draw += performance.now() - pt1; if (S.t - (S.wlT || -9) > 4) { S.wlT = S.t; w2Wake(); } } } catch (e) { window.__w2Err = String(e && e.stack || e); } W2.raf = requestAnimationFrame(loop); }; W2.raf = requestAnimationFrame(loop);
@@ -5741,6 +5754,7 @@ function w2ScWin(S) { const L = w2ScList(), t = new Date(Date.now() + 7 * 3600e3
 function w2ScTick(S) { const R_ = rpgSV(), w = R_.w2 = R_.w2 || {}, day = w2DuDay(); if (w.scD !== day) { w.scD = day; w.scN = {}; } for (const e of w2ScList()) { if (e.left > 0 && e.left <= 5 && !w.scN[e.k]) { w.scN[e.k] = 1; S.ban = { t: `⏰ ${e.left}분 뒤 ${e.t}`, c: '#ffd54a', until: S.t + 4 }; w2Log(S, `⏰ ${e.left}분 뒤 ${e.ic} ${e.t} — 콘텐츠 → 시간표`, '#ffd54a'); try { sfx('lvup'); } catch (e2) { } } } }
 // ----- 새 소식 창 (v2.39.0): 새 버전으로 들어오면 한 번 보여 줌 -----
 const W2NEWS = [
+  ['2.55.0', ['💤 방치 보상: 게임을 안 켜 둔 동안에도 내 레벨 사냥터에서 AUTO의 절반 속도로 사냥한 것으로 쳐서, 다음에 들어오면 경험치·밧·물약·장비를 한 번에 받아요 (10분 이상 비웠을 때, 최대 12시간)']],
   ['2.54.5', ['🤖 흑풍 AI는 유저가 접속해 있는 동안 유저와 비슷한 속도로 사냥하며 커요 (Lv.2까지 약 8분, Lv.30 근처는 레벨당 약 1시간)']],
   ['2.54.4', ['🐢 렉 줄이기: 새 사냥터·망각의 심연 몬스터 52종의 색을 미리 칠해 두어 매 장면 다시 칠하지 않아요', '💡 망각의 심연이 너무 어둡던 것을 밝게 고쳤어요']],
   ['2.54.3', ['🤖 흑풍 혈맹 AI 고침: 자기 레벨에 맞는 사냥터에만 나오고, 직접 잡은 몬스터 수만큼만 성장 (너무 빨리 커서 Lv.1부터 다시)', '🤖 AI도 몬스터에게 맞고 쓰러질 수 있어요']],
