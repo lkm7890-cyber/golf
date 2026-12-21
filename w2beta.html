@@ -1747,15 +1747,15 @@ setInterval(() => { if (keys.L) adjAim(-.6); if (keys.R) adjAim(.6); }, 55);
 // ================= ⚔ 주통 RPG (v0.51) — 디아블로2 스타일 실시간 도트 액션 RPG =================
 // 실시간 이동·공격, 몬스터 무리, HP/MP 구슬, 아이템 드롭(일반·매직·레어·유니크), 인벤토리. 골프 지갑·능력치·장비 연동, 코스별 입장 레벨
 const RJOB = {
-  sg: { job: '군주', ic: '🎤', hp: 1.35, atk: 1.1, def: 1.4, mag: 1.1, trait: '물 몬스터에게 받는 피해 +20% (물귀신 체질)' },
-  yt: { job: '기사', ic: '🛡', hp: 1.4, atk: 1.2, def: 1.45, mag: .7, trait: '보스에게 주는 피해 +7% (배판 체질)' },
-  gy: { job: '성기사', ic: '📜', hp: 1.2, atk: 1.0, def: 1.2, mag: 1.0, trait: '초당 HP 1% 회복 (싱글의 여유)' },
-  gm: { job: '마법사', ic: '🧙', hp: 1.0, atk: .9, def: .95, mag: 1.25, trait: '원거리 마법 공격 · 치명타 기본 15% (퍼터신)' },
-  hw: { job: '다크엘프', ic: '🎲', hp: 1.0, atk: 1.05, def: .95, mag: 1.0, trait: '공격 피해 0.3~1.9배 랜덤 (역지표)' },
-  du: { job: '연금술사', ic: '⚗', hp: 1.15, atk: .95, def: 1.1, mag: 1.15, trait: '골드 획득 +15% · 아이템 드롭 +30% (현실파 실무형)' },
-  jt: { job: '전사', ic: '🧘', hp: 1.1, atk: 1.0, def: 1.05, mag: 1.0, trait: '같은 층에 오래 있을수록 공격력↑ (복리, 최대 +40%)' },
-  ej: { job: '요정', ic: '🏹', hp: .95, atk: 1.05, def: .9, mag: .9, trait: '이동속도 +20% · 원거리 화살 공격 (1분 칼답)' },
-  as: { job: '암살자', ic: '🗡', hp: .95, atk: 1.15, def: .9, mag: .85, trait: '쌍검 · 공격 속도 +25% · 치명타 +10% · 치명 피해 2.2배 (칼같은 손절)' } };
+  sg: { job: '군주', ic: '🎤', hp: 1.35, atk: 1.1, def: 1.4, mag: 1.1, mp: 1.2, trait: '물 몬스터에게 받는 피해 +20% (물귀신 체질)' },
+  yt: { job: '기사', ic: '🛡', hp: 1.4, atk: 1.2, def: 1.45, mag: .7, mp: 1.0, trait: '보스에게 주는 피해 +7% (배판 체질)' },
+  gy: { job: '성기사', ic: '📜', hp: 1.2, atk: 1.0, def: 1.2, mag: 1.0, mp: 1.4, trait: '초당 HP 1% 회복 (싱글의 여유)' },
+  gm: { job: '마법사', ic: '🧙', hp: 1.0, atk: .9, def: .95, mag: 1.25, mp: 2.0, trait: '원거리 마법 공격 · 치명타 기본 15% (퍼터신)' },
+  hw: { job: '다크엘프', ic: '🎲', hp: 1.0, atk: 1.05, def: .95, mag: 1.0, mp: 1.1, trait: '공격 피해 0.3~1.9배 랜덤 (역지표)' },
+  du: { job: '연금술사', ic: '⚗', hp: 1.15, atk: .95, def: 1.1, mag: 1.15, mp: 1.6, trait: '골드 획득 +15% · 아이템 드롭 +30% (현실파 실무형)' },
+  jt: { job: '전사', ic: '🧘', hp: 1.1, atk: 1.0, def: 1.05, mag: 1.0, mp: 1.0, trait: '같은 층에 오래 있을수록 공격력↑ (복리, 최대 +40%)' },
+  ej: { job: '요정', ic: '🏹', hp: .95, atk: 1.05, def: .9, mag: .9, mp: 1.2, trait: '이동속도 +20% · 원거리 화살 공격 (1분 칼답)' },
+  as: { job: '암살자', ic: '🗡', hp: .95, atk: 1.15, def: .9, mag: .85, mp: 1.0, trait: '쌍검 · 공격 속도 +25% · 치명타 +10% · 치명 피해 2.2배 (칼같은 손절)' } };
 // 직업별 액션 스킬 (t: 종류, v: 수치, cd: 쿨타임 초)
 const ASK = {
   sg: [{ n: '브레이브 아우라', mp: 8, cd: 10, t: 'buff', v: 1.5, ic: '📯' }, { n: '군주의 돌격', mp: 10, cd: 4, t: 'aoe', v: 2.2, ic: '🐎' }, { n: '군주의 징수', mp: 6, cd: 6, t: 'gold', v: 1.4, ic: '👑' }],
@@ -1831,7 +1831,7 @@ const rpgCdr = () => .06 * rpgAwt().utl;
 function rpgStats(c) { const r = rpgStats0(c), R_ = rpgSV(), aw = rpgAw(r.lv), ad = R_.adv ? 1 : 0, fs = Object.values(setCount(R_)).some(n => n >= 5) ? 1 : 0, t = rpgAwt(), m = 1 + .06 * aw + .08 * ad + .1 * fs; if (aw || ad || fs) { r.hpMax = Math.round(r.hpMax * (m + .1 * t.def)); r.atk = Math.round(r.atk * (m + .08 * t.atk)); r.def = Math.round(r.def * (m + .08 * t.def)); r.mag = Math.round(r.mag * (m + .08 * t.atk)); r.crit = Math.min(.4, r.crit + .01 * aw + .02 * ad + .02 * t.atk); r.mpMax = Math.round(r.mpMax * (1 + .15 * t.utl)); } { const cb = rpgColBonus(R_) + rpgTcolB(R_) + rpgEcolB(R_) + (() => { try { return w2McolB(R_) + w2PcolB(R_) + w2DcolB(R_); } catch (e) { return 0; } })(); /* v2.7.0 몬스터·펫 도감 + v2.10.0 동료 도감 */ if (cb) { r.hpMax = Math.round(r.hpMax * (1 + cb)); r.atk = Math.round(r.atk * (1 + cb)); r.def = Math.round(r.def * (1 + cb)); r.mag = Math.round(r.mag * (1 + cb)); } } try { const cl = w2ClcB(R_); r.hpMax += cl.hp; r.atk += cl.atk; r.mag += cl.atk; r.def += cl.def; r.crit += cl.crit / 100; } catch (e) { } /* v2.44.2 장비 컬렉션 */ { const tb = rpgTrfB(R_), gb = rpgGemB(R_), bb = rpgBibB(R_); r.hpMax = Math.round(r.hpMax * (1 + tb.hp + gb.hp + bb.hp)); r.atk = Math.round(r.atk * (1 + tb.atk + gb.atk + bb.atk)); r.mag = Math.round(r.mag * (1 + tb.mag + gb.mag + bb.atk)); r.crit = Math.min(.5, r.crit + gb.crit + bb.crit); r.def = Math.round(r.def * (1 + tb.def)); r.crit = Math.min(.5, r.crit + tb.crit); r.ls = (r.ls || 0) + tb.ls; r.mv = tb.mv; r.as = tb.as; } { const db = rpgDolB(R_); if (db.k) { r.atk = Math.round(r.atk * (1 + db.atk)); r.mag = Math.round(r.mag * (1 + db.mag + db.atk * .5)); r.hpMax = Math.round(r.hpMax * (1 + db.hp)); r.def = Math.round(r.def * (1 + db.def)); r.crit = Math.min(.5, r.crit + db.crit); r.mv += db.mv; r.as += db.as; } } { const pb = rpgPetPB(R_); if (pb.k) { r.atk = Math.round(r.atk * (1 + pb.atk)); r.mag = Math.round(r.mag * (1 + pb.atk)); r.hpMax = Math.round(r.hpMax * (1 + pb.hp)); r.def = Math.round(r.def * (1 + pb.def)); r.crit = Math.min(.5, r.crit + pb.crit); r.mv += pb.mv; r.as += pb.as; } r.mv = Math.min(.15, r.mv || 0); r.as = Math.min(.2, r.as || 0); } if (R_.fac === 's') { r.hpMax = Math.round(r.hpMax * 1.06); r.def = Math.round(r.def * 1.06); } else if (R_.fac === 'v') { r.atk = Math.round(r.atk * 1.04); r.mag = Math.round(r.mag * 1.04); r.ls = (r.ls || 0) + .03; } try { if (typeof w2PasApply === 'function') w2PasApply(r, R_, R_.job || rpgJob(c && c.id)); } catch (e) { } try { if (typeof w2ClBuf === 'function') w2ClBuf(r, R_); } catch (e) { } r.ls = Math.min(.15, r.ls || 0); /* v2.50.1 흡혈 합계 최대 15% */ return r; } /* 혈맹: 슬레이어 체력·방어 +6% · 뱀파이어 공격·마력 +4%·흡혈 +3 */ /* 각성 +6%/단계 · 전직 +8% · 세트 5부위 완성 +10% */
 function rpgStats0(c) { const R_ = rpgSV(), J = RJOB[rpgJob(c.id)], A = abil(c), L = Math.min(12, Math.floor(lvOf(c.id) * .2)) + R_.lv, e = { atk: 0, def: 0, hp: 0, crit: 0, spd: 0, gold: 0, ls: 0 }; for (const it of Object.values(R_.eq)) if (it) for (const [k, v] of Object.entries(itFx(it))) e[k] = (e[k] || 0) + v; for (const [sk, n] of Object.entries(setCount(R_))) for (const [need, bo] of RSET[sk][1]) if (n >= need) for (const [k, v] of Object.entries(bo)) e[k] = (e[k] || 0) + v; // 골프 능력치(장비 포함) + 골프 레벨 + RPG 레벨 + RPG 아이템
   const T = R_.stt, X = R_.elx || {}, ts = (T.s | 0) + (X.s | 0) * 5, td = (T.d | 0) + (X.d | 0) * 5, tv = (T.v | 0) + (X.v | 0) * 5, te = (T.e | 0) + (X.e | 0) * 5; /* 영약: 1병 = 능력치 5점어치 영구 */ // 분배 스탯: 힘·민첩·체력·마력
-  return { lv: R_.lv, hpMax: Math.round((90 + L * 9) * J.hp + e.hp + tv * 2.5), atk: Math.round((A.p * .22 + L * 1.6 + ts * .4) * J.atk + e.atk), def: Math.round((A.a * .12 + L * 1.1 + td * .25) * J.def + e.def), mag: Math.round((A.u * .22 + L * 1.6 + te * .4) * J.mag + e.atk * .8), crit: (q => q < .2 ? q : Math.min(.38, .2 + (q - .2) * .45))((rpgJob(c.id) === 'gm' ? .15 : .06 + A.a / 2000) + e.crit / 100 + td * .001), /* 치명타: 20% 넘으면 효율 절반 이하, 최대 38% */ spd: (rpgJob(c.id) === 'ej' ? 1.2 : 1) * (1 + e.spd / 100 + Math.min(.25, td * .002)), gold: 1 + e.gold / 100 + (rpgJob(c.id) === 'du' ? .15 : 0), ls: Math.min(.05, e.ls / 100 * .35), /* 흡혈: 장비 수치의 35%, 최대 5% */ mpMax: 24 + Math.floor(L / 2) + Math.floor(te * .3) }; }
+  return { lv: R_.lv, hpMax: Math.round((90 + L * 9) * J.hp + e.hp + tv * 2.5), atk: Math.round((A.p * .22 + L * 1.6 + ts * .4) * J.atk + e.atk), def: Math.round((A.a * .12 + L * 1.1 + td * .25) * J.def + e.def), mag: Math.round((A.u * .22 + L * 1.6 + te * .4) * J.mag + e.atk * .8), crit: (q => q < .2 ? q : Math.min(.38, .2 + (q - .2) * .45))((rpgJob(c.id) === 'gm' ? .15 : .06 + A.a / 2000) + e.crit / 100 + td * .001), /* 치명타: 20% 넘으면 효율 절반 이하, 최대 38% */ spd: (rpgJob(c.id) === 'ej' ? 1.2 : 1) * (1 + e.spd / 100 + Math.min(.25, td * .002)), gold: 1 + e.gold / 100 + (rpgJob(c.id) === 'du' ? .15 : 0), ls: Math.min(.05, e.ls / 100 * .35), /* 흡혈: 장비 수치의 35%, 최대 5% */ mpMax: Math.round((24 + Math.floor(L / 2) + Math.floor(te * .3)) * (J.mp || 1)) /* v2.54.2: 직업별 마나 배율 */ }; }
 const RST = [['s', '💪 STR 힘', '근거리 공격력'], ['d', '🎯 DEX 덱스', 'AC·치명·이속'], ['v', '❤ CON 콘', '최대 HP'], ['e', '✨ INT 인트', '마법 대미지·MP']];
 const RSTW = { gm: { e: 3, v: 2 }, du: { s: 2, v: 2, e: 1 }, hw: { s: 3, v: 2 }, as: { s: 2, d: 3, v: 1 }, ej: { s: 2, d: 2, v: 1 } }; // 자동 분배 비율 (기본 힘2·체력2·민첩1)
 function rpgPts(R_) { const us = Object.values(R_.stt).reduce((a, b) => a + b, 0), uk = R_.skl.reduce((a, b) => a + b - 1, 0); return { sp: Math.max(0, (R_.lv - 1) * 5 - us), kp: Math.max(0, R_.lv - 1 - uk), used: us + uk }; }
@@ -2880,7 +2880,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.54.1';
+const VERSION = 'v2.54.2';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3619,7 +3619,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.54.1', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.54.2', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
@@ -3793,6 +3793,9 @@ const W2Q = [
 const W2SKT = { nuke: 'one', bolt: 'one', exec: 'one', gold: 'one', aoe: 'aoe', heal: 'heal', buff: 'buf', crit: 'buf', weak: 'buf', multi: 'aoe', poison: 'aoe', guard: 'buf', dodge: 'buf', mana: 'mp' };
 const w2Rng = j => j === 'gm' || j === 'du' ? 4.2 : j === 'ej' ? 4.8 : 1.15;
 const w2Mag = j => j === 'gm' || j === 'du';
+/* v2.54.2 직업별 전투 특성: mv 걸음 속도, ai 공격 간격 배율(작을수록 빠름), cr 추가 치명, cd 치명 피해 — 예전보다 약해지는 직업 없음 */
+const W2JB = { sg: { mv: 3.5, ai: 1, cr: .02, cd: 1.8 }, yt: { mv: 3.5, ai: .95, cr: .03, cd: 1.9 }, gy: { mv: 3.5, ai: 1, cr: .02, cd: 1.8 }, gm: { mv: 3.5, ai: 1, cr: .1, cd: 2.0 }, hw: { mv: 3.7, ai: .9, cr: .05, cd: 1.9 }, du: { mv: 3.5, ai: 1, cr: .02, cd: 1.8 }, jt: { mv: 3.6, ai: .92, cr: .04, cd: 2.0 }, ej: { mv: 4.1, ai: .9, cr: .06, cd: 1.9 }, as: { mv: 3.75, ai: .8, cr: .1, cd: 2.2 } };
+const w2JB = j => W2JB[j] || W2JB.sg;
 /* v2.25.0 직업별 액티브 스킬 9개 (Lv.1·3·8·15·20·25·30·40·50) — t: one 단일, aoe 광역, multi 여러 명, dot 지속 피해, pdot 광역 지속, drain 흡수, stun 기절, slow 둔화, deb 약화(받는 피해 +25%), heal 회복, mp 마나, buf 공격 +30%, shd 보호막, hst 공격 속도 */
 const W2SKL = [1, 3, 8, 15, 20, 25, 30, 40, 50];
 const W2ASK = {
@@ -4045,7 +4048,7 @@ function w2QK(S) { return null; /* v2.14.0 부장님 지시: AUTO는 사냥만, 
 function w2Nearest(S, r, k) { let b = null, bd = r; for (const m of S.mons) if (m.hp > 0 && m.st !== 'home' && (!k || m.k === k)) { const d = Math.hypot(m.x - S.P.x, m.y - S.P.y); if (d < bd) { bd = d; b = m; } } return b; }
 
 // ----- 전투 -----
-function w2Dmg(S, mul) { const st = S.st, mg = w2Mag(S.j); let d = (mg ? st.mag : st.atk) * mul * (S.buf > S.t ? 1.3 : 1); if (S.j === 'hw') d *= .3 + Math.random() * 1.6; const cr = Math.random() < (st.crit || .05) + (S.j === 'gm' || S.j === 'as' ? .1 : 0); if (cr) d *= S.j === 'as' ? 2.2 : 1.8; return [Math.max(1, Math.round(d * (.9 + Math.random() * .2))), cr]; }
+function w2Dmg(S, mul) { const st = S.st, mg = w2Mag(S.j); let d = (mg ? st.mag : st.atk) * mul * (S.buf > S.t ? 1.3 : 1); if (S.j === 'hw') d *= .3 + Math.random() * 1.6; const cr = Math.random() < (st.crit || .05) + w2JB(S.j).cr; if (cr) d *= w2JB(S.j).cd; return [Math.max(1, Math.round(d * (.9 + Math.random() * .2))), cr]; }
 function w2HitMon(S, m, mul) {
   if (m.hp <= 0) return; if (m.vul > S.t) mul *= 1.25; if (m.shd) mul *= .1; if (m.rp) return w2PvpHit(S, m, mul); const [d0, cr] = w2Dmg(S, mul), d = m.gh ? Math.max(1, Math.min(Math.round(m.max * RPV.cap), Math.round(d0 * RPV.k * 150 / (150 + (m.df || 0))))) : Math.max(1, Math.round(d0 * 100 / (100 + m.lv * 3)));
   m.hp -= d; if (m.wb) try { w2WbHit(S, m, d); } catch (e) { } if (m.sg) try { w2SgHit(S, m, d); } catch (e) { } if (m.rd) try { w2RdHit(S, m, d); } catch (e) { } w2Dps(S, d); m.hf = .14; { const we = w2WEn(); if (we >= 7) { (S.hfx = S.hfx || []).push({ x: m.x, y: m.y, t0: S.t, c: w2EnC(we)[1], n: Math.min(10, 3 + (we - 6) * 2) }); if (S.hfx.length > 20) S.hfx.shift(); } } m.aggro = 1; if (m.st === 'idle' || m.st === 'home') m.st = 'chase'; w2Fx(S, m.x, m.y, (cr ? '💥' : '') + d, cr ? '#ffd54a' : '#fff', cr); try { sfx(cr ? 'crit' : 'hit'); } catch (e) { }
@@ -4693,7 +4696,7 @@ function w2Tick(S, dt) {
   try { w2PetTick(S, dt); } catch (e) { }
   if (!S.dead) {
     // 이동: 조이스틱 > 경로 > 대상 추적
-    let mv = null, spd = (S.j === 'ej' ? 4.1 : S.j === 'as' ? 3.75 : 3.5) * (S.hst > S.t ? 1.15 : 1) * (1 + Math.min(.15, (S.st && S.st.mv) || 0)); /* v2.4.1: 걸음 속도는 원래대로(배속 없음), 가속 물약 +15% */
+    let mv = null, spd = w2JB(S.j).mv * (S.hst > S.t ? 1.15 : 1) * (1 + Math.min(.15, (S.st && S.st.mv) || 0)); /* v2.4.1: 걸음 속도는 원래대로(배속 없음), 가속 물약 +15% */
     if (S.joy) { const a = S.joy.x, b = S.joy.y * 2, l = Math.hypot(a, b) || 1, k = Math.min(1, Math.hypot(S.joy.x, S.joy.y)); mv = [(a + b) / 2 / l * k * 1.41, (b - a) / 2 / l * k * 1.41]; }
     const t = P.tgt && (P.tgt.hp > 0 || P.tgt.npc) && P.tgt.st !== 'home' ? P.tgt : null; if (P.tgt && !t) P.tgt = null; if (P.inR && P.inR !== t) P.inR = null; /* 집으로 돌아가는 몬스터는 쫓지 않음 */
     if (!mv && !t && !P.path && S.qGo && !S.entering && S.t - (S.qGoT || 0) > 1.5) { S.qGoT = S.t; w2QGo(S, 1); } /* 싸움이 끝나면 퀘스트 이동 계속 */
@@ -4704,7 +4707,7 @@ function w2Tick(S, dt) {
     if (!mv && t) { const d = Math.hypot(t.x - P.x, t.y - P.y), rng = t.npc ? 1.6 : (S.qSk != null && S.sk[S.qSk] && S.sk[S.qSk].t === 'aoe' ? Math.max(1.6, w2Rng(S.j)) : w2Rng(S.j));
       if (d > rng + (P.inR === t ? .5 : 0)) { P.inR = null; if (!P.path || !P.pt || S.t - P.pt > .8) { P.pt = S.t; if (w2Los(M, P.x, P.y, t.x, t.y)) P.path = [[t.x, t.y]]; else P.path = w2Path(M, P.x, P.y, t.x, t.y); if (!P.path) P.tgt = null; } }
       else if (!t.npc && d > 1.6 && !w2Los(M, P.x, P.y, t.x, t.y)) { P.inR = null; if (!P.path || !P.pt || S.t - P.pt > .8) { P.pt = S.t; P.path = w2Path(M, P.x, P.y, t.x, t.y); if (!P.path) { t._ign = S.t + 15; P.tgt = null; } } } /* v2.51.2 벽 너머 몬스터를 허공에 쏘며 맞기만 하던 문제 */
-      else { P.path = null; P.inR = t; if (t.npc) { P.tgt = null; w2Talk(S, t.k); } else if (S.qSk != null) w2SkFire(S, S.qSk, t); else if (P.cd <= 0) { P.cd = (w2Rng(S.j) > 2 ? .95 : .8) * (S.j === 'as' ? .8 : 1) * (S.hst > S.t ? .77 : 1) * (S.asb > S.t ? .75 : 1) / (1 + Math.min(.2, (S.st && S.st.as) || 0)); P.atR = Math.max(1, .5 / P.cd); /* v2.52.1 공격 속도가 오르면 휘두르는 모션도 그만큼 빨라짐 */ P.an = 'atk'; P.at = 0; S.atkN = (S.atkN | 0) + 1; P.hitAt = S.t + .22 / P.atR; P.hitT = t; P.dir = w2Dir(t.x - P.x, t.y - P.y); if (P.dir < 0) P.dir = 7; } } }
+      else { P.path = null; P.inR = t; if (t.npc) { P.tgt = null; w2Talk(S, t.k); } else if (S.qSk != null) w2SkFire(S, S.qSk, t); else if (P.cd <= 0) { P.cd = (w2Rng(S.j) > 2 ? .95 : .8) * w2JB(S.j).ai * (S.hst > S.t ? .77 : 1) * (S.asb > S.t ? .75 : 1) / (1 + Math.min(.2, (S.st && S.st.as) || 0)); P.atR = Math.max(1, .5 / P.cd); /* v2.52.1 공격 속도가 오르면 휘두르는 모션도 그만큼 빨라짐 */ P.an = 'atk'; P.at = 0; S.atkN = (S.atkN | 0) + 1; P.hitAt = S.t + .22 / P.atR; P.hitT = t; P.dir = w2Dir(t.x - P.x, t.y - P.y); if (P.dir < 0) P.dir = 7; } } }
     if (!mv && P.path && P.path.length) { const [gx, gy] = P.path[0], dx = gx - P.x, dy = gy - P.y, d = Math.hypot(dx, dy); if (!P.pg || P.pg.w !== P.path[0] || d < P.pg.d - .1) P.pg = { w: P.path[0], d, t: S.t }; else if (S.t - P.pg.t > 1.2) { P.path = null; P.pg = null; } /* 1.2초 동안 못 다가가면 경로 포기 */
       if (P.path) { if (d < (P.path.length === 1 ? .3 : .25)) { P.path.shift(); if (!P.path.length) P.path = null; } else { if (P.path.length > 1 && (S.losT = (S.losT | 0) + 1) % 3 === 0 && w2Los(M, P.x, P.y, P.path[1][0], P.path[1][1])) P.path.shift(); const q = P.path[0], ex = q[0] - P.x, ey = q[1] - P.y, ed = Math.hypot(ex, ey) || 1; mv = [ex / ed, ey / ed]; } } }
     if (!P.path) { if (P.pathK === 'tap') S.manT = S.t + 4; P.pathK = null; } if (S.joy) S.manT = S.t + 4;
@@ -5733,6 +5736,7 @@ function w2ScWin(S) { const L = w2ScList(), t = new Date(Date.now() + 7 * 3600e3
 function w2ScTick(S) { const R_ = rpgSV(), w = R_.w2 = R_.w2 || {}, day = w2DuDay(); if (w.scD !== day) { w.scD = day; w.scN = {}; } for (const e of w2ScList()) { if (e.left > 0 && e.left <= 5 && !w.scN[e.k]) { w.scN[e.k] = 1; S.ban = { t: `⏰ ${e.left}분 뒤 ${e.t}`, c: '#ffd54a', until: S.t + 4 }; w2Log(S, `⏰ ${e.left}분 뒤 ${e.ic} ${e.t} — 콘텐츠 → 시간표`, '#ffd54a'); try { sfx('lvup'); } catch (e2) { } } } }
 // ----- 새 소식 창 (v2.39.0): 새 버전으로 들어오면 한 번 보여 줌 -----
 const W2NEWS = [
+  ['2.54.2', ['⚖ 직업별 밸런스: 최대 마나에 직업 배율 (마법사 2배·연금술사 1.6배·성기사 1.4배·군주·요정 1.2배·다크엘프 1.1배)', '⚖ 치명타·치명 피해·공격 속도·걸음 속도도 직업마다 다르게 (어느 직업도 약해지지 않음)']],
   ['2.54.1', ['🏴 혈맹 창 → 「다른 혈맹 보기」: 흑풍 혈맹의 혈맹장·인원·평균 레벨·혈맹원(직업·레벨·사냥 중)과 우리와의 전적, 다른 유저 혈맹도 볼 수 있어요', '💬 흑풍 혈맹장(군주 AI)만 가끔 전체 채팅: 유저가 접속하면 인사, 사냥터에서 싸울 때 한마디·이기면 놀림·지면 인정 (45초에 한 번까지, 같은 사람에게는 3분에 한 번까지)', '🔷 마나 물약 자동 사용 기준을 따로 고를 수 있어요 (메뉴 → 설정: 끔·15%·30%·50%) — 마법사는 기술을 자주 써서 주운 마나 물약을 바로 마셔 0개로 보였어요', '🤖 흑풍 혈맹 AI를 직업마다 1명씩 9명으로 (기사·군주·성기사·마법사·다크엘프·연금술사·전사·요정·암살자), 레벨은 유저들 레벨대에 고르게 · 유저가 9명을 넘으면 그만큼 늘어요']],
   ['2.54.0', ['🤖 라이벌 AI 혈맹 「흑풍 혈맹」 등장: 직업마다 1명씩 9명, 유저들 레벨대에 고르게 퍼져 최고 유저보다 낮게 따라오며 커요 (밧으로 뽑기·강화해서 성장)', '⚔ 흑풍 혈맹은 유저와 늘 적: 사냥터에서 Lv.20 이상 유저를 보면 먼저 공격해요 (마을은 안전, Lv.20 아래는 보호)', '💰 AI를 쓰러뜨리면 현상금, 성향은 내려가지 않아요 · AI에게 지면 일반 사망과 같아요(경험치 3%, 되찾기 가능, 물건 안 떨어뜨림)', '🏆 AI도 순위·랭킹전(분신 대결)에 🤖 표시로 함께 올라요', '🧍 몬스터·NPC·펫·마법인형도 캐릭터와 같은 비율(90%)로 맞춤', '🧪 버프 물약 6종: 투지·철벽·매의 눈·각성의 비약·판통 국밥·경험의 물약 (상인 보로 → 버프 물약 탭, ☰ 메뉴 → 상점에서 어디서나)']],
   ['2.53.5', ['🏜 야외 사냥터 3곳 추가: 황금 모래 언덕(Lv.36) · 판통 대평원(Lv.40, 탁 트인 넓은 PK 필드) · 하얀 설원 평야(Lv.46) — 지도에서 순간이동', '⚔ 마을 친선 대결: 마을에서 멤버를 눌러 「대결 신청」, 수락하면 그 자리에서 90초 1대1 (져도 경험치·물건·성향 손해 없음, 전적 기록)', '🔍 줌 7단계(＋/－ 버튼·두 손가락), 고른 단계는 저장 · ⟳ 화면 돌리기 버튼을 사냥 화면에', '💬 접속 안 한 동안 오간 채팅도 보여요 (전체 최근 80줄·혈맹 60줄, 시각 표시, 채팅 줄을 누르면 펼치기)', '✨ 버프 아이콘 줄: 가속·혈맹의 축복·공성 승리·밤의 축복·카오틱 + 남은 시간, 누르면 설명', '🐾 펫은 땅에서 깡충 따라오고 물기 동작 + 초록 이름표, 🧸 마법인형은 떠서 흔들리고 보라 이름표', '🧹 가방 정리 버튼: 무기 → 방어구 → 장신구, 좋은 것부터', '🧍 캐릭터 크기 90%, 변신은 일반 몸 크기에 맞춤 (대마도사 등이 너무 크던 것)', '🐢 몬스터 종류가 많은 사냥터의 끊김 한 번 더 줄임']],
