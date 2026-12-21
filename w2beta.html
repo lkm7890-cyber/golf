@@ -2880,7 +2880,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.54.4';
+const VERSION = 'v2.54.5';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3619,7 +3619,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.54.4', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.54.5', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
@@ -4948,7 +4948,7 @@ async function w2AiMgr(S) { const me = SV.myCh, now = Date.now(); if (!me || !rf
   if (field) { const free = R.filter(r => { const a = all[r.id] || {}; return !S.ais[r.id] && fit(a) && (!a.h || a.h === me || now - (a.ht || 0) > 25000); }).map(r => [r, Math.abs((all[r.id].lv | 0) - mLv)]).sort((p, q) => p[1] - q[1]); while (Object.keys(S.ais).length < W2AIMAX && free.length) { const [r] = free.shift(); S.ais[r.id] = Object.assign({}, all[r.id], { i: r.i, xp: all[r.id].xp | 0 }); }
     for (const id of Object.keys(S.ais)) nreq('PATCH', '/rfai6/' + id, { h: me, ht: now }).catch(() => { }); }
   S.aiG = (S.aiG || 0) + 1; if (S.aiG % 3 === 0) { for (const [id, a] of Object.entries(S.ais)) { a.mk = S.mk; w2AiGrowOne(S, id, a, w2AiTgt(S, a.i, R.length)); } /* 30초마다 내가 맡은 AI 성장 */
-  } } /* v2.54.3: 사냥하지 않은 AI는 자라지 않음 */
+    if ((S.aiOn || [])[0] === me) for (const r of R) { const a = all[r.id]; if (!a || !a.n || S.ais[r.id] || (a.h && now - (a.ht || 0) < 25000)) continue; a.i = r.i; a.xp = (a.xp | 0) + 3; w2AiGrowOne(S, r.id, a, w2AiTgt(S, r.i, R.length)); } } } /* v2.54.5: 화면 밖 AI도 유저가 접속해 있는 동안 유저와 같은 속도로 사냥(30초에 3마리)해서 큼 */
 /* v2.54.1 흑풍 혈맹장(군주 AI)만 채팅: 유저 접속 인사, PK 걸 때·이겼을 때(놀림)·졌을 때. 혈맹장 말은 45초에 한 번까지, 같은 사람에게는 3분에 한 번까지 */
 const W2AILD = 'ai_sg', W2AISAY = {
   hi: ['{n}님 오셨군요. 오늘도 흑풍이 사냥터를 접수하러 갑니다.', '어서 오세요 {n}님. 주통 혈맹, 오늘은 좀 버텨 보시려나?', '{n}님 접속 확인! 흑풍 혈맹 전원 대기 중입니다 😎', '오 {n}님! 레벨 좀 올리고 오세요. 그래야 잡는 맛이 있죠.', '{n}님 반갑습니다. 사냥터에서 마주치면 인사는 칼로 하겠습니다.'],
@@ -5741,6 +5741,7 @@ function w2ScWin(S) { const L = w2ScList(), t = new Date(Date.now() + 7 * 3600e3
 function w2ScTick(S) { const R_ = rpgSV(), w = R_.w2 = R_.w2 || {}, day = w2DuDay(); if (w.scD !== day) { w.scD = day; w.scN = {}; } for (const e of w2ScList()) { if (e.left > 0 && e.left <= 5 && !w.scN[e.k]) { w.scN[e.k] = 1; S.ban = { t: `⏰ ${e.left}분 뒤 ${e.t}`, c: '#ffd54a', until: S.t + 4 }; w2Log(S, `⏰ ${e.left}분 뒤 ${e.ic} ${e.t} — 콘텐츠 → 시간표`, '#ffd54a'); try { sfx('lvup'); } catch (e2) { } } } }
 // ----- 새 소식 창 (v2.39.0): 새 버전으로 들어오면 한 번 보여 줌 -----
 const W2NEWS = [
+  ['2.54.5', ['🤖 흑풍 AI는 유저가 접속해 있는 동안 유저와 비슷한 속도로 사냥하며 커요 (Lv.2까지 약 8분, Lv.30 근처는 레벨당 약 1시간)']],
   ['2.54.4', ['🐢 렉 줄이기: 새 사냥터·망각의 심연 몬스터 52종의 색을 미리 칠해 두어 매 장면 다시 칠하지 않아요', '💡 망각의 심연이 너무 어둡던 것을 밝게 고쳤어요']],
   ['2.54.3', ['🤖 흑풍 혈맹 AI 고침: 자기 레벨에 맞는 사냥터에만 나오고, 직접 잡은 몬스터 수만큼만 성장 (너무 빨리 커서 Lv.1부터 다시)', '🤖 AI도 몬스터에게 맞고 쓰러질 수 있어요']],
   ['2.54.2', ['⚖ 직업별 밸런스: 최대 마나에 직업 배율 (마법사 2배·연금술사 1.6배·성기사 1.4배·군주·요정 1.2배·다크엘프 1.1배)', '⚖ 치명타·치명 피해·공격 속도·걸음 속도도 직업마다 다르게 (어느 직업도 약해지지 않음)']],
