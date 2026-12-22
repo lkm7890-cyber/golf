@@ -2888,7 +2888,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.56.10';
+const VERSION = 'v2.56.11';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3627,7 +3627,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.56.10', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.56.11', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
@@ -4014,7 +4014,7 @@ async function w2Open() {
   try { w2Idle(S, R_); } catch (e) { } /* v2.55.0 방치 보상 */
   if ((R_.mail || []).length) setTimeout(() => { if (W2.S === S) w2Log(S, `📬 우편함에 ${R_.mail.some(m => m.ic === '🎁') ? '🎁 선물 포함 ' : '골프 보상 '}${R_.mail.length}건이 와 있어요 — ☰메뉴 → ⭐콘텐츠 → 우편함`, '#9fe0ff'); }, 1500);
   try { bgmStart('rpg'); } catch (e) { } try { rpgWake(true); } catch (e) { }
-  S.last = performance.now(); const loop = now => { if (W2.S !== S) return; const fps = S.ps ? 10 : W2FPS; if (now - S.last < 1000 / fps - 3 || document.hidden) { W2.raf = requestAnimationFrame(loop); return; } /* v2.53.4 발열 줄이기: 120Hz 화면에서도 초당 30번만 그림 (절전 10번, 다른 앱으로 가면 멈춤) */ const dt = Math.min(.1, (now - S.last) / 1000); S.last = now; try { if (S.M) { const pt0 = performance.now(); w2Tick(S, dt); const pt1 = performance.now(); if (S.ps) w2PsTick(S); else w2Draw(S); const pf = W2.pf = W2.pf || { n: 0, tick: 0, draw: 0 }; pf.n++; pf.tick += pt1 - pt0; pf.draw += performance.now() - pt1; if (S.t - (S.wlT || -9) > 4) { S.wlT = S.t; w2Wake(); } } } catch (e) { window.__w2Err = String(e && e.stack || e); } W2.raf = requestAnimationFrame(loop); }; W2.raf = requestAnimationFrame(loop);
+  S.last = performance.now(); const loop = now => { if (W2.S !== S) return; const fps = S.ps ? 10 : W2FPS; if (now - S.last < 1000 / fps - 3 || document.hidden) { W2.raf = requestAnimationFrame(loop); return; } /* v2.53.4 발열 줄이기: 120Hz 화면에서도 초당 30번만 그림 (절전 10번, 다른 앱으로 가면 멈춤) */ const dt = Math.min(.1, (now - S.last) / 1000); S.last = now; try { if (S.M) { const pt0 = performance.now(); w2Tick(S, dt); const pt1 = performance.now(); if (S.ps) w2PsTick(S); else w2Draw(S); const pf = W2.pf = W2.pf || { n: 0, tick: 0, draw: 0 }; pf.n++; pf.tick += pt1 - pt0; pf.draw += performance.now() - pt1; if (S.t - (S.wlT || -9) > 4) { S.wlT = S.t; w2Wake(); } if (S.t - (S.fxT || -99) > 30) { S.fxT = S.t; w2FixChk(S); } } } catch (e) { window.__w2Err = String(e && e.stack || e); } W2.raf = requestAnimationFrame(loop); }; W2.raf = requestAnimationFrame(loop);
 }
 function w2Close(toLobby) { const S = W2.S; if (S) { try { w2Save(S, 1); w2NetLeave(S); } catch (e) { } } W2.S = null; cancelAnimationFrame(W2.raf); const o = $('#w2Box'); if (o) { o.style.display = 'none'; o.innerHTML = ''; } try { rpgWake(false); } catch (e) { } if (toLobby) { rpgOpen(1); } else { try { bgmStart('menu'); } catch (e) { } try { drawMe && drawMe(); } catch (e) { } } }
 function w2Enter(S, mk, at) { const ks = w2MapKeys(mk).filter(k => !w2Ready(k)); if (ks.length) { if (S.entering) return; S.entering = 1; S.ban = { t: `🌀 ${W2MAP[mk].n}(으)로 이동 중…`, c: '#9fe0ff', until: S.t + 30 }; Promise.all(ks.map(w2Ensure)).then(() => { S.entering = 0; if (W2.S === S) { S.ban = null; w2Enter(S, mk, at); } }); return; } w2Enter0(S, mk, at); }
@@ -5481,6 +5481,8 @@ function w2JobCh(S, pick) { if (w2Busy(S)) return; const R_ = rpgSV(), cost = (R
   const go = document.getElementById('w2JcGo'); if (go) go.onclick = () => { if (cost && SV.wallet < cost) { w2Log(S, `💸 ${cost.toLocaleString()}밧이 필요해요`, '#ffb0a0'); return; } if (cost) { SV.wallet -= cost; try { led('🔁 RPG 직업 바꾸기'); } catch (e) { } } R_.jcN = (R_.jcN | 0) + 1; R_.job = pick; S.qSk = null; w2StReJob(R_, pick); try { saveSV(); rpgSync(); } catch (e) { } try { chat('📡 AI특파원', `[속보] ${S.c.name}님, 「${RJOB[pick].job}」(으)로 직업을 바꿨다!`, '#4ae0ff'); } catch (e) { } p.style.display = 'none'; try { sfx('lvup'); } catch (e) { } w2Close(); setTimeout(() => { try { w2Open(); } catch (e) { } }, 300); };
 }
 /* v2.56.3 직업이 바뀌면 기본 능력치를 0으로 돌리고 새 직업 비율로 다시 분배 */
+/* v2.56.11 관리자 경험치 조정: 서버 /rfix/<캐릭터>에 조정값이 있으면 한 번만 반영 (접속 중인 기기가 옛 레벨로 덮어쓰지 않게) */
+function w2FixChk(S) { try { if (!SV.myCh) return; nreq('GET', '/rfix/' + SV.myCh).then(f => { if (!f || !f.id || W2.S !== S) return; const R_ = rpgSV(); if (R_.fixId === f.id) return; R_.lv = f.lv | 0; R_.xp = f.xp | 0; R_.pl = 0; R_.pxp = 0; R_.fixId = f.id; try { w2StReJob(R_, S.j); } catch (e) { } try { S.st = rpgStats(S.c); } catch (e) { } S.hudT = 0; w2Log(S, f.msg || `⚖ 경험치 조정: Lv.${R_.lv}`, '#ffd54a'); try { S.ban = { t: f.msg || `⚖ 경험치 조정: Lv.${R_.lv}`, c: '#ffd54a', until: S.t + 5 }; } catch (e) { } w2Save(S, 1); }).catch(() => { }); } catch (e) { } }
 function w2StReJob(R_, j) { R_.stt = { s: 0, d: 0, v: 0, e: 0 }; const w = RSTW[j] || { s: 2, v: 2, d: 1 }; let n = rpgPts(R_).sp; while (n > 0) { let bk = null, bv = 1e9; for (const [k, x] of Object.entries(w)) { const v = R_.stt[k] / x; if (v < bv) { bv = v; bk = k; } } R_.stt[bk]++; n--; } R_.stjb = j; }
 function w2JwMake(j) { const D = W2JW[j] || W2JW.as; return { id: 'jw' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), sl: 'wp', ic: '⚔', ra: 4, uq: j === 'as' ? 'twin' : 'jw_' + j, jb: j, n: D[0], fx: Object.assign({}, D[2]), val: 500000, tr: 1 }; }
 /* v2.51.0 최고 무기는 무기 종류로: 검=집판검 · 단검=흑왕도시락 · 도끼=타이어의 분노 · 활=사이다의 활 · 지팡이=하이패스의 절망 */
@@ -5858,6 +5860,7 @@ function w2ScWin(S) { const L = w2ScList(), t = new Date(Date.now() + 7 * 3600e3
 function w2ScTick(S) { const R_ = rpgSV(), w = R_.w2 = R_.w2 || {}, day = w2DuDay(); if (w.scD !== day) { w.scD = day; w.scN = {}; } for (const e of w2ScList()) { if (e.left > 0 && e.left <= 5 && !w.scN[e.k]) { w.scN[e.k] = 1; S.ban = { t: `⏰ ${e.left}분 뒤 ${e.t}`, c: '#ffd54a', until: S.t + 4 }; w2Log(S, `⏰ ${e.left}분 뒤 ${e.ic} ${e.t} — 콘텐츠 → 시간표`, '#ffd54a'); try { sfx('lvup'); } catch (e2) { } } } }
 // ----- 새 소식 창 (v2.39.0): 새 버전으로 들어오면 한 번 보여 줌 -----
 const W2NEWS = [
+  ['2.56.11', ['⚖ 20시 패치 뒤 퀘스트 보상 경험치가 10배로 들어갔던 분은 퀘스트 1배 기준으로 레벨을 다시 맞췄어요 (밧·아이템은 그대로)']],
   ['2.56.10', ['🤖 흑풍 혈맹 AI가 하루 12시간 사냥해요 (태국 시각 12:00~24:00)', '⚖ 경험치 10배 이벤트는 몬스터 사냥에만 적용돼요. 퀘스트·일일 퀘스트·경험치 물약·접속 안 한 동안 성장은 원래대로 (퀘스트만 깨서 몇 레벨씩 한꺼번에 오르던 문제)']],
   ['2.56.9', ['🐉 필드 사냥터에서 가장 강한 몬스터(설원 와이번 등)가 거의 안 나오던 문제 고침 — 이제 4종이 고르게 나와요', '📋 사냥 의뢰 ▶를 누르면 AUTO가 의뢰 몬스터부터 잡아요 (근처에 없으면 그 몬스터 구역으로 걸어가요, 쫓아오는 몬스터는 먼저 처리)', '⚔ 장비 각성: 레어 이상 장비가 뽑기에서 또 나오면 가진 장비가 각성해요 (가방 칸을 안 차지함, 단계마다 능력치 +10%, 최대 5단계)']],
   ['2.56.8', ['🎴 뽑기 각성: 같은 변신·마법인형이 또 나오면 각성 단계가 올라 효과가 단계마다 +10% (최대 5단계)', '✨ 뽑기 전용 초월: 뽑기 100회마다 초월 교환권 1장 → 원하는 변신·마법인형을 초월(신화 + 각성 5단계, 효과 1.5배)로, 뽑기에서도 0.05%로 나와요', '🤖 흑풍 혈맹 AI 사냥 시간이 하루 5시간으로 늘었어요 (태국 시각 18:00~23:00)', '🗡 기술 6칸이 사냥 화면에 한 번에 보여요 (안쪽 3칸 + 바깥쪽 3칸, 페이지 넘김 없음)', '⬆ 만렙을 Lv.50 → Lv.80으로 올렸어요. Lv.50에서 멈춰 있던 경험치가 다시 쌓여요', '🌋 Lv.50 이후 필드 사냥터 4곳 추가: 잿빛 화산 벌판(Lv.52)·독안개 늪지(Lv.58)·바람의 고원(Lv.64)·잊힌 왕국 평원(Lv.70, 넓은 PK 필드)', '👑 새 필드마다 보스와 정예 몬스터: 화산의 군주·늪의 마녀왕·폭풍의 제왕·잊힌 왕(Lv.80)', '📈 Lv.50부터 레벨업에 필요한 경험치가 늘어나요 (Lv.50 2배 → Lv.60 3배 → Lv.79 약 4.9배). 몬스터가 주는 경험치는 그대로예요', '📖 새 퀘스트 13개: 7장 「잿빛 화산」·8장 「무덤과 늪」·10장 「바람의 고원」·11장 「잊힌 왕국」(Lv.80 잊힌 왕까지)', '📌 퀘스트 창 맨 위에 「지금 할 일」: 지금 퀘스트·사냥 의뢰·출석 미션을 한눈에 보고 바로 이동', '✦ 만렙 뒤 「초월 레벨」: Lv.80부터 경험치가 초월 레벨로 쌓여요. 초월 레벨마다 능력치 5점, 5레벨마다 보상(50만 밧·강화 주문서)', '🧭 사냥 의뢰도 자동 이동: 퀘스트 띠의 의뢰 줄이나 퀘스트 창 「▶ 자동 이동」을 누르면 그 몬스터 사냥터로 가서 AUTO를 켜요', '🗼 무한의 탑 전용 보상: 층을 깰 때마다 🪙 탑 코인, 10층마다 「탑의 문장」(영구 공격·방어·HP +1%). 탑 상점에서 보호 주문서·축복 주문서·영약·탑의 문장을 탑 코인으로만 살 수 있어요']],
