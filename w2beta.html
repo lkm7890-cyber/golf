@@ -2884,7 +2884,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.56.6';
+const VERSION = 'v2.56.7';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3623,7 +3623,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.56.6', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.56.7', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
@@ -5227,7 +5227,7 @@ function w2ItPop(S, it, loc, back, mode) { const R_ = rpgSV(), pop = $('#w2Pop')
   let cmp = ''; if (loc.inv != null && ISLOT[it.sl]) { try { cmp = itCmp(R_, S.c, it).html; } catch (e) { } }
   const btns = [];
   if (mode !== 'smith' && mode !== 'bank') { if (loc.eq) btns.push(w2Btn('data-a="off"', '해제')); else if (ISLOT[it.sl]) btns.push(w2Btn('data-a="on"', '착용', '#1a3a1a')); }
-  if (mode !== 'bank' && en < EN_MAX && ISLOT[it.sl]) { const sk = w2ScK(it), sc = R_.scr || {}; btns.push(w2Btn('data-a="en"', `${w2Ic(W2SCR[sk][1], 18)} ${W2SCR[sk][0]} (${sc[sk] | 0}장 · ${Math.round(w2Rate(it, en) * 100)}%${en >= w2Safe(it) ? ' · 실패 시 확률로 -1단계' : ''})`, en >= w2Safe(it) ? '#4a1410' : '#1a2a3a')); if ((sc['b' + sk] | 0) > 0) btns.push(w2Btn('data-a="enb"', `${w2Ic(78, 18)} ${W2SCR['b' + sk][0]} (${sc['b' + sk]}장)`, '#3a2a08')); }
+  if (mode !== 'bank' && en < EN_MAX && ISLOT[it.sl]) { const sk = w2ScK(it), sc = R_.scr || {}; btns.push(w2Btn('data-a="en"', `${w2Ic(W2SCR[sk][1], 18)} ${W2SCR[sk][0]} (${sc[sk] | 0}장 · ${Math.round(w2Rate(it, en) * 100)}%${it.fs ? ` · 🍀실패 보너스 +${Math.round(w2FsB(it) * 100)}%` : ''}${en >= w2Safe(it) ? ' · 실패 시 확률로 -1단계' : ''})`, en >= w2Safe(it) ? '#4a1410' : '#1a2a3a')); if ((sc['b' + sk] | 0) > 0) btns.push(w2Btn('data-a="enb"', `${w2Ic(78, 18)} ${W2SCR['b' + sk][0]} (${sc['b' + sk]}장)`, '#3a2a08')); }
   if (mode !== 'bank' && ISLOT[it.sl] && (it.ra | 0) >= 1) { const c = w2EgCost(it); btns.push(w2Btn('data-a="eg"', `${w2Ic(71, 18)} ${it.eg ? '다시 각인' : '각인'} (마력의 돌 ${c[0]} · ${c[1].toLocaleString()}밧)`, '#2a1a3a')); }
   if (mode !== 'bank' && loc.inv != null && !it.lk) btns.push(w2Btn('data-a="dz"', `🔮 분해 (가루 ${w2DustOf(it)})`, '#0c2a34'));
   if (mode !== 'bank' && loc.inv != null) btns.push(w2Btn('data-a="sell"', `판매 +${shopVal(it).toLocaleString()}밧`, '#2a1a0a'));
@@ -5256,16 +5256,18 @@ function w2ItPop(S, it, loc, back, mode) { const R_ = rpgSV(), pop = $('#w2Pop')
 const W2SCR = { w: ['무기 강화 주문서', 74], a: ['갑옷 강화 주문서', 76], c: ['장신구 강화 주문서', 72], bw: ['축복받은 무기 강화 주문서', 78], ba: ['축복받은 갑옷 강화 주문서', 78], bc: ['축복받은 장신구 강화 주문서', 78] };
 function w2ScK(it) { return it.sl === 'wp' ? 'w' : ['nk', 'rg', 'er', 'bl'].includes(it.sl) ? 'c' : 'a'; }
 function w2Safe(it) { return { w: 6, a: 4, c: 0 }[w2ScK(it)]; } /* 리니지식 안전 강화: 무기 +6 · 방어구 +4 · 장신구 +0 */
-function w2Rate(it, en) { const sf = w2Safe(it); return en < sf ? 1 : ENRATE[Math.min(ENRATE.length - 1, EN_SAFE + (en - sf))]; }
+function w2Rate(it, en) { const sf = w2Safe(it); return en < sf ? 1 : Math.min(1, ENRATE[Math.min(ENRATE.length - 1, EN_SAFE + (en - sf))] + w2FsB(it)); }
+function w2FsB(it) { return Math.min(W2FS_MAX, (it.fs | 0) * W2FS_UP); } const W2FS_UP = .03, W2FS_MAX = .3; /* v2.56.7 강화 실패할 때마다 그 장비의 다음 성공 확률 +3%p (최대 +30%p), 성공하면 처음으로 */
 /* v2.47.0 강화 실패 시 한 단계 떨어질 확률 */ function w2DropP(en) { return en >= 9 ? .5 : .3; }
 function w2Enh(S, it, loc, bl) { const R_ = rpgSV(), en = it.en | 0, sk = (bl ? 'b' : '') + w2ScK(it); R_.scr = R_.scr || {}; if (en >= EN_MAX) return null; if (!(R_.scr[sk] > 0)) { w2Log(S, `📜 ${W2SCR[sk][0]}이(가) 없어요 — 몬스터가 떨어뜨리거나 상인 보로에게서 살 수 있어요`, '#ffb0a0'); return null; }
   const SF = w2Safe(it); if (en >= SF && !(R_.prot > 0) && !confirm(`+${en} ${it.n}\n실패하면 ${Math.round(w2DropP(en) * 100)}% 확률로 +${en - 1}로 한 단계 떨어집니다. 강화할까요?`)) return null;
   try { led('📜 RPG 인챈트'); } catch (e) { } R_.scr[sk]--; const rate = bl && en >= SF ? Math.min(1, w2Rate(it, en) * 1.5) : w2Rate(it, en), me = S.c.name; let res;
-  if (Math.random() < rate) { const inc = bl && en < SF ? Math.min(Math.max(1, SF - en), 1 + Math.floor(Math.random() * 3)) : 1; it.en = Math.min(EN_MAX, en + inc); it.val = Math.round(it.val * Math.pow(1.15, it.en - en)); res = ['ok', `강화 성공! +${it.en}${inc > 1 ? ' (축복 +' + inc + ')' : ''}`]; if (it.en >= 7) try { chat('📡 AI특파원', `[속보] ✨ ${me}님 ${it.n} +${it.en} 강화 성공!!`, '#ffd54a'); } catch (e) { } }
+  if (Math.random() < rate) { const inc = bl && en < SF ? Math.min(Math.max(1, SF - en), 1 + Math.floor(Math.random() * 3)) : 1; const fs0 = it.fs | 0; it.fs = 0; it.en = Math.min(EN_MAX, en + inc); it.val = Math.round(it.val * Math.pow(1.15, it.en - en)); res = ['ok', `강화 성공! +${it.en}${inc > 1 ? ' (축복 +' + inc + ')' : ''}${fs0 ? ` (실패 ${fs0}번 쌓인 보너스로 성공!)` : ''}`]; if (it.en >= 7) try { chat('📡 AI특파원', `[속보] ✨ ${me}님 ${it.n} +${it.en} 강화 성공!!`, '#ffd54a'); } catch (e) { } }
   else if (en >= SF && !(Math.random() < (window.__dropForce != null ? window.__dropForce : w2DropP(en)))) { res = ['fail', `강화 실패 — 다행히 +${en} 그대로예요 (떨어질 확률 ${Math.round(w2DropP(en) * 100)}%)`]; }
   else if (en >= SF && (R_.prot | 0) > 0) { R_.prot--; res = ['prot', `실패 — 보호 주문서로 +${en} 유지 (남은 ${R_.prot})`]; }
   else if (en >= SF) { it.en = Math.max(0, en - 1); it.val = Math.max(1, Math.round(it.val / 1.15)); res = ['down', `강화 실패… +${en} → +${it.en}로 한 단계 떨어졌어요 (장비는 그대로)`]; if (en >= 8) try { chat('📡 AI특파원', `[속보] 💥 ${me}님 +${en} ${it.n} 강화 실패, +${it.en}로 떨어짐…`, '#ff6a6a'); } catch (e) { } } /* v2.43.1 부장님 지시: 실패해도 파괴 없이 한 단계 하락 · v2.47.0: 실패해도 확률로만 하락 (+8까지 30%, +9부터 50%) */
   else res = ['fail', '강화 실패 (단계 유지)'];
+  if (res[0] !== 'ok' && en >= SF) { it.fs = (it.fs | 0) + 1; res[1] += ` · 🍀 다음 성공 확률 +${Math.round(w2FsB(it) * 100)}%`; } /* v2.56.7 실패 보너스 쌓기 */
   S.st = rpgStats(S.c); w2Save(S, 1); try { rpgSync(); } catch (e) { } w2Log(S, res[1], res[0] === 'ok' ? '#7fe09a' : '#ffb0a0'); return res; }
 // ----- 상점 (상인 보로): 사기·팔기 -----
 // ----- v2.54.0 버프 물약 (상인 보로 · 메뉴 → 상점): 마시면 일정 시간 능력치 ↑, 버프 줄에 남은 시간 -----
@@ -5782,6 +5784,7 @@ function w2ScWin(S) { const L = w2ScList(), t = new Date(Date.now() + 7 * 3600e3
 function w2ScTick(S) { const R_ = rpgSV(), w = R_.w2 = R_.w2 || {}, day = w2DuDay(); if (w.scD !== day) { w.scD = day; w.scN = {}; } for (const e of w2ScList()) { if (e.left > 0 && e.left <= 5 && !w.scN[e.k]) { w.scN[e.k] = 1; S.ban = { t: `⏰ ${e.left}분 뒤 ${e.t}`, c: '#ffd54a', until: S.t + 4 }; w2Log(S, `⏰ ${e.left}분 뒤 ${e.ic} ${e.t} — 콘텐츠 → 시간표`, '#ffd54a'); try { sfx('lvup'); } catch (e2) { } } } }
 // ----- 새 소식 창 (v2.39.0): 새 버전으로 들어오면 한 번 보여 줌 -----
 const W2NEWS = [
+  ['2.56.7', ['🍀 강화 실패 보너스: 안전 강화를 넘어 실패할 때마다 그 장비의 다음 성공 확률이 +3%씩 올라가요 (최대 +30%). 성공하면 처음으로 돌아가요']],
   ['2.56.6', ['🟢 누가 판통 월드에 들어오면 전체 채팅창에 「○○: 🟢 판통 월드에 접속했어요」가 초록색으로 떠요 (같은 사람은 30분에 한 번만)']],
   ['2.56.5', ['🐺 다른 변신 19종에도 기술 쓰는 동작·맞을 때 움찔하는 동작을 넣었어요 (늑대인간·악마·해골·흑기사·대마도사·뱀파이어 군주·얼음 여왕·대천사·바람 사수 등)', '💫 뱀파이어 군주·얼음 여왕·대천사·바람 사수·태양왕·숲의 여왕은 쓰러질 때 기절 동작도 새로 생겼어요']],
   ['2.56.4', ['🎅 산타 변신 2종 움직임 보강: 서 있을 때 숨 쉬는 동작, 기술 쓸 때 큰 마법·얼음 내리치기 동작, 맞을 때 움찔·쓰러질 때 기절 동작이 새로 생겼어요']],
@@ -5889,7 +5892,7 @@ async function w2Rot(S) { const land = innerWidth > innerHeight, to = land ? 'po
   try { if (!screen.orientation || !screen.orientation.lock) throw new Error('no'); await screen.orientation.lock(to); const w = rpgSV().w2; w.ori = to; w2Save(S, 1); S.ban = { t: `📱 ${nm} 화면으로 바꿨어요`, c: '#9fe0ff', until: S.t + 2.5 }; w2Log(S, `📱 ${nm} 화면으로 고정했어요 — 다시 누르면 반대로 바뀌어요 (전체 화면을 나가면 원래대로)`, '#9fe0ff'); }
   catch (e) { w2Log(S, `📱 이 브라우저에서는 버튼으로 화면을 돌릴 수 없어요. 폰 빠른 설정에서 「자동 회전」을 켜고 폰을 ${nm}로 돌려 주세요 (크롬·삼성 인터넷에서는 버튼이 돼요)`, '#ffb0a0'); S.ban = { t: '📱 폰의 자동 회전을 켜고 돌려 주세요', c: '#ffb0a0', until: S.t + 3 }; } }
 W2.f = { w2ChatSend, w2FdPoll, w2PtTick, w2FdInvite, w2HitMon, w2Kill, w2Dex, w2McolB, w2DolGa, w2Dols, w2ClPoll, w2Grow, w2Craft, w2MatDrop };
-W2.f.w2GaHub = w2GaHub; W2.f.w2EqDraw = w2EqDraw; W2.f.w2PetGa = w2PetGa; W2.f.W2CMR = W2CMR; W2.f.rpgTrfDraw = (...a) => rpgTrfDraw(...a); W2.f.w2CmOne = w2CmOne; W2.f.w2QGo = w2QGo; W2.f.W2Q = W2Q; W2.f.w2Craft = w2Craft; W2.f.w2JpgGive = w2JpgGive; W2.f.w2TwinGive = w2TwinGive; W2.f.w2JwGive = w2JwGive; W2.f.w2GaleGive = w2GaleGive; W2.f.w2Evolve = w2Evolve; W2.f.W2JW = W2JW; W2.f.w2JobCh = w2JobCh; W2.f.w2Enh = w2Enh; W2.f.w2ClcWin = w2ClcWin; W2.f.w2ClcB = w2ClcB; W2.f.w2WpFix = w2WpFix; W2.f.w2Install = w2Install; W2.f.w2InvCode = w2InvCode; W2.f.w2Invite = w2Invite; W2.f.w2ClShop = w2ClShop; W2.f.w2ClBless = w2ClBless; W2.f.w2Shop = w2Shop; W2.f.w2Menu = w2Menu; W2.f.w2Spr = w2Spr; W2.f.w2DrawTf = w2DrawTf; W2.f.w2TfOf = w2TfOf; W2.f.w2Dir = w2Dir; W2.f.w2DirV = w2DirV; W2.f.w2HxLoad = w2HxLoad; W2.f.w2Hero = w2Hero; W2.f.itWt = itWt; W2.f.itWtOk = itWtOk; W2.f.itemGen = itemGen; W2.f.itScore = itScore; W2.f.itemTxt = itemTxt; W2.f.w2Evolve2 = w2Evolve2; W2.f.w2Char = w2Char; W2.f.w2SkWin = w2SkWin; W2.f.w2Die = w2Die; W2.f.w2XpRec = w2XpRec;
+W2.f.w2GaHub = w2GaHub; W2.f.w2EqDraw = w2EqDraw; W2.f.w2PetGa = w2PetGa; W2.f.W2CMR = W2CMR; W2.f.rpgTrfDraw = (...a) => rpgTrfDraw(...a); W2.f.w2CmOne = w2CmOne; W2.f.w2QGo = w2QGo; W2.f.W2Q = W2Q; W2.f.w2Craft = w2Craft; W2.f.w2JpgGive = w2JpgGive; W2.f.w2TwinGive = w2TwinGive; W2.f.w2JwGive = w2JwGive; W2.f.w2GaleGive = w2GaleGive; W2.f.w2Evolve = w2Evolve; W2.f.W2JW = W2JW; W2.f.w2JobCh = w2JobCh; W2.f.w2Enh = w2Enh; W2.f.w2ClcWin = w2ClcWin; W2.f.w2ClcB = w2ClcB; W2.f.w2WpFix = w2WpFix; W2.f.w2Install = w2Install; W2.f.w2InvCode = w2InvCode; W2.f.w2Invite = w2Invite; W2.f.w2ClShop = w2ClShop; W2.f.w2ClBless = w2ClBless; W2.f.w2Shop = w2Shop; W2.f.w2Menu = w2Menu; W2.f.w2Spr = w2Spr; W2.f.w2DrawTf = w2DrawTf; W2.f.w2TfOf = w2TfOf; W2.f.w2Enh = w2Enh; W2.f.w2Rate = w2Rate; W2.f.w2Dir = w2Dir; W2.f.w2DirV = w2DirV; W2.f.w2HxLoad = w2HxLoad; W2.f.w2Hero = w2Hero; W2.f.itWt = itWt; W2.f.itWtOk = itWtOk; W2.f.itemGen = itemGen; W2.f.itScore = itScore; W2.f.itemTxt = itemTxt; W2.f.w2Evolve2 = w2Evolve2; W2.f.w2Char = w2Char; W2.f.w2SkWin = w2SkWin; W2.f.w2Die = w2Die; W2.f.w2XpRec = w2XpRec;
 W2.f.w2EliteTick = w2EliteTick; W2.f.w2TwStart = w2TwStart; W2.f.w2Duel = w2Duel; W2.f.w2DuStart = w2DuStart; W2.f.w2DuPub = w2DuPub; W2.f.itemGen = itemGen; W2.f.w2InvUsed = w2InvUsed; W2.f.w2Bag = w2Bag; W2.f.w2Gacha = w2Gacha; W2.f.w2Rank = w2Rank; W2.f.w2Wk = w2Wk; W2.f.w2GoTo = w2GoTo; W2.f.w2WbTick = w2WbTick; W2.f.w2WbNow = w2WbNow; W2.f.w2HitMon = w2HitMon; W2.f.w2Tower = w2Tower; W2.f.w2Bounty = w2Bounty; W2.f.w2BqTake = w2BqTake; W2.f.w2Menu = w2Menu; W2.f.w2Spr = w2Spr; W2.f.w2Dir = w2Dir; W2.f.w2DirV = w2DirV; W2.f.w2HxLoad = w2HxLoad; W2.f.w2Hero = w2Hero; W2.f.w2PasB = w2PasB; W2.f.w2Char = w2Char; W2.f.w2SkWin = w2SkWin; W2.f.w2Content = w2Content; W2.f.w2Who = w2Who; W2.f.w2TpMenu = w2TpMenu; W2.f.w2Trf = w2Trf; W2.f.w2Pets = w2Pets; W2.f.w2StTbl = w2StTbl; W2.f.w2SkPage = w2SkPage; W2.f.w2SkPut = w2SkPut; W2.f.w2Skill = w2Skill; W2.f.w2SkList = w2SkList; W2.f.w2SgWin = w2SgWin; W2.f.w2Clan = w2Clan; W2.f.w2ClLvOf = w2ClLvOf; W2.f.w2SgMax = w2SgMax; W2.f.w2SgTick = w2SgTick; W2.f.w2RdWin = w2RdWin; W2.f.w2RdStart = w2RdStart; W2.f.w2RdMax = w2RdMax; W2.f.w2Mail = w2Mail; W2.f.w2GaHub = w2GaHub; W2.f.rpgGolfMail = rpgGolfMail; W2.f.w2PkWin = w2PkWin; W2.f.w2PkDrop = w2PkDrop; W2.f.w2AlAdd = w2AlAdd; W2.f.w2Die = w2Die; W2.f.w2Enter = w2Enter; W2.f.w2Market = w2Market; W2.f.w2Rot = w2Rot; W2.f.w2ClWh = w2ClWh; W2.f.w2DustEx = w2DustEx; W2.f.w2Dismantle = w2Dismantle; W2.f.w2News = w2News; W2.f.w2ScWin = w2ScWin; W2.f.w2ScList = w2ScList; W2.f.w2PetEq = w2PetEq; W2.f.w2PeqGen = w2PeqGen; W2.f.w2CdWin = w2CdWin; W2.f.w2CdStart = w2CdStart; W2.f.w2CdPlan = w2CdPlan; W2.f.w2GoldMake = w2GoldMake; W2.f.w2EvNow = w2EvNow; W2.f.w2Ach = w2Ach; W2.f.w2AcAdd = w2AcAdd; W2.f.w2AcTick = w2AcTick; W2.f.w2Daily = w2Daily; W2.f.w2DmAdd = w2DmAdd; W2.f.w2Engrave = w2Engrave; W2.f.w2SetK = w2SetK; W2.f.w2ItPop = w2ItPop; W2.f.w2MkPay = w2MkPay;
 window.__W2 = W2; window.w2Open = w2Open;
 
