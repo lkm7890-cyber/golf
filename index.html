@@ -2888,7 +2888,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.56.12';
+const VERSION = 'v2.56.13';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3627,7 +3627,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.56.12', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.56.13', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
@@ -5482,7 +5482,7 @@ function w2JobCh(S, pick) { if (w2Busy(S)) return; const R_ = rpgSV(), cost = (R
 }
 /* v2.56.3 직업이 바뀌면 기본 능력치를 0으로 돌리고 새 직업 비율로 다시 분배 */
 /* v2.56.11 관리자 경험치 조정: 서버 /rfix/<캐릭터>에 조정값이 있으면 한 번만 반영 (접속 중인 기기가 옛 레벨로 덮어쓰지 않게) */
-function w2FixChk(S) { try { if (!SV.myCh) return; nreq('GET', '/rfix/' + SV.myCh).then(f => { if (!f || !f.id || W2.S !== S) return; const R_ = rpgSV(); if (R_.fixId === f.id) return; R_.lv = f.lv | 0; R_.xp = f.xp | 0; R_.pl = 0; R_.pxp = 0; R_.fixId = f.id; try { w2StReJob(R_, S.j); } catch (e) { } try { S.st = rpgStats(S.c); } catch (e) { } S.hudT = 0; w2Log(S, f.msg || `⚖ 경험치 조정: Lv.${R_.lv}`, '#ffd54a'); try { S.ban = { t: f.msg || `⚖ 경험치 조정: Lv.${R_.lv}`, c: '#ffd54a', until: S.t + 5 }; } catch (e) { } w2Save(S, 1); }).catch(() => { }); } catch (e) { } }
+function w2FixChk(S) { try { if (!SV.myCh) return; nreq('GET', '/rfix/' + SV.myCh).then(f => { if (!f || !f.id || W2.S !== S) return; const R_ = rpgSV(); if (R_.fixId === f.id) return; R_.lv = f.lv | 0; R_.xp = f.xp | 0; R_.pl = 0; R_.pxp = 0; R_.fixId = f.id; try { w2StReJob(R_, S.j); } catch (e) { } try { S.st = rpgStats(S.c); } catch (e) { } S.hudT = 0; w2Log(S, f.msg || `⚖ 경험치 조정: Lv.${R_.lv}`, '#ffd54a'); try { rpgSync(); } catch (e) { } /* v2.56.13 순위표 레벨도 바로 맞춤 */ try { S.ban = { t: f.msg || `⚖ 경험치 조정: Lv.${R_.lv}`, c: '#ffd54a', until: S.t + 5 }; } catch (e) { } w2Save(S, 1); }).catch(() => { }); } catch (e) { } }
 function w2StReJob(R_, j) { R_.stt = { s: 0, d: 0, v: 0, e: 0 }; const w = RSTW[j] || { s: 2, v: 2, d: 1 }; let n = rpgPts(R_).sp; while (n > 0) { let bk = null, bv = 1e9; for (const [k, x] of Object.entries(w)) { const v = R_.stt[k] / x; if (v < bv) { bv = v; bk = k; } } R_.stt[bk]++; n--; } R_.stjb = j; }
 function w2JwMake(j) { const D = W2JW[j] || W2JW.as; return { id: 'jw' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), sl: 'wp', ic: '⚔', ra: 4, uq: j === 'as' ? 'twin' : 'jw_' + j, jb: j, n: D[0], fx: Object.assign({}, D[2]), val: 500000, tr: 1 }; }
 /* v2.51.0 최고 무기는 무기 종류로: 검=집판검 · 단검=흑왕도시락 · 도끼=타이어의 분노 · 활=사이다의 활 · 지팡이=하이패스의 절망 */
@@ -5860,6 +5860,7 @@ function w2ScWin(S) { const L = w2ScList(), t = new Date(Date.now() + 7 * 3600e3
 function w2ScTick(S) { const R_ = rpgSV(), w = R_.w2 = R_.w2 || {}, day = w2DuDay(); if (w.scD !== day) { w.scD = day; w.scN = {}; } for (const e of w2ScList()) { if (e.left > 0 && e.left <= 5 && !w.scN[e.k]) { w.scN[e.k] = 1; S.ban = { t: `⏰ ${e.left}분 뒤 ${e.t}`, c: '#ffd54a', until: S.t + 4 }; w2Log(S, `⏰ ${e.left}분 뒤 ${e.ic} ${e.t} — 콘텐츠 → 시간표`, '#ffd54a'); try { sfx('lvup'); } catch (e2) { } } } }
 // ----- 새 소식 창 (v2.39.0): 새 버전으로 들어오면 한 번 보여 줌 -----
 const W2NEWS = [
+  ['2.56.13', ['🏆 경험치 조정 뒤 순위표 레벨이 옛 레벨로 남던 문제 고침']],
   ['2.56.12', ['📊 경험치 막대를 HP·MP 막대 아래로 옮기고 % 숫자도 보여요', '🧩 버프 아이콘이 많아도 미니맵을 가리지 않게 두 줄로 넘어가요']],
   ['2.56.11', ['⚖ 20시 패치 뒤 퀘스트 보상 경험치가 10배로 들어갔던 분은 퀘스트 1배 기준으로 레벨을 다시 맞췄어요 (밧·아이템은 그대로)']],
   ['2.56.10', ['🤖 흑풍 혈맹 AI가 하루 12시간 사냥해요 (태국 시각 12:00~24:00)', '⚖ 경험치 10배 이벤트는 몬스터 사냥에만 적용돼요. 퀘스트·일일 퀘스트·경험치 물약·접속 안 한 동안 성장은 원래대로 (퀘스트만 깨서 몇 레벨씩 한꺼번에 오르던 문제)']],
