@@ -2888,7 +2888,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.57.1';
+const VERSION = 'v2.57.2';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3627,7 +3627,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.57.1', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.57.2', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
@@ -5021,7 +5021,7 @@ function w2Draw(S) {
   }
   if (S._meG) { try { x.save(); x.globalAlpha = .38; S._meG(); x.restore(); } catch (e) { try { x.restore(); } catch (e2) { } } S._meG = null; } /* v2.43.3: 건물·나무 뒤에 서도 내 캐릭터가 비쳐 보이게 */
   // 투사체
-  for (const p of S.pr) { const [cx, cy] = pj(p.x, p.y); x.save(); x.globalCompositeOperation = 'lighter'; const g = x.createRadialGradient(cx, cy - 26 * Z, 1, cx, cy - 26 * Z, (p.big ? 14 : 8) * Z); g.addColorStop(0, '#fff'); g.addColorStop(.4, p.c); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.beginPath(); x.arc(cx, cy - 26 * Z, (p.big ? 14 : 8) * Z, 0, 6.29); x.fill(); x.restore(); }
+  for (const p of S.pr) { const [cx, cy] = pj(p.x, p.y); if (w2PrArrow(S, p)) { try { w2DrawArrow(x, S, p, cx, cy, pj, Z); } catch (e) { } continue; } x.save(); x.globalCompositeOperation = 'lighter'; const g = x.createRadialGradient(cx, cy - 26 * Z, 1, cx, cy - 26 * Z, (p.big ? 14 : 8) * Z); g.addColorStop(0, '#fff'); g.addColorStop(.4, p.c); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.beginPath(); x.arc(cx, cy - 26 * Z, (p.big ? 14 : 8) * Z, 0, 6.29); x.fill(); x.restore(); }
   // 어두운 분위기: 주인공 주변만 밝고 바깥은 어둡게 + 차가운 색감
   const [px, py] = pj(S.P.x, S.P.y), lit = W2MAP[S.mk].lit; x.save(); x.globalCompositeOperation = 'multiply'; x.fillStyle = W2MAP[S.mk].tint || '#c8c0b8'; x.fillRect(0, 0, VW, VH); x.restore();
   const g = x.createRadialGradient(px, py - 30 * Z, 60 * Z, px, py - 30 * Z, Math.max(VW, VH) * .75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(2,2,8,${lit + .25})`); x.fillStyle = g; x.fillRect(0, 0, VW, VH);
@@ -5580,6 +5580,17 @@ function w2Bank(S) { const R_ = rpgSV(); R_.wh = R_.wh || [];
   const p = w2Win(S, '창고지기 루카의 창고', 30, body);
   p.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const it = R_.wh[+b.dataset.w]; if (it) w2ItPop(S, it, { wh: +b.dataset.w }, () => w2Bank(S), 'bank'); });
   p.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const it = R_.inv[+b.dataset.i]; if (it) w2ItPop(S, it, { inv: +b.dataset.i }, () => w2Bank(S), 'bank'); }); }
+/* v2.57.2 요정 활·해골 궁수는 동그란 빛 대신 화살을 날림 */
+function w2PrArrow(S, p) { try { return p.me ? RWT[S.j] === 'bw' : !!(p.from && /archer/.test(((W2MON[p.from.k] || {}).a0 || (W2MON[p.from.k] || {}).a || ''))); } catch (e) { return false; } }
+function w2DrawArrow(x, S, p, cx, cy, pj, Z) { const tg = p.me ? p.t : S.P, [tx, ty] = pj(tg.x, tg.y); let an = Math.atan2((ty - 26 * Z) - (cy - 26 * Z), tx - cx); if (!isFinite(an)) an = 0; const L = (p.big ? 38 : 30) * Z, W = Math.max(1.2, (p.big ? 3 : 2.2) * Z);
+  x.save(); x.translate(cx, cy - 26 * Z); x.rotate(an);
+  x.globalCompositeOperation = 'lighter'; const tr = x.createLinearGradient(-L * 1.9, 0, -L * .2, 0); tr.addColorStop(0, 'rgba(0,0,0,0)'); tr.addColorStop(1, p.c || '#9fd0ff'); x.strokeStyle = tr; x.globalAlpha = p.big ? .8 : .5; x.lineWidth = (p.big ? 6 : 3.5) * Z; x.lineCap = 'round'; x.beginPath(); x.moveTo(-L * 1.9, 0); x.lineTo(-L * .2, 0); x.stroke(); /* 날아가는 꼬리 빛 */
+  if (p.big) { const g = x.createRadialGradient(0, 0, 1, 0, 0, 12 * Z); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(.5, p.c || '#9ff8ff'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.globalAlpha = .7; x.beginPath(); x.arc(0, 0, 12 * Z, 0, 6.29); x.fill(); }
+  x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+  x.strokeStyle = p.me ? '#8a5a2a' : '#6a6050'; x.lineWidth = W; x.lineCap = 'butt'; x.beginPath(); x.moveTo(-L, 0); x.lineTo(-3 * Z, 0); x.stroke(); /* 화살대 */
+  x.fillStyle = p.me ? '#e8eef8' : '#b8b0a0'; x.beginPath(); x.moveTo(5 * Z, 0); x.lineTo(-5 * Z, -4 * Z); x.lineTo(-3.5 * Z, 0); x.lineTo(-5 * Z, 4 * Z); x.closePath(); x.fill(); /* 화살촉 */
+  x.fillStyle = p.me ? (p.c || '#e8e0c0') : '#a09080'; for (const sy of [-1, 1]) { x.beginPath(); x.moveTo(-L + 6 * Z, 0); x.lineTo(-L - 2 * Z, sy * 4.5 * Z); x.lineTo(-L + 1 * Z, 0); x.closePath(); x.fill(); } /* 깃 */
+  x.restore(); }
 // ----- 퀘스트 창 -----
 function w2QLog(S) { const w = rpgSV().w2, CHN = ['', '1장 「판통 마을의 밤」', '2장 「고블린의 습격」', '3장 「폐허의 저주」', '4장 「얼어붙은 호수」', '5장 「망각의 구덩이」', '6장 「망각의 심연」', '7장 「잿빛 화산」', '8장 「무덤과 늪」', '9장 「용의 둥지」', '10장 「바람의 고원」', '11장 「잊힌 왕국」', '12장 「왕국의 그림자」']; let h = '', lastCh = 0;
   W2Q.forEach((q, i) => { const ch = q.ch || 1; if (ch !== lastCh) { lastCh = ch; h += `<div style="margin:10px 0 4px;color:#e8c87a;font-weight:bold;border-bottom:1px solid #5a4020">${CHN[ch] || ch + '장'}</div>`; }
@@ -5877,6 +5888,7 @@ function w2ScWin(S) { const L = w2ScList(), t = new Date(Date.now() + 7 * 3600e3
 function w2ScTick(S) { const R_ = rpgSV(), w = R_.w2 = R_.w2 || {}, day = w2DuDay(); if (w.scD !== day) { w.scD = day; w.scN = {}; } for (const e of w2ScList()) { if (e.left > 0 && e.left <= 5 && !w.scN[e.k]) { w.scN[e.k] = 1; S.ban = { t: `⏰ ${e.left}분 뒤 ${e.t}`, c: '#ffd54a', until: S.t + 4 }; w2Log(S, `⏰ ${e.left}분 뒤 ${e.ic} ${e.t} — 콘텐츠 → 시간표`, '#ffd54a'); try { sfx('lvup'); } catch (e2) { } } } }
 // ----- 새 소식 창 (v2.39.0): 새 버전으로 들어오면 한 번 보여 줌 -----
 const W2NEWS = [
+  ['2.57.2', ['🏹 요정이 활을 쏘면 동그란 빛 대신 화살이 날아가요 (기술·질풍 화살·강화 빛 포함), 해골 궁수도 화살로 바뀜']],
   ['2.57.1', ['🌟 최고 무기 창에 진화 안내: +10이 되면 대장장이 → 제작하기에서 진화하고, 모자란 재료를 바로 보여 줘요']],
   ['2.57.0', ['📖 퀘스트 12개 추가: 7·8·10·11장에 사냥 퀘스트 7개, 새 12장 「왕국의 그림자」 5개 (Lv.80 · 초월 경험치)', '↩ 되돌린 퀘스트는 다시 깰 때 경험치만 받아요 (밧·아이템은 이미 받음)']],
   ['2.56.13', ['🏆 경험치 조정 뒤 순위표 레벨이 옛 레벨로 남던 문제 고침']],
@@ -5993,7 +6005,7 @@ async function w2Rot(S) { const land = innerWidth > innerHeight, to = land ? 'po
   try { if (!screen.orientation || !screen.orientation.lock) throw new Error('no'); await screen.orientation.lock(to); const w = rpgSV().w2; w.ori = to; w2Save(S, 1); S.ban = { t: `📱 ${nm} 화면으로 바꿨어요`, c: '#9fe0ff', until: S.t + 2.5 }; w2Log(S, `📱 ${nm} 화면으로 고정했어요 — 다시 누르면 반대로 바뀌어요 (전체 화면을 나가면 원래대로)`, '#9fe0ff'); }
   catch (e) { w2Log(S, `📱 이 브라우저에서는 버튼으로 화면을 돌릴 수 없어요. 폰 빠른 설정에서 「자동 회전」을 켜고 폰을 ${nm}로 돌려 주세요 (크롬·삼성 인터넷에서는 버튼이 돼요)`, '#ffb0a0'); S.ban = { t: '📱 폰의 자동 회전을 켜고 돌려 주세요', c: '#ffb0a0', until: S.t + 3 }; } }
 W2.f = { w2ChatSend, w2FdPoll, w2PtTick, w2FdInvite, w2HitMon, w2Kill, w2Dex, w2McolB, w2DolGa, w2Dols, w2ClPoll, w2Grow, w2Craft, w2MatDrop };
-W2.f.w2EvoHint = w2EvoHint; W2.f.w2GaHub = w2GaHub; W2.f.w2EqDraw = w2EqDraw; W2.f.w2PetGa = w2PetGa; W2.f.W2CMR = W2CMR; W2.f.rpgTrfDraw = (...a) => rpgTrfDraw(...a); W2.f.w2CmOne = w2CmOne; W2.f.w2QGo = w2QGo; W2.f.W2Q = W2Q; W2.f.w2Craft = w2Craft; W2.f.w2JpgGive = w2JpgGive; W2.f.w2TwinGive = w2TwinGive; W2.f.w2JwGive = w2JwGive; W2.f.w2GaleGive = w2GaleGive; W2.f.w2Evolve = w2Evolve; W2.f.W2JW = W2JW; W2.f.w2JobCh = w2JobCh; W2.f.w2Enh = w2Enh; W2.f.w2ClcWin = w2ClcWin; W2.f.w2ClcB = w2ClcB; W2.f.w2WpFix = w2WpFix; W2.f.w2Install = w2Install; W2.f.w2InvCode = w2InvCode; W2.f.w2Invite = w2Invite; W2.f.w2ClShop = w2ClShop; W2.f.w2ClBless = w2ClBless; W2.f.w2Shop = w2Shop; W2.f.w2Menu = w2Menu; W2.f.w2Spr = w2Spr; W2.f.w2DrawTf = w2DrawTf; W2.f.w2TfOf = w2TfOf; W2.f.w2Enh = w2Enh; W2.f.w2Rate = w2Rate; W2.f.w2EqAw = w2EqAw; W2.f.w2QDone = w2QDone; W2.f.tDraw = n => rpgTrfDraw(rpgSV(), n); W2.f.trfB = () => rpgTrfB(rpgSV()); W2.f.dolB = () => rpgDolB(rpgSV()); W2.f.sv = () => SV; W2.f.TRFB = () => TRFB(); W2.f.w2QLog = w2QLog; W2.f.w2Char = w2Char; W2.f.w2TwEnd = w2TwEnd; W2.f.w2TwShop = w2TwShop; W2.f.w2Tower = w2Tower; W2.f.w2BqGo = w2BqGo; W2.Q = W2Q; W2.MON = W2MON; W2.f.w2Dir = w2Dir; W2.f.w2DirV = w2DirV; W2.f.w2HxLoad = w2HxLoad; W2.f.w2Hero = w2Hero; W2.f.itWt = itWt; W2.f.itWtOk = itWtOk; W2.f.itemGen = itemGen; W2.f.itScore = itScore; W2.f.itemTxt = itemTxt; W2.f.w2Evolve2 = w2Evolve2; W2.f.w2Char = w2Char; W2.f.w2SkWin = w2SkWin; W2.f.w2Die = w2Die; W2.f.w2XpRec = w2XpRec;
+W2.f.w2EvoHint = w2EvoHint; W2.f.w2PrArrow = w2PrArrow; W2.f.w2GaHub = w2GaHub; W2.f.w2EqDraw = w2EqDraw; W2.f.w2PetGa = w2PetGa; W2.f.W2CMR = W2CMR; W2.f.rpgTrfDraw = (...a) => rpgTrfDraw(...a); W2.f.w2CmOne = w2CmOne; W2.f.w2QGo = w2QGo; W2.f.W2Q = W2Q; W2.f.w2Craft = w2Craft; W2.f.w2JpgGive = w2JpgGive; W2.f.w2TwinGive = w2TwinGive; W2.f.w2JwGive = w2JwGive; W2.f.w2GaleGive = w2GaleGive; W2.f.w2Evolve = w2Evolve; W2.f.W2JW = W2JW; W2.f.w2JobCh = w2JobCh; W2.f.w2Enh = w2Enh; W2.f.w2ClcWin = w2ClcWin; W2.f.w2ClcB = w2ClcB; W2.f.w2WpFix = w2WpFix; W2.f.w2Install = w2Install; W2.f.w2InvCode = w2InvCode; W2.f.w2Invite = w2Invite; W2.f.w2ClShop = w2ClShop; W2.f.w2ClBless = w2ClBless; W2.f.w2Shop = w2Shop; W2.f.w2Menu = w2Menu; W2.f.w2Spr = w2Spr; W2.f.w2DrawTf = w2DrawTf; W2.f.w2TfOf = w2TfOf; W2.f.w2Enh = w2Enh; W2.f.w2Rate = w2Rate; W2.f.w2EqAw = w2EqAw; W2.f.w2QDone = w2QDone; W2.f.tDraw = n => rpgTrfDraw(rpgSV(), n); W2.f.trfB = () => rpgTrfB(rpgSV()); W2.f.dolB = () => rpgDolB(rpgSV()); W2.f.sv = () => SV; W2.f.TRFB = () => TRFB(); W2.f.w2QLog = w2QLog; W2.f.w2Char = w2Char; W2.f.w2TwEnd = w2TwEnd; W2.f.w2TwShop = w2TwShop; W2.f.w2Tower = w2Tower; W2.f.w2BqGo = w2BqGo; W2.Q = W2Q; W2.MON = W2MON; W2.f.w2Dir = w2Dir; W2.f.w2DirV = w2DirV; W2.f.w2HxLoad = w2HxLoad; W2.f.w2Hero = w2Hero; W2.f.itWt = itWt; W2.f.itWtOk = itWtOk; W2.f.itemGen = itemGen; W2.f.itScore = itScore; W2.f.itemTxt = itemTxt; W2.f.w2Evolve2 = w2Evolve2; W2.f.w2Char = w2Char; W2.f.w2SkWin = w2SkWin; W2.f.w2Die = w2Die; W2.f.w2XpRec = w2XpRec;
 W2.f.w2EliteTick = w2EliteTick; W2.f.w2TwStart = w2TwStart; W2.f.w2Duel = w2Duel; W2.f.w2DuStart = w2DuStart; W2.f.w2DuPub = w2DuPub; W2.f.itemGen = itemGen; W2.f.w2InvUsed = w2InvUsed; W2.f.w2Bag = w2Bag; W2.f.w2Gacha = w2Gacha; W2.f.w2Rank = w2Rank; W2.f.w2Wk = w2Wk; W2.f.w2GoTo = w2GoTo; W2.f.w2WbTick = w2WbTick; W2.f.w2WbNow = w2WbNow; W2.f.w2HitMon = w2HitMon; W2.f.w2Tower = w2Tower; W2.f.w2Bounty = w2Bounty; W2.f.w2BqTake = w2BqTake; W2.f.w2Menu = w2Menu; W2.f.w2Spr = w2Spr; W2.f.w2Dir = w2Dir; W2.f.w2DirV = w2DirV; W2.f.w2HxLoad = w2HxLoad; W2.f.w2Hero = w2Hero; W2.f.w2PasB = w2PasB; W2.f.w2Char = w2Char; W2.f.w2SkWin = w2SkWin; W2.f.w2Content = w2Content; W2.f.w2Who = w2Who; W2.f.w2TpMenu = w2TpMenu; W2.f.w2Trf = w2Trf; W2.f.w2Pets = w2Pets; W2.f.w2StTbl = w2StTbl; W2.f.w2SkPage = w2SkPage; W2.f.w2SkPut = w2SkPut; W2.f.w2Skill = w2Skill; W2.f.w2SkList = w2SkList; W2.f.w2SgWin = w2SgWin; W2.f.w2Clan = w2Clan; W2.f.w2ClLvOf = w2ClLvOf; W2.f.w2SgMax = w2SgMax; W2.f.w2SgTick = w2SgTick; W2.f.w2RdWin = w2RdWin; W2.f.w2RdStart = w2RdStart; W2.f.w2RdMax = w2RdMax; W2.f.w2Mail = w2Mail; W2.f.w2GaHub = w2GaHub; W2.f.rpgGolfMail = rpgGolfMail; W2.f.w2PkWin = w2PkWin; W2.f.w2PkDrop = w2PkDrop; W2.f.w2AlAdd = w2AlAdd; W2.f.w2Die = w2Die; W2.f.w2Enter = w2Enter; W2.f.w2Market = w2Market; W2.f.w2Rot = w2Rot; W2.f.w2ClWh = w2ClWh; W2.f.w2DustEx = w2DustEx; W2.f.w2Dismantle = w2Dismantle; W2.f.w2News = w2News; W2.f.w2ScWin = w2ScWin; W2.f.w2ScList = w2ScList; W2.f.w2PetEq = w2PetEq; W2.f.w2PeqGen = w2PeqGen; W2.f.w2CdWin = w2CdWin; W2.f.w2CdStart = w2CdStart; W2.f.w2CdPlan = w2CdPlan; W2.f.w2GoldMake = w2GoldMake; W2.f.w2EvNow = w2EvNow; W2.f.w2Ach = w2Ach; W2.f.w2AcAdd = w2AcAdd; W2.f.w2AcTick = w2AcTick; W2.f.w2Daily = w2Daily; W2.f.w2DmAdd = w2DmAdd; W2.f.w2Engrave = w2Engrave; W2.f.w2SetK = w2SetK; W2.f.w2ItPop = w2ItPop; W2.f.w2MkPay = w2MkPay;
 window.__W2 = W2; window.w2Open = w2Open;
 
