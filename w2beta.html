@@ -2890,7 +2890,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.60.2';
+const VERSION = 'v2.60.3';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3571,7 +3571,7 @@ async function whoAmI() { if (SV.myCh || $('#whoBox')) return; const o = mkOverl
   await guestLoad(); draw(); try { const all = await nreq('GET', '/sv'); for (const k in (all || {})) if (all[k] && all[k].myCh === k) used[k] = 1; if ($('#whoBox') && o.querySelector('[data-w]')) draw(); } catch (e) { } }
 function ensurePin() { if (window.__ssBot) return; if (!SV.myCh || SV.pin || $('#pinSet') || $('#whoBox')) return; const c = CH.find(x => x.id === SV.myCh), o = mkOverlay('pinSet'); pinBox(o, c, `🔒 ${c.name} 비밀번호 정하기`, '다른 사람이 실수로 내 캐릭터를 고르지 못하게 <b>비밀번호 숫자 4자리</b>를 정해 주세요.<br>폰을 바꿔 다시 들어올 때만 묻습니다.', '저장', v => { SV.pin = pinH(SV.myCh, v); saveSV(); o.remove(); toast('🔒 비밀번호가 저장되었습니다', '#7fe09a'); }); }
 const SS_ID = 'usamsun'; try { guestAdd({ id: SS_ID, name: '삼순이', ci: 5 }); const sc = CH.find(c => c.id === SS_ID); if (sc) { sc.title = '🤖 삼순이 · 주통 혈맹 요정'; sc.ss = 1; } } catch (e) { } /* v2.60.1 9번째 캐릭터 삼순이 (부장님) */
-try { if (new URLSearchParams(location.search).get('bot') === 'samsun') { window.__ssBot = 1; if (SV.myCh && SV.myCh !== SS_ID) { try { localStorage.setItem(SV_KEY, JSON.stringify({ did: SV.did, st50: 1 })); } catch (e) { } location.reload(); throw 0; } /* 다른 멤버 기록이 든 기기면 그 기기 기록만 비우고 삼순이로 (멤버 기록은 서버에 그대로) */ if (SV.myCh !== SS_ID) setMyCh(SS_ID); if (!SV.pin) { SV.pin = pinH(SS_ID, 'ss-bot'); saveSV(); } const go = () => { try { if (typeof W2 !== 'undefined' && W2.S) return; if (!cloudReady) { setTimeout(go, 1500); return; } document.querySelectorAll('.overlay,#whoBox,#pinSet').forEach(e => { try { e.remove(); } catch (x) { } }); const R_ = rpgSV(); if (!R_.job) R_.job = 'ej'; const w = R_.w2 = R_.w2 || { q: 0, qs: 'new', qc: 0, auto: true, ap: 60, qV: 2 }; Object.assign(w, { auto: true, seen: 1, asD: 1, asD2: 1, hpoG: 1, scrG: 1, nmSug: 1 }); if (!w.ap) w.ap = 60; saveSV(); w2Open(); } catch (e) { setTimeout(go, 3000); } }; setTimeout(go, 2500); setInterval(() => { try { if (typeof W2 !== 'undefined' && !W2.S && cloudReady) go(); } catch (e) { } }, 20000); } } catch (e) { } /* v2.60.1 삼순이 전용 주소: 자동 로그인 → 판통 월드 → 자동 사냥 (초대 코드·다른 계정 정보 없음) */
+try { if (new URLSearchParams(location.search).get('bot') === 'samsun' || SV.myCh === SS_ID) { window.__ssBot = 1; /* v2.60.3 주소 뒤 ?bot=samsun이 빠진 채 새로고침돼도 삼순이 기기면 계속 */ if (SV.myCh && SV.myCh !== SS_ID) { try { localStorage.setItem(SV_KEY, JSON.stringify({ did: SV.did, st50: 1 })); } catch (e) { } location.reload(); throw 0; } /* 다른 멤버 기록이 든 기기면 그 기기 기록만 비우고 삼순이로 (멤버 기록은 서버에 그대로) */ if (SV.myCh !== SS_ID) setMyCh(SS_ID); if (!SV.pin) { SV.pin = pinH(SS_ID, 'ss-bot'); saveSV(); } const go = () => { try { if (typeof W2 !== 'undefined' && W2.S) return; if (!cloudReady) { setTimeout(go, 1500); return; } document.querySelectorAll('.overlay,#whoBox,#pinSet').forEach(e => { try { e.remove(); } catch (x) { } }); const R_ = rpgSV(); if (!R_.job) R_.job = 'ej'; const w = R_.w2 = R_.w2 || { q: 0, qs: 'new', qc: 0, auto: true, ap: 60, qV: 2 }; Object.assign(w, { auto: true, seen: 1, asD: 1, asD2: 1, hpoG: 1, scrG: 1, nmSug: 1 }); if (!w.ap) w.ap = 60; saveSV(); w2Open(); } catch (e) { setTimeout(go, 3000); } }; setTimeout(go, 2500); setInterval(() => { try { if (typeof W2 !== 'undefined' && !W2.S && cloudReady) go(); } catch (e) { } }, 20000); } } catch (e) { } /* v2.60.1 삼순이 전용 주소: 자동 로그인 → 판통 월드 → 자동 사냥 (초대 코드·다른 계정 정보 없음) */
 try { const q = new URLSearchParams(location.search).get('me'); if (!SV.myCh && q && CH.some(c => c.id === q)) setMyCh(q); } catch (e) { }
 $('#mRank').onclick = () => { let o = $('#rankBox'); if (!o) { o = document.createElement('div'); o.id = 'rankBox'; o.style.cssText = 'position:fixed;inset:0;z-index:98;background:rgba(5,8,11,.97);overflow:auto;padding:14px'; document.body.appendChild(o); } o.innerHTML = '<div style="max-width:420px;margin:0 auto"><h3 style="color:#ffe08a;margin:4px 0 10px;font-size:20px">🏆 실시간 랭킹</h3><div class="box" id="rankBody" style="font-size:15px;line-height:2.1"></div><button class="go" id="rankClose" style="background:#22303c;color:#fff">← 메뉴</button></div>'; $('#rankClose').onclick = () => o.remove(); drawRank(); netProfile(); };
 $('#mGear').onclick = () => { if (!SV.myCh) { whoAmI(); return; } drawGearRpg(); };
@@ -3631,7 +3631,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.60.2', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.60.3', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
@@ -5977,6 +5977,7 @@ function w2ScWin(S) { const L = w2ScList(), t = new Date(Date.now() + 7 * 3600e3
 function w2ScTick(S) { const R_ = rpgSV(), w = R_.w2 = R_.w2 || {}, day = w2DuDay(); if (w.scD !== day) { w.scD = day; w.scN = {}; } for (const e of w2ScList()) { if (e.left > 0 && e.left <= 5 && !w.scN[e.k]) { w.scN[e.k] = 1; S.ban = { t: `⏰ ${e.left}분 뒤 ${e.t}`, c: '#ffd54a', until: S.t + 4 }; w2Log(S, `⏰ ${e.left}분 뒤 ${e.ic} ${e.t} — 콘텐츠 → 시간표`, '#ffd54a'); try { sfx('lvup'); } catch (e2) { } } } }
 // ----- 새 소식 창 (v2.39.0): 새 버전으로 들어오면 한 번 보여 줌 -----
 const W2NEWS = [
+  ['2.60.3', ['🛠 삼순이에게 전용 변신 「발표자 삼순이」가 바로 적용되게 고쳤어요']],
   ['2.60.2', ['💼 삼순이 전용 변신 「발표자 삼순이」 — 남색 정장·사원증·레이저 포인터, 8방향 걷기·공격·기술·쓰러짐 동작']],
   ['2.60.1', ['🤖 9번째 캐릭터 「삼순이」 — 주통 혈맹 요정, 크리스마스 변신·증정 장비를 받고 유저처럼 사냥해요', '🛠 망각의 심연(Lv.50)에 그림자 심연 몬스터가 나오던 문제를 고쳤어요']],
   ['2.60.0', ['📖 13장 「그림자 심연」 — 새 퀘스트 7개(12장을 다 깼다면 경비대장 하르트에게서 바로 이어 받기), 마지막 보스 「심연왕」', '🌌 새 사냥터 「그림자 심연」(Lv.78) — 심연의 망령·그림자 사제·심연 기사·그림자 와이번', '🎁 13장 보상에 판관의 인장 조각(5·5·10개)도 들어 있어요']],
