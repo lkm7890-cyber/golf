@@ -2889,7 +2889,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.59.1';
+const VERSION = 'v2.59.2';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3628,7 +3628,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.59.1', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.59.2', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
@@ -4015,6 +4015,7 @@ async function w2Open() {
   const job = rpgJob(c.id); try { W2.loading = W2.loading || w2Load(job); await W2.loading; } catch (e) { W2.loading = null; o.innerHTML = `<div style="padding:40px;text-align:center">그림을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 들어와 주세요.<br><small style="opacity:.5">${String(e && e.message || e).slice(0, 120)}</small><br><br><button id="w2X0" style="font:inherit;font-size:14px;font-weight:bold;padding:7px 14px;border-radius:6px;border:1px solid #c89a4a;background:#5a2a0a;color:#ffe8c0">✕ 닫기</button></div>`; $('#w2X0').onclick = w2Close; return; }
   try { cancelAnimationFrame(RAF); if (RS) { try { rfLeave(RS); } catch (e) { } RS = null; } } catch (e) { }
   try { if (R_.autoEq !== false && R_.eq && !R_.eq.rg2 && (R_.inv || []).some(x => x && x.sl === 'rg')) rpgEqAuto(R_); } catch (e) { } /* v2.57.5 비어 있던 두 번째 반지 칸 채우기 */
+  try { w2MythUp(R_); } catch (e) { }
   const st = rpgStats(c), w = R_.w2 = R_.w2 || { q: 0, qs: 'new', qc: 0, auto: false, ap: 50, qV: 2 }; w2QMig(R_); /* v2.57.0 퀘스트 추가 → 진행 위치 옮김 */
   const S = W2.S = { c, j: job, st, t: 0, mk: '', M: null, P: { x: 0, y: 0, dir: 7, an: 'stance', at: 0, hp: st.hpMax, mp: st.mpMax, cd: 0, path: null }, mons: [], npcs: [], drops: [], fx: [], pr: [], rp: {}, sk: [], skc: [0, 0, 0, 0], buf: 0, log: [], last: 0, hitT: -9, dead: false, Z: 1 };
   try { S.mkS = rpgMk(c); } catch (e) { S.mkS = { h: 1, a: 1 }; }
@@ -5519,6 +5520,11 @@ function w2JobCh(S, pick) { if (w2Busy(S)) return; const R_ = rpgSV(), cost = (R
 /* v2.56.3 직업이 바뀌면 기본 능력치를 0으로 돌리고 새 직업 비율로 다시 분배 */
 /* v2.56.11 관리자 경험치 조정: 서버 /rfix/<캐릭터>에 조정값이 있으면 한 번만 반영 (접속 중인 기기가 옛 레벨로 덮어쓰지 않게) */
 function w2XpSub(R_, n) { n = Math.max(0, Math.round(n)); const PN = rpgParaNeed(); while (n > 0 && ((R_.pl | 0) > 0 || (R_.pxp || 0) > 0)) { const px = R_.pxp || 0; if (px >= n) { R_.pxp = px - n; n = 0; break; } n -= px; if ((R_.pl | 0) > 0) { R_.pl--; R_.pxp = PN; } else R_.pxp = 0; } while (n > 0) { if (R_.xp >= n) { R_.xp -= n; n = 0; break; } n -= R_.xp; if (R_.lv <= 1) { R_.xp = 0; break; } R_.lv--; R_.xp = rNeed(R_.lv); } } /* v2.57.0 경험치 빼기 (레벨 내려감) */
+/* v2.59.2 부장님: 기존 신화 장비도 새 기준으로 — 접속하면 한 번, 가진 신화(장착·가방·창고)를 내 레벨 기준 신화 세기(+15%)에 못 미치면 그만큼 올림 (더 약해지는 일은 없음) */
+function w2MythUp(R_) { const lv = R_.lv | 0; if (!lv) return; const pw = 1 + Math.ceil(lv / 2) * .12, B = { atk: 3, def: 2, hp: 10, crit: 2, spd: 3 }; let n = 0;
+  const up = it => { if (!it || (it.ra | 0) !== 4 || it.m4 || it.uq || !it.fx || it.pe) return; const sl = it.sl, mk = sl === 'wp' || sl === 'rg' ? 'atk' : sl === 'bt' ? 'spd' : sl === 'gl' || sl === 'er' ? 'crit' : sl === 'nk' ? 'hp' : 'def', mv = +it.fx[mk] || 0; it.m4 = 1; if (!ISLOT[sl]) return; const est = mv > 0 ? mv / (B[mk] * 2.4) : pw, k = Math.max(1, pw * 1.15 / Math.max(.3, est)); if (k <= 1.001) return; for (const f of Object.keys(it.fx)) it.fx[f] = Math.round(it.fx[f] * k * 10) / 10; n++; };
+  for (const it of Object.values(R_.eq || {})) up(it); for (const it of R_.inv || []) up(it); for (const it of (Array.isArray(R_.wh) ? R_.wh : [])) up(it);
+  if (n) { try { toast(`💎 가진 신화 장비 ${n}개가 새 기준 세기로 강해졌어요`, '#ff6a8a'); } catch (e) { } try { saveSV(); } catch (e) { } } return n; }
 function w2Fix2(S) { try { if (!SV.myCh) return; nreq('GET', '/rfix2/' + SV.myCh).then(f => { if (!f || !f.id || W2.S !== S) return; const R_ = rpgSV(); if (R_.fix2Id === f.id) return; w2QMig(R_); const w = R_.w2; if (f.dxp) w2XpSub(R_, f.dxp); if (f.qt) { const ni = W2Q.findIndex(q => q.t === f.qt); if (ni >= 0) { w.q = ni; w.qs = 'new'; w.qc = 0; } } if (Array.isArray(f.qnr)) w.qNR = f.qnr.filter(t => W2Q.some(q => q.t === t)); R_.fix2Id = f.id; try { w2StReJob(R_, S.j); } catch (e) { } try { S.st = rpgStats(S.c); } catch (e) { } S.hudT = 0; const m = f.msg || `⚖ 경험치 조정: Lv.${R_.lv}`; w2Log(S, m, '#ffd54a'); try { rpgSync(); } catch (e) { } try { S.ban = { t: m, c: '#ffd54a', until: S.t + 5 }; } catch (e) { } try { w2TQDraw(S); } catch (e) { } w2Save(S, 1); }).catch(() => { }); } catch (e) { } } /* v2.57.0 퀘스트 되돌리기용 조정 (옛 버전은 안 읽음) */
 function w2FixChk(S) { try { if (!SV.myCh) return; nreq('GET', '/rfix/' + SV.myCh).then(f => { if (!f || !f.id || W2.S !== S) return; const R_ = rpgSV(); if (R_.fixId === f.id) return; R_.lv = f.lv | 0; R_.xp = f.xp | 0; R_.pl = 0; R_.pxp = 0; R_.fixId = f.id; try { w2StReJob(R_, S.j); } catch (e) { } try { S.st = rpgStats(S.c); } catch (e) { } S.hudT = 0; w2Log(S, f.msg || `⚖ 경험치 조정: Lv.${R_.lv}`, '#ffd54a'); try { rpgSync(); } catch (e) { } /* v2.56.13 순위표 레벨도 바로 맞춤 */ try { S.ban = { t: f.msg || `⚖ 경험치 조정: Lv.${R_.lv}`, c: '#ffd54a', until: S.t + 5 }; } catch (e) { } w2Save(S, 1); }).catch(() => { }); } catch (e) { } }
 function w2StReJob(R_, j) { R_.stt = { s: 0, d: 0, v: 0, e: 0 }; const w = RSTW[j] || { s: 2, v: 2, d: 1 }; let n = rpgPts(R_).sp; while (n > 0) { let bk = null, bv = 1e9; for (const [k, x] of Object.entries(w)) { const v = R_.stt[k] / x; if (v < bv) { bv = v; bk = k; } } R_.stt[bk]++; n--; } R_.stjb = j; }
@@ -5941,6 +5947,7 @@ function w2ScWin(S) { const L = w2ScList(), t = new Date(Date.now() + 7 * 3600e3
 function w2ScTick(S) { const R_ = rpgSV(), w = R_.w2 = R_.w2 || {}, day = w2DuDay(); if (w.scD !== day) { w.scD = day; w.scN = {}; } for (const e of w2ScList()) { if (e.left > 0 && e.left <= 5 && !w.scN[e.k]) { w.scN[e.k] = 1; S.ban = { t: `⏰ ${e.left}분 뒤 ${e.t}`, c: '#ffd54a', until: S.t + 4 }; w2Log(S, `⏰ ${e.left}분 뒤 ${e.ic} ${e.t} — 콘텐츠 → 시간표`, '#ffd54a'); try { sfx('lvup'); } catch (e2) { } } } }
 // ----- 새 소식 창 (v2.39.0): 새 버전으로 들어오면 한 번 보여 줌 -----
 const W2NEWS = [
+  ['2.59.2', ['💎 이미 가진 신화 장비도 새 기준으로 — 접속하면 장착·가방·창고의 신화 중 내 레벨 기준보다 약한 것은 새 기준 세기로 올라가요 (약해지는 일은 없어요)']],
   ['2.59.1', ['🫥 투명망토는 이제 한 번 쓰면 계속 투명 — 공격하거나 🫥를 다시 누르거나, 누가 탐지 주문서를 읽으면 풀려요 (풀린 뒤 10초 대기)', '🔍 탐지 주문서(상점 3,000밧) — 읽으면 10칸 안 투명한 사람이 드러나요']],
   ['2.59.0', ['🌱 요정 「속박의 덩굴」(어스 바인드) 강화 — 묶는 시간 2초→4초, 피해 2.4→3.2배, 마나 18→16, 대기 12→9초', '💎 신화·유니크가 늘 현재 레벨에 맞는 세기로 나와요 — 낮은 곳에서 나온 신화가 높은 곳 유니크보다 약하던 것 고침, 신화는 능력치 15% 더', '🛡 전설의 갑옷 「집판갑옷」 — 방어 +80 · HP +600, 집판검과 같이 끼면 세트 효과(공격 +30 · 흡혈 +4% · 방어 +10). 대장장이 → 제작하기, 보스에게서도 드물게', '🫥 전설의 망토 「투명망토」 + 새 망토 칸 — 🫥 버튼을 누르면 5초 투명(몬스터·흑풍 AI가 못 보고 PK도 안 당함), 1분마다', '🧥 일반 망토 3종(가죽·여행자·마법사)도 사냥에서 나와요']],
   ['2.58.1', ['🗡 흑풍 AI·다른 유저가 공격할 때 휘두르는 동작이 보여요(멈춘 자세로 굳던 것 고침)', '🤖 흑풍 AI가 공격해 오면 자동 사냥이 몬스터보다 그 AI부터 공격해요', '✨ 캐릭터가 또렷하게 — 강화·진화 무기 빛(손 빛·십자 반짝이·빛기둥·불씨)을 줄여 몸을 가리지 않게 하고, 내 캐릭터를 더 밝게 보여요']],
