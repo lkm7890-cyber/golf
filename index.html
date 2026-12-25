@@ -2890,7 +2890,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.60.3';
+const VERSION = 'v2.60.4';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3631,7 +3631,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.60.3', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.60.4', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
@@ -5723,7 +5723,7 @@ function w2Menu(S) { const it = (id, ic, t) => `<button id="${id}" style="font:i
   on('w2M_ps', () => { p.style.display = 'none'; w2PsOn(S); }); on('w2M_sk', () => w2SkWin(S)); on('w2M_ga', () => w2Gacha(S)); on('w2M_pet', () => w2Pets(S)); on('w2M_dol', () => w2Dols(S)); on('w2M_cl', () => w2Clan(S)); on('w2M_gr', () => w2Grow(S)); on('w2M_cf', () => w2Craft(S)); on('w2M_ch', () => w2Char(S)); on('w2M_out', () => w2Close()); on('w2M_xr', () => w2XpRec(S)); on('w2M_clc', () => w2ClcWin(S)); }
 
 // ----- 변신 모습: 변신 카드마다 Flare 그림 하나 (등급 색 발밑 고리) -----
-const W2TF = { wolf: ['e_minotaur', 1.03, 'sepia(.6) brightness(.85)'], bat: ['e_antlion', 1.3, 'hue-rotate(200deg) saturate(.6) brightness(.8)'], demon: ['e_skeleton_mage_fire', 1.05, 'sepia(1) saturate(5) hue-rotate(-40deg)'], golem: ['e_hobgoblin', 1.9, 'grayscale(1) brightness(1.15)'], vamp: ['t_vamp', 0.92, 'saturate(1.5) brightness(1.08)'], angel: ['t_angel', 0.98, 'sepia(.5) saturate(1.5) brightness(1.45)'], skel: ['e_skeleton', 1.08, ''], orc: ['e_goblin_elite', 1.4, 'hue-rotate(60deg)'], ghost: ['e_zombie_ghost', 1.15, ''], ice: ['t_iceq', 0.93, 'saturate(1.4) brightness(1.25)'], hunt: ['t_hunt', 0.96, 'hue-rotate(70deg) saturate(1.3) brightness(1.1)'], jyt: ['e_skeleton_knight_boss', 0.9, 'brightness(.6)'], jsg: ['h_sg', 0.97, 'sepia(.6) saturate(3) brightness(1.2)'], jgy: ['e_skeleton_knight_boss', 0.9, 'sepia(1) saturate(1.5) brightness(1.3)'], jgm: ['e_skeleton_mage_high_boss', 0.84, ''], jej: ['h_ej', 0.96, 'hue-rotate(60deg) saturate(1.6)'], jhw: ['e_zombie_dark', 1.15, 'brightness(.6)'], jjt: ['e_minotaur', 1.03, 'sepia(.8) saturate(3) hue-rotate(-20deg)'], jdu: ['e_skeleton_mage', 1.04, 'hue-rotate(120deg)'], xmas: ['t_xmasd', 0.97, ''], samsun: ['t_samsun', 0.97, ''], xmas2: ['t_xmas2d', 0.97, ''] };
+const W2TF = { wolf: ['e_minotaur', 1.03, 'sepia(.6) brightness(.85)'], bat: ['e_antlion', 1.3, 'hue-rotate(200deg) saturate(.6) brightness(.8)'], demon: ['e_skeleton_mage_fire', 1.05, 'sepia(1) saturate(5) hue-rotate(-40deg)'], golem: ['e_hobgoblin', 1.9, 'grayscale(1) brightness(1.15)'], vamp: ['t_vamp', 0.92, 'saturate(1.5) brightness(1.08)'], angel: ['t_angel', 0.98, 'sepia(.5) saturate(1.5) brightness(1.45)'], skel: ['e_skeleton', 1.08, ''], orc: ['e_goblin_elite', 1.4, 'hue-rotate(60deg)'], ghost: ['e_zombie_ghost', 1.15, ''], ice: ['t_iceq', 0.93, 'saturate(1.4) brightness(1.25)'], hunt: ['t_hunt', 0.96, 'hue-rotate(70deg) saturate(1.3) brightness(1.1)'], jyt: ['e_skeleton_knight_boss', 0.9, 'brightness(.6)'], jsg: ['h_sg', 0.97, 'sepia(.6) saturate(3) brightness(1.2)'], jgy: ['e_skeleton_knight_boss', 0.9, 'sepia(1) saturate(1.5) brightness(1.3)'], jgm: ['e_skeleton_mage_high_boss', 0.84, ''], jej: ['h_ej', 0.96, 'hue-rotate(60deg) saturate(1.6)'], jhw: ['e_zombie_dark', 1.15, 'brightness(.6)'], jjt: ['e_minotaur', 1.03, 'sepia(.8) saturate(3) hue-rotate(-20deg)'], jdu: ['e_skeleton_mage', 1.04, 'hue-rotate(120deg)'], xmas: ['t_xmasd', 0.97, ''], samsun: ['t_samsun2', 0.97, ''], xmas2: ['t_xmas2d', 0.97, ''] };
 function w2TfOf(trf, st = 0) { if (!trf || typeof trf !== 'string') return null; const [f, g] = trf.split(':'), D = W2TF[f]; if (!D) return null; if (!W2.js[D[0]]) { w2Json(D[0]).catch(() => { }); w2Img(D[0]); } return { k: D[0], sc: D[1] * (1 + .02 * (st | 0)) * W2HSC, fl: D[2], g: +g || 0, f, st: st | 0 }; }
 /* v2.47.1 뱀파이어 군주: 진홍 로브 그림 + 뒤로 펄럭이는 망토, 붉은 안개, 주위를 도는 박쥐 */
 function w2VampFx(x, S, cx, cy, front, sc) { const Z = S.Z * (sc || 1), t = S.t; x.save();
@@ -5977,6 +5977,7 @@ function w2ScWin(S) { const L = w2ScList(), t = new Date(Date.now() + 7 * 3600e3
 function w2ScTick(S) { const R_ = rpgSV(), w = R_.w2 = R_.w2 || {}, day = w2DuDay(); if (w.scD !== day) { w.scD = day; w.scN = {}; } for (const e of w2ScList()) { if (e.left > 0 && e.left <= 5 && !w.scN[e.k]) { w.scN[e.k] = 1; S.ban = { t: `⏰ ${e.left}분 뒤 ${e.t}`, c: '#ffd54a', until: S.t + 4 }; w2Log(S, `⏰ ${e.left}분 뒤 ${e.ic} ${e.t} — 콘텐츠 → 시간표`, '#ffd54a'); try { sfx('lvup'); } catch (e2) { } } } }
 // ----- 새 소식 창 (v2.39.0): 새 버전으로 들어오면 한 번 보여 줌 -----
 const W2NEWS = [
+  ['2.60.4', ['💼 발표자 삼순이 동작 추가 — 가만히 있으면 숨쉬고 머리를 넘기며 웃어요, 대각선으로도 포인터를 찔러요']],
   ['2.60.3', ['🛠 삼순이에게 전용 변신 「발표자 삼순이」가 바로 적용되게 고쳤어요']],
   ['2.60.2', ['💼 삼순이 전용 변신 「발표자 삼순이」 — 남색 정장·사원증·레이저 포인터, 8방향 걷기·공격·기술·쓰러짐 동작']],
   ['2.60.1', ['🤖 9번째 캐릭터 「삼순이」 — 주통 혈맹 요정, 크리스마스 변신·증정 장비를 받고 유저처럼 사냥해요', '🛠 망각의 심연(Lv.50)에 그림자 심연 몬스터가 나오던 문제를 고쳤어요']],
