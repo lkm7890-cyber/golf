@@ -2890,7 +2890,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.60.5';
+const VERSION = 'v2.60.6';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3631,7 +3631,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.60.5', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.60.6', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
@@ -4157,7 +4157,7 @@ function w2Tap(S, sx, sy) {
 }
 function w2GoTo(S, x, y, k = 'auto') { const p = w2Path(S.M, S.P.x, S.P.y, x, y); S.P.path = p && p.length ? p : null; S.P.pathK = S.P.path ? k : null; return !!S.P.path; }
 function w2AtkBtn(S) { const t = S.P.tgt; if (t && (t.hp > 0) && !t.npc) return; const m = w2Nearest(S, 7); if (m) { S.P.tgt = m; S.qGo = null; } else w2Log(S, '근처에 몬스터가 없어요', '#aaa'); }
-function w2QK(S) { return null; /* v2.14.0 부장님 지시: AUTO는 사냥만, 퀘스트 몬스터 우선 사냥 안 함 */ const w = rpgSV().w2, q = W2Q[w.q]; return q && w.qs === 'go' && q.goal.t === 'kill' && (W2MON[q.goal.m] || {}).map === S.mk ? q.goal.m : (q && w.qs === 'go' && q.goal.t === 'kill' && S.mk === 'cem' && !(W2MON[q.goal.m] || {}).map ? q.goal.m : null); } /* v2.7.0 지금 맵에 있는 퀘스트 몬스터 */
+function w2QK(S) { if (!window.__ssBot) return null; /* v2.60.6 삼순이만 퀘스트 몬스터 우선 · v2.14.0 부장님 지시: AUTO는 사냥만, 퀘스트 몬스터 우선 사냥 안 함 */ const w = rpgSV().w2, q = W2Q[w.q]; return q && w.qs === 'go' && q.goal.t === 'kill' && (W2MON[q.goal.m] || {}).map === S.mk ? q.goal.m : (q && w.qs === 'go' && q.goal.t === 'kill' && S.mk === 'cem' && !(W2MON[q.goal.m] || {}).map ? q.goal.m : null); } /* v2.7.0 지금 맵에 있는 퀘스트 몬스터 */
 function w2Nearest(S, r, k) { let b = null, bd = r; for (const m of S.mons) if (m.hp > 0 && m.st !== 'home' && (!k || m.k === k)) { const d = Math.hypot(m.x - S.P.x, m.y - S.P.y); if (d < bd) { bd = d; b = m; } } return b; }
 
 // ----- 전투 -----
@@ -5551,8 +5551,15 @@ function w2BotEnh(S, R_) { R_.scr = R_.scr || {}; const its = Object.values(R_.e
   const oc = window.confirm; window.confirm = () => true; let r; try { r = w2Enh(S, it, 'eq', bl); } finally { window.confirm = oc; } try { S.st = rpgStats(S.c); } catch (e) { } try { w2Save(S, 1); } catch (e) { } return r; }
 function w2BotGa(S, R_) { if (SV.wallet < W2BOT.gaKeep) return; const ks = ['eq', 'trf', 'dol'], room = W2CAP - w2InvUsed(R_.inv || []); S.botGaI = ((S.botGaI | 0) + 1) % ks.length; let kind = ks[S.botGaI]; if (kind === 'eq' && room < 12) kind = 'trf';
   w2GaHub(S, kind, 'draw'); const b = document.getElementById('w2Ga11'); if (b) { b.click(); w2Log(S, `🎰 삼순이가 ${kind === 'eq' ? '장비' : kind === 'trf' ? '변신' : '마법인형'} 10회 뽑기!`, '#ffd54a'); } let n = 0; const iv = setInterval(() => { const ov = document.getElementById('gachaOv'); if (ov && ov.style.display !== 'none') { for (const id of ['gSkip', 'gOk', 'gX']) { const x = document.getElementById(id); if (x && x.style.display !== 'none') { x.click(); break; } } } else { const p = document.getElementById('w2Pnl'); if (p) p.style.display = 'none'; } if (++n > 24) clearInterval(iv); }, 1200); } /* 게임이 창 열린 동안 멈추므로 창 닫기는 타이머로 */
+/* v2.60.6 삼순이 퀘스트 스스로 (부장님 "삼순이가 퀘스트를 안 해"): 받기·이동·사냥·완료. 사냥터가 레벨보다 너무 높으면 레벨을 올린 뒤에 */
+function w2BotQuest(S, R_) { const w = R_.w2, q = W2Q[w.q]; if (!q) return 0;
+  const kill = w.qs === 'go' && q.goal && q.goal.t !== 'talk', tm = kill ? ((W2MON[q.goal.m] || {}).map || 'cem') : null;
+  if (kill && (W2MAP[tm] || {}).lv > (R_.lv | 0) + 3) return 0;
+  if (kill && S.mk === tm) { const k = q.goal.m, near = S.mons.some(m => m.k === k && m.hp > 0 && Math.hypot(m.x - S.P.x, m.y - S.P.y) < 12); S.botQK = (S.botQK || 0) + 1; if (!near && S.botQK % 3 === 0) w2QGo(S, 1); if (!w.auto) w.auto = true; return 1; }
+  S.botQK = 0; w2QGo(S, 1); return 1; }
 function w2BotTick(S, dt) { S.botT = (S.botT || 0) - dt; if (S.botT > 0) return; S.botT = 3; const R_ = rpgSV(), w = R_.w2;
   if (!w.auto) w.auto = true; if (!w.ap) w.ap = 60;
+  if (!window.__ssBotIv) window.__ssBotIv = setInterval(() => { for (const id of ['w2Pnl', 'w2NM']) { const e = document.getElementById(id); if (e && e.style.display !== 'none') { e.__bo = (e.__bo || 0) + 1; if (e.__bo > 6 && !document.getElementById('gachaOv')) { e.style.display = 'none'; e.__bo = 0; } } else if (e) e.__bo = 0; } }, 1500); /* 창이 열려 게임이 멈춰도 닫히게 */
   { const ov = document.getElementById('gachaOv'); if (ov && ov.style.display !== 'none') { S.botGo = (S.botGo || 0) + 3; if (S.botGo >= 6) { S.botGo = 0; for (const id of ['gSkip', 'gOk', 'gX']) { const b = document.getElementById(id); if (b && b.offsetParent !== null) { b.click(); break; } } } } else S.botGo = 0; } /* v2.60.5 뽑기 결과 창 넘기기 */
   S.botEn = (S.botEn || 0) - 3; if (S.botEn <= 0 && !S.dead) { S.botEn = 15; try { w2BotEnh(S, R_); } catch (e) { } }
   S.botGa = (S.botGa || 0) - 3; if (S.botGa <= 0 && !S.dead) { S.botGa = 120; try { w2BotGa(S, R_); } catch (e) { } }
@@ -5564,7 +5571,8 @@ function w2BotTick(S, dt) { S.botT = (S.botT || 0) - dt; if (S.botT > 0) return;
   const price = 120, mprice = 150; if ((R_.pot | 0) < 40 && SV.wallet > 40 * price * 3) { R_.pot = (R_.pot | 0) + 150; SV.wallet -= 150 * price; } if ((R_.mpo | 0) < 30 && SV.wallet > 30 * mprice * 3) { R_.mpo = (R_.mpo | 0) + 100; SV.wallet -= 100 * mprice; }
   for (const id of ['w2NM', 'w2Pnl']) { const e = document.getElementById(id); if (e && e.style.display !== 'none') { S['botOpen_' + id] = (S['botOpen_' + id] || 0) + 3; if (S['botOpen_' + id] > 9) { e.style.display = 'none'; S['botOpen_' + id] = 0; } } else S['botOpen_' + id] = 0; }
   if (S.dead) { S.botMap = 0; S.botDead = (S.botDead || 0) + 3; if (S.botDead >= 6) { S.botDead = 0; const b = document.getElementById('w2Rev'); if (b) b.click(); } return; } S.botDead = 0;
-  S.botMap = (S.botMap || 0) - 3; if (S.botMap <= 0 && !S.tpc && !S.entering) { S.botMap = 30; const best = w2BestMap(R_.lv | 0), cur = W2MAP[S.mk] || {}; if (best && best !== S.mk && (cur.safe || (cur.lv | 0) < (W2MAP[best].lv | 0) - 8 || S.mk === 'town')) { const D = W2MAP[best]; w2TpCast(S, `${D.n}(으)로 사냥하러 가요`, () => w2Enter(S, best, D.arr || D.spawn)); } }
+  S.botQT = (S.botQT || 0) - 3; if (S.botQT <= 0 && !S.tpc && !S.entering) { S.botQT = 9; try { S.botQ = w2BotQuest(S, R_); } catch (e) { S.botQ = 0; } }
+  S.botMap = (S.botMap || 0) - 3; if (!S.botQ && S.botMap <= 0 && !S.tpc && !S.entering) { S.botMap = 30; const best = w2BestMap(R_.lv | 0), cur = W2MAP[S.mk] || {}; if (best && best !== S.mk && (cur.safe || (cur.lv | 0) < (W2MAP[best].lv | 0) - 8 || S.mk === 'town')) { const D = W2MAP[best]; w2TpCast(S, `${D.n}(으)로 사냥하러 가요`, () => w2Enter(S, best, D.arr || D.spawn)); } }
 }
 function w2Fix2(S) { try { if (!SV.myCh) return; nreq('GET', '/rfix2/' + SV.myCh).then(f => { if (!f || !f.id || W2.S !== S) return; const R_ = rpgSV(); if (R_.fix2Id === f.id) return; w2QMig(R_); const w = R_.w2; if (f.dxp) w2XpSub(R_, f.dxp); if (f.qt) { const ni = W2Q.findIndex(q => q.t === f.qt); if (ni >= 0) { w.q = ni; w.qs = 'new'; w.qc = 0; } } if (Array.isArray(f.qnr)) w.qNR = f.qnr.filter(t => W2Q.some(q => q.t === t)); R_.fix2Id = f.id; try { w2StReJob(R_, S.j); } catch (e) { } try { S.st = rpgStats(S.c); } catch (e) { } S.hudT = 0; const m = f.msg || `⚖ 경험치 조정: Lv.${R_.lv}`; w2Log(S, m, '#ffd54a'); try { rpgSync(); } catch (e) { } try { S.ban = { t: m, c: '#ffd54a', until: S.t + 5 }; } catch (e) { } try { w2TQDraw(S); } catch (e) { } w2Save(S, 1); }).catch(() => { }); } catch (e) { } } /* v2.57.0 퀘스트 되돌리기용 조정 (옛 버전은 안 읽음) */
 function w2FixChk(S) { try { if (!SV.myCh) return; nreq('GET', '/rfix/' + SV.myCh).then(f => { if (!f || !f.id || W2.S !== S) return; const R_ = rpgSV(); if (R_.fixId === f.id) return; R_.lv = f.lv | 0; R_.xp = f.xp | 0; R_.pl = 0; R_.pxp = 0; R_.fixId = f.id; try { w2StReJob(R_, S.j); } catch (e) { } try { S.st = rpgStats(S.c); } catch (e) { } S.hudT = 0; w2Log(S, f.msg || `⚖ 경험치 조정: Lv.${R_.lv}`, '#ffd54a'); try { rpgSync(); } catch (e) { } /* v2.56.13 순위표 레벨도 바로 맞춤 */ try { S.ban = { t: f.msg || `⚖ 경험치 조정: Lv.${R_.lv}`, c: '#ffd54a', until: S.t + 5 }; } catch (e) { } w2Save(S, 1); }).catch(() => { }); } catch (e) { } }
@@ -5988,6 +5996,7 @@ function w2ScWin(S) { const L = w2ScList(), t = new Date(Date.now() + 7 * 3600e3
 function w2ScTick(S) { const R_ = rpgSV(), w = R_.w2 = R_.w2 || {}, day = w2DuDay(); if (w.scD !== day) { w.scD = day; w.scN = {}; } for (const e of w2ScList()) { if (e.left > 0 && e.left <= 5 && !w.scN[e.k]) { w.scN[e.k] = 1; S.ban = { t: `⏰ ${e.left}분 뒤 ${e.t}`, c: '#ffd54a', until: S.t + 4 }; w2Log(S, `⏰ ${e.left}분 뒤 ${e.ic} ${e.t} — 콘텐츠 → 시간표`, '#ffd54a'); try { sfx('lvup'); } catch (e2) { } } } }
 // ----- 새 소식 창 (v2.39.0): 새 버전으로 들어오면 한 번 보여 줌 -----
 const W2NEWS = [
+  ['2.60.6', ['🤖 삼순이가 퀘스트도 스스로 해요 — 받고, 찾아가서 잡고, 돌아와서 완료']],
   ['2.60.5', ['🤖 삼순이가 장비 강화와 뽑기(장비·변신·마법인형)도 스스로 해요']],
   ['2.60.4', ['💼 발표자 삼순이 동작 추가 — 가만히 있으면 숨쉬고 머리를 넘기며 웃어요, 대각선으로도 포인터를 찔러요']],
   ['2.60.3', ['🛠 삼순이에게 전용 변신 「발표자 삼순이」가 바로 적용되게 고쳤어요']],
