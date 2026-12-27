@@ -2890,7 +2890,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.61.0';
+const VERSION = 'v2.61.1';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3651,7 +3651,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.61.0', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.61.1', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
@@ -5606,6 +5606,7 @@ function w2BotTick(S, dt) { S.botT = (S.botT || 0) - dt; if (S.botT > 0) return;
   { const ov = document.getElementById('gachaOv'); if (ov && ov.style.display !== 'none') { S.botGo = (S.botGo || 0) + 3; if (S.botGo >= 6) { S.botGo = 0; for (const id of ['gSkip', 'gOk', 'gX']) { const b = document.getElementById(id); if (b && b.offsetParent !== null) { b.click(); break; } } } } else S.botGo = 0; } /* v2.60.5 뽑기 결과 창 넘기기 */
   const ss = SV.myCh === 'usamsun'; /* v2.60.9 탭이 부장님 캐릭터를 돌릴 땐 강화·뽑기·변신은 하지 않음 */
   S.botEn = (S.botEn || 0) - 3; if (ss && S.botEn <= 0 && !S.dead) { S.botEn = 15; try { w2BotEnh(S, R_); } catch (e) { } }
+  S.botSk = (S.botSk || 0) - 3; if (ss && S.botSk <= 0 && !S.dead) { S.botSk = 30; try { w2BotSkill(S, R_); } catch (e) { } } /* v2.61.1 스킬북 사서 배우기 */
   S.botGa = (S.botGa || 0) - 3; if (ss && S.botGa <= 0 && !S.dead) { S.botGa = 120; try { w2BotGa(S, R_); } catch (e) { } }
   S.botEq = (S.botEq || 0) - 3; if (S.botEq <= 0) { S.botEq = 30; try { if (rpgEqAuto(R_)) S.st = rpgStats(S.c); } catch (e) { } }
   for (const id of ['w2Dlg']) { const e = document.getElementById(id); if (e && e.style.display !== 'none') { const b = e.querySelector('[data-n]') || e.querySelector('[data-b="0"]') || e.querySelector('button'); if (b) b.click(); } }
@@ -5619,6 +5620,10 @@ function w2BotTick(S, dt) { S.botT = (S.botT || 0) - dt; if (S.botT > 0) return;
   S.botQT = (S.botQT || 0) - 3; if (S.botQT <= 0 && !S.tpc && !S.entering) { S.botQT = 9; try { S.botQ = w2BotQuest(S, R_); } catch (e) { S.botQ = 0; } }
   S.botMap = (S.botMap || 0) - 3; if (!S.botQ && S.botMap <= 0 && !S.tpc && !S.entering) { S.botMap = 30; const best = w2BestMap(R_.lv | 0), cur = W2MAP[S.mk] || {}; if (best && best !== S.mk && (cur.safe || (cur.lv | 0) < (W2MAP[best].lv | 0) - 8 || S.mk === 'town')) { const D = W2MAP[best]; w2TpCast(S, `${D.n}(으)로 사냥하러 가요`, () => w2Enter(S, best, D.arr || D.spawn)); } }
 }
+function w2BotSkill(S, R_) { const j = S.j || R_.job, lv = R_.lv | 0, L = w2SkList(j) || []; R_.mat = R_.mat || {}; R_.skb = R_.skb || {}; let n = 0;
+  for (let i = 0; i < L.length; i++) { const s = L[i]; if (!s || W2SKL[i] <= 1 || lv < (s.lv | 0) || R_.skb[j + i]) continue; if ((R_.mat.skb | 0) < 1) { if (SV.wallet < 50000 + W2BOT.keep) break; SV.wallet -= 50000; R_.mat.skb = (R_.mat.skb | 0) + 1; } R_.mat.skb--; R_.skb[j + i] = 1; n++; w2Log(S, `📘 삼순이가 스킬북으로 「${s.n}」을(를) 배웠어요`, '#7fd8ff'); }
+  const ok = L.map((s, i) => i).filter(i => L[i] && lv >= (L[i].lv | 0) && (W2SKL[i] <= 1 || R_.skb[j + i])), pick = ok.slice(-6).sort((a, b) => a - b); const w = R_.w2; if (pick.length >= 6 && (!Array.isArray(w.sl) || pick.join() !== [...w.sl[0], ...w.sl[1]].join())) { w.sl = [pick.slice(0, 3), pick.slice(3, 6)]; n++; } if (!Array.isArray(w.as) || w.as.length < 7 || w.as.some(v => !v)) { w.as = [1, 1, 1, 1, 1, 1, 1]; n++; }
+  if (n) { S.skK = ''; S.hudT = 0; w2Save(S, 1); } } /* v2.61.1 삼순이: 레벨이 된 기술은 스킬북(없으면 50,000밧에 사서)으로 배우고, 가장 높은 기술 6개를 칸에 넣고 모두 자동으로 */
 function w2BotHelp(S, R_) { const g0 = window.__ssGmOn; if (!g0 || !g0.wm) { if (S.ssFol) { S.ssFol = 0; R_.w2.auto = true; } return 0; } const P = S.P, w = R_.w2, D = W2MAP[g0.wm]; if (D && (D.lv | 0) > (R_.lv | 0) + 10) { if (S.ssFol) { S.ssFol = 0; w.auto = true; } return 0; } /* v2.60.10 부장님 사냥터가 삼순이 레벨보다 10 넘게 높으면 따라가지 않고 내 사냥터에서 사냥 */
   if (S.mk !== g0.wm) { if (!D || D.safe || !(D.arr || D.spawn) || S.tpc || S.entering) return 0; S.botFol = (S.botFol || 0) - 3; if (S.botFol <= 0) { S.botFol = 8; w2TpCast(S, '👔 부장님 곁으로 가요', () => w2Enter(S, g0.wm, D.arr || D.spawn)); } return 1; }
   const g = S.rp && S.rp.gm; if (!g || !(g.hp > 0)) return 1; const d = Math.hypot(g.x - P.x, g.y - P.y);
@@ -6049,6 +6054,7 @@ function w2ScWin(S) { const L = w2ScList(), t = new Date(Date.now() + 7 * 3600e3
 function w2ScTick(S) { const R_ = rpgSV(), w = R_.w2 = R_.w2 || {}, day = w2DuDay(); if (w.scD !== day) { w.scD = day; w.scN = {}; } for (const e of w2ScList()) { if (e.left > 0 && e.left <= 5 && !w.scN[e.k]) { w.scN[e.k] = 1; S.ban = { t: `⏰ ${e.left}분 뒤 ${e.t}`, c: '#ffd54a', until: S.t + 4 }; w2Log(S, `⏰ ${e.left}분 뒤 ${e.ic} ${e.t} — 콘텐츠 → 시간표`, '#ffd54a'); try { sfx('lvup'); } catch (e2) { } } } }
 // ----- 새 소식 창 (v2.39.0): 새 버전으로 들어오면 한 번 보여 줌 -----
 const W2NEWS = [
+  ['2.61.1', ['📘 삼순이가 레벨이 된 기술을 스킬북으로 스스로 배우고, 높은 기술 6개를 칸에 넣어 자동으로 써요']],
   ['2.61.0', ['👹 월드 보스·공성전 5분 전과 시작 때 화면 알림 + ⚡ 바로 가기', '🔥 랜덤 보스: 2시간마다 높은 사냥터 한 곳에 20분 동안 「광폭한」 보스 (인장 조각·마력의 돌·장비)', '🗼 무한의 탑을 깨면 3초 뒤 다음 층 자동 도전 (끌 수 있어요)', '🧧 새해맞이: 12/31~1/4 접속하면 복주머니, 1월 1일 경험치 2배', '✨ 뽑기에서 각성 5단계를 넘긴 겹침은 「수집 레벨」로 — 10개마다 공격·마력·체력·방어 +0.5%, 끝없이']],
   ['2.60.14', ['🏃 흑풍 AI·다른 유저 움직임을 내 캐릭터처럼 — 미끄러지듯 멈칫거리던 걸음을 고르게, 3연속 공격 모양·기술 동작·맞으면 젖혀짐·쓰러지는 모습까지']],
   ['2.60.13', ['📢 공성전·월드 보스 알림이 삼순이 탭이 꺼져 있어도 나가요 (접속한 사람 게임에서 삼순이 이름으로 한 번)']],
