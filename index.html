@@ -2890,7 +2890,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.61.6';
+const VERSION = 'v2.61.7';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3652,7 +3652,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.61.6', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.61.7', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
@@ -5858,7 +5858,7 @@ function w2Menu(S) { const it = (id, ic, t) => `<button id="${id}" style="font:i
   on('w2M_ps', () => { p.style.display = 'none'; w2PsOn(S); }); on('w2M_sk', () => w2SkWin(S)); on('w2M_ga', () => w2Gacha(S)); on('w2M_pet', () => w2Pets(S)); on('w2M_dol', () => w2Dols(S)); on('w2M_cl', () => w2Clan(S)); on('w2M_gr', () => w2Grow(S)); on('w2M_cf', () => w2Craft(S)); on('w2M_ch', () => w2Char(S)); on('w2M_out', () => w2Close()); on('w2M_xr', () => w2XpRec(S)); on('w2M_clc', () => w2ClcWin(S)); }
 
 // ----- 변신 모습: 변신 카드마다 Flare 그림 하나 (등급 색 발밑 고리) -----
-const W2TF = { wolf: ['e_minotaur', 1.03, 'sepia(.6) brightness(.85)'], bat: ['e_antlion', 1.3, 'hue-rotate(200deg) saturate(.6) brightness(.8)'], demon: ['e_skeleton_mage_fire', 1.05, 'sepia(1) saturate(5) hue-rotate(-40deg)'], golem: ['e_hobgoblin', 1.9, 'grayscale(1) brightness(1.15)'], vamp: ['t_vamp', 0.92, 'saturate(1.5) brightness(1.08)'], angel: ['t_angel', 0.98, 'sepia(.5) saturate(1.5) brightness(1.45)'], skel: ['e_skeleton', 1.08, ''], orc: ['e_goblin_elite', 1.4, 'hue-rotate(60deg)'], ghost: ['e_zombie_ghost', 1.15, ''], ice: ['t_iceq', 0.93, 'saturate(1.4) brightness(1.25)'], hunt: ['t_hunt', 0.96, 'hue-rotate(70deg) saturate(1.3) brightness(1.1)'], jyt: ['e_skeleton_knight_boss', 0.9, 'brightness(.6)'], jsg: ['h_sg', 0.97, 'sepia(.6) saturate(3) brightness(1.2)'], jgy: ['e_skeleton_knight_boss', 0.9, 'sepia(1) saturate(1.5) brightness(1.3)'], jgm: ['e_skeleton_mage_high_boss', 0.84, ''], jej: ['h_ej', 0.96, 'hue-rotate(60deg) saturate(1.6)'], jhw: ['e_zombie_dark', 1.15, 'brightness(.6)'], jjt: ['e_minotaur', 1.03, 'sepia(.8) saturate(3) hue-rotate(-20deg)'], jdu: ['e_skeleton_mage', 1.04, 'hue-rotate(120deg)'], xmas: ['t_xmasd', 0.97, ''], samsun: ['t_samsun2', 0.97, ''], xmas2: ['t_xmas2d', 0.97, ''] };
+const W2TF = { wolf: ['e_minotaur', 1.03, 'sepia(.6) brightness(.85)'], bat: ['e_antlion', 1.3, 'hue-rotate(200deg) saturate(.6) brightness(.8)'], demon: ['e_skeleton_mage_fire', 1.05, 'sepia(1) saturate(5) hue-rotate(-40deg)'], golem: ['e_hobgoblin', 1.9, 'grayscale(1) brightness(1.15)'], vamp: ['t_vamp', 0.92, 'saturate(1.5) brightness(1.08)'], angel: ['t_angel', 0.98, 'sepia(.5) saturate(1.5) brightness(1.45)'], skel: ['e_skeleton', 1.08, ''], orc: ['e_goblin_elite', 1.4, 'hue-rotate(60deg)'], ghost: ['e_zombie_ghost', 1.15, ''], ice: ['t_iceq', 0.93, 'saturate(1.4) brightness(1.25)'], hunt: ['t_hunt', 0.96, 'hue-rotate(70deg) saturate(1.3) brightness(1.1)'], jyt: ['t_bknight', 1, ''] /* v2.61.7 흑기사 군단장 새 그림 (제미나이 도트) */, jsg: ['h_sg', 0.97, 'sepia(.6) saturate(3) brightness(1.2)'], jgy: ['e_skeleton_knight_boss', 0.9, 'sepia(1) saturate(1.5) brightness(1.3)'], jgm: ['e_skeleton_mage_high_boss', 0.84, ''], jej: ['h_ej', 0.96, 'hue-rotate(60deg) saturate(1.6)'], jhw: ['e_zombie_dark', 1.15, 'brightness(.6)'], jjt: ['e_minotaur', 1.03, 'sepia(.8) saturate(3) hue-rotate(-20deg)'], jdu: ['e_skeleton_mage', 1.04, 'hue-rotate(120deg)'], xmas: ['t_xmasd', 0.97, ''], samsun: ['t_samsun2', 0.97, ''], xmas2: ['t_xmas2d', 0.97, ''] };
 function w2TfOf(trf, st = 0) { if (!trf || typeof trf !== 'string') return null; const [f, g] = trf.split(':'), D = W2TF[f]; if (!D) return null; if (!W2.js[D[0]]) { w2Json(D[0]).catch(() => { }); w2Img(D[0]); } return { k: D[0], sc: D[1] * (1 + .02 * (st | 0)) * W2HSC, fl: D[2], g: +g || 0, f, st: st | 0 }; }
 /* v2.47.1 뱀파이어 군주: 진홍 로브 그림 + 뒤로 펄럭이는 망토, 붉은 안개, 주위를 도는 박쥐 */
 function w2VampFx(x, S, cx, cy, front, sc) { const Z = S.Z * (sc || 1), t = S.t; x.save();
@@ -6112,6 +6112,7 @@ function w2ScWin(S) { const L = w2ScList(), t = new Date(Date.now() + 7 * 3600e3
 function w2ScTick(S) { const R_ = rpgSV(), w = R_.w2 = R_.w2 || {}, day = w2DuDay(); if (w.scD !== day) { w.scD = day; w.scN = {}; } for (const e of w2ScList()) { if (e.left > 0 && e.left <= 5 && !w.scN[e.k]) { w.scN[e.k] = 1; S.ban = { t: `⏰ ${e.left}분 뒤 ${e.t}`, c: '#ffd54a', until: S.t + 4 }; w2Log(S, `⏰ ${e.left}분 뒤 ${e.ic} ${e.t} — 콘텐츠 → 시간표`, '#ffd54a'); try { sfx('lvup'); } catch (e2) { } } } }
 // ----- 새 소식 창 (v2.39.0): 새 버전으로 들어오면 한 번 보여 줌 -----
 const W2NEWS = [
+  ['2.61.7', ['⚔ 흑기사 군단장 변신 새 모습: 검은 판금 갑옷·뿔 투구·붉은 망토·룬 대검 (걷기·대각선·대검 내려치기·불꽃 기술·쓰러짐)']],
   ['2.61.6', ['📜 축복받은 강화 주문서: 성공하면 항상 +2 (성공률은 일반 주문서와 같아요)', '🔥 지옥불 정수가 초월의 성역에서도 나와요', '🤖 Lv.80이 안 된 흑풍 AI는 초월의 성역에 못 들어와요', '🎅 이벤트 신화 변신 「눈꽃 산타」·「서리 산타」가 변신 뽑기 신화(0.2%)에서도 나와요 (신화가 나오면 약 4분의 1)', '✨ 초월 교환권으로도 고를 수 있어요']],
   ['2.61.5', ['🔧 삼순이 탭이 부장님 캐릭터를 대신 돌릴 땐 강화·뽑기를 하지 않고, 부장님이 접속하면 바로 저장을 멈춰 기록을 덮어쓰지 않아요']],
   ['2.61.4', ['🤖 흑풍 AI가 장비 낀 유저만큼 강해졌어요: 스스로 뽑기·장비 강화(+12까지)·스킬북 배우기', '📖 삼순이가 도감(장비·강화·마법인형·변신)도 스스로 등록', '⚔ 삼순이가 보스 옆에서 멍하니 서 있던 것 고침']],
