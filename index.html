@@ -2900,7 +2900,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.72.2';
+const VERSION = 'v2.72.3';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3662,7 +3662,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.72.2', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.72.3', W2A = 'rpg2/', W2AV = '9'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
@@ -5754,11 +5754,14 @@ function w2JobCh(S, pick) { if (w2Busy(S)) return; const R_ = rpgSV(), cost = (R
 function w2XpSub(R_, n) { n = Math.max(0, Math.round(n)); const PN = rpgParaNeed(); while (n > 0 && ((R_.pl | 0) > 0 || (R_.pxp || 0) > 0)) { const px = R_.pxp || 0; if (px >= n) { R_.pxp = px - n; n = 0; break; } n -= px; if ((R_.pl | 0) > 0) { R_.pl--; R_.pxp = PN; } else R_.pxp = 0; } while (n > 0) { if (R_.xp >= n) { R_.xp -= n; n = 0; break; } n -= R_.xp; if (R_.lv <= 1) { R_.xp = 0; break; } R_.lv--; R_.xp = rNeed(R_.lv); } } /* v2.57.0 경험치 빼기 (레벨 내려감) */
 /* v2.72.2 부장님 「집판세트 능력치가 떨어짐」: 집판 장비는 고정값이라 Lv.80 신화보다 약했음 → 레벨 따라 같은 레벨 신화보다 강하게(세트 부위 1.35배, 집판검 1.6배). 강화·진화·각성 배율은 그대로 위에 붙음 */
 const W2JIPB = { jpg: { atk: 80, crit: 10, def: 15, hp: 200, ls: 5 }, jpa: { def: 80, hp: 600, ls: 3, crit: 5 } };
+/* v2.72.3 검수: 다른 최고 무기(사이다의 활·흑왕도시락·타이어의 분노·하이패스의 절망)·직업 전용 세트·투명망토도 고정값이라 같은 문제 → 함께 레벨 맞춤 (집판검 1.6 > 최고 무기 1.5 > 집판 세트 1.35 > 직업 세트 1.3 > 투명망토 1.2) */
+function w2JipBase(u) { if (W2JIPB[u]) return [W2JIPB[u], u === 'jpg' ? 1.6 : 1.35]; if (W2JPS[u]) return [W2JPS[u][3], 1.35]; if (u === 'gale') return [W2GALE.fx, 1.5]; if (u === 'twin') return [W2JW.as[2], 1.5]; let m = /^jw_(\w+)$/.exec(u); if (m && W2JW[m[1]]) return [W2JW[m[1]][2], 1.5]; if (u === 'tcl') return [{ def: 20, spd: 12, hp: 150 }, 1.2];
+  m = /^js_(\w+)_(\w+)$/.exec(u); if (m && typeof RJSP !== 'undefined' && RJSP[m[2]]) { const fx = Object.assign({}, RJSP[m[2]][1]), F = (typeof RJSF !== 'undefined' && RJSF[m[1]]) || {}; for (const [k, v] of Object.entries(F)) fx[k] = (fx[k] || 0) + v; return [fx, 1.3]; } return null; }
 function w2JipSc(f) { return (f.atk || 0) * 3 + (f.def || 0) * 2 + (f.hp || 0) * .3 + (f.crit || 0) * 6 + (f.spd || 0) * 1.5 + (f.gold || 0) * .5 + (f.ls || 0) * 8; }
 function w2JipUp(R_, quiet) { const lv = R_ && R_.lv | 0; if (!lv) return 0; const ref = 75 * (1 + Math.ceil(lv / 2) * .12); let n = 0;
-  const up = it => { if (!it || !it.fx || !it.uq) return; const u = it.uq === 'jpg2' ? 'jpg' : it.uq, base = W2JIPB[u] || (W2JPS[u] && W2JPS[u][3]); if (!base) return; const bs = w2JipSc(base); if (bs <= 0) return; const tgt = ref * (u === 'jpg' ? 1.6 : 1.35), K = Math.max(1, Math.round(tgt / bs * 100) / 100), old = +it.jk || 1; if (Math.abs(K - old) < .01) return; for (const f of Object.keys(it.fx)) it.fx[f] = Math.round(it.fx[f] / old * K * 10) / 10; it.jk = K; it.val = Math.max(it.val | 0, Math.round(450000 * K)); n++; };
+  const up = it => { if (!it || !it.fx || !it.uq) return; const u = it.uq === 'jpg2' ? 'jpg' : it.uq, b0 = w2JipBase(u); if (!b0) return; const base = b0[0], bs = w2JipSc(base); if (bs <= 0) return; const tgt = ref * b0[1], K = Math.max(1, Math.round(tgt / bs * 100) / 100), old = +it.jk || 1; if (Math.abs(K - old) < .01) return; for (const f of Object.keys(it.fx)) it.fx[f] = Math.round(it.fx[f] / old * K * 10) / 10; it.jk = K; it.val = Math.max(it.val | 0, Math.round(450000 * K)); n++; };
   for (const it of Object.values(R_.eq || {})) up(it); for (const it of R_.inv || []) up(it); for (const it of (Array.isArray(R_.wh) ? R_.wh : [])) up(it);
-  if (n && !quiet) { try { toast(`⚖ 집판 장비 ${n}개가 Lv.${lv}에 맞게 강해졌어요 (같은 레벨 신화보다 강하게)`, '#ff6a5a'); } catch (e) { } try { saveSV(); } catch (e) { } } return n; }
+  if (n && !quiet) { try { toast(`⚖ 특별 장비 ${n}개가 Lv.${lv}에 맞게 강해졌어요 (같은 레벨 신화보다 강하게)`, '#ff6a5a'); } catch (e) { } try { saveSV(); } catch (e) { } } return n; }
 /* v2.59.2 부장님: 기존 신화 장비도 새 기준으로 — 접속하면 한 번, 가진 신화(장착·가방·창고)를 내 레벨 기준 신화 세기(+15%)에 못 미치면 그만큼 올림 (더 약해지는 일은 없음) */
 function w2MythUp(R_) { const lv = R_.lv | 0; if (!lv) return; const pw = 1 + Math.ceil(lv / 2) * .12, B = { atk: 3, def: 2, hp: 10, crit: 2, spd: 3 }; let n = 0;
   const up = it => { if (!it || (it.ra | 0) !== 4 || it.m4 || it.uq || !it.fx || it.pe) return; const sl = it.sl, mk = sl === 'wp' || sl === 'rg' ? 'atk' : sl === 'bt' ? 'spd' : sl === 'gl' || sl === 'er' ? 'crit' : sl === 'nk' ? 'hp' : 'def', mv = +it.fx[mk] || 0; it.m4 = 1; if (!ISLOT[sl]) return; const est = mv > 0 ? mv / (B[mk] * 2.4) : pw, k = Math.max(1, pw * 1.15 / Math.max(.3, est)); if (k <= 1.001) return; for (const f of Object.keys(it.fx)) it.fx[f] = Math.round(it.fx[f] * k * 10) / 10; n++; };
@@ -6303,6 +6306,7 @@ function w2ScTick(S) { const R_ = rpgSV(), w = R_.w2 = R_.w2 || {}, day = w2DuDa
 // ----- 새 소식 창 (v2.39.0): 새 버전으로 들어오면 한 번 보여 줌 -----
 const W2NEWS = [
   ['2.72.0', ['🛡️ 기사 캐릭터가 어두운 고화질 기사로 바뀌었어요! 8방향 걷기와 칼 휘두르기 동작이 새로 들어갔어요', '⚔️ 기술을 쓸 때도 같은 고화질 기사 모습으로 나와요', '🥚 펫 합성 고침: 뽑은 펫이 카드로 쌓여서 같은 펫이 또 나와도 합성 재료로 쓸 수 있어요']],
+  ['2.72.3', ['⚖ 최고 무기(사이다의 활·흑왕도시락·타이어의 분노·하이패스의 절망)와 직업 전용 세트·투명망토도 레벨에 맞게 강해져요 (집판검이 여전히 1등)']],
   ['2.72.2', ['⚖ 집판 세트(집판검·갑옷·투구·장갑·부츠·망토)가 레벨에 맞게 강해져요! 이제 같은 레벨 신화보다 세고, 레벨이 오르면 함께 강해져요', '🖼 휴대폰 다크 모드에서 일부 장비 그림이 하얗게 뒤집혀 보이던 것 고침']],
   ['2.72.1', ['📖 도감에 마법인형 탭이 생겼어요! 인형별·등급별 등록 상태를 보고 바로 등록할 수 있어요', '🌟 마법인형 창에서 같은 신화 인형으로 바로 각성할 수 있어요(1~5성, 별 1개당 효과 +25%)']],
   ['2.71.2', ['💎 Lv.60 이상 사냥터에서도 폭풍 수정이 나와요 (일반 몬스터 5%로 1개, 정예 2개, 보스 4개)']],
