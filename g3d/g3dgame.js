@@ -63,7 +63,7 @@ function frame(ts) {
   const { bw, T, Rr } = place(st), up = new V(0, 1, 0), putt = !!st.putter;
   // 스윙: 파워 게이지 = 백스윙 크기, 방향 단계 = 탑에서 멈춤, 발사 = 다운스윙→피니시
   let p = 0;
-  if (st.phase === 'aim') { const ak = Math.round(st.pos.x) + ',' + Math.round(st.pos.y); if (ak !== aimKey) { aimT0 = t; aimKey = ak; camInit = false; if (divot) divot.visible = false; if (crater && st.lie !== 'bunker') crater.visible = false; } p = .02 * Math.sin(t * 2.2) + .02; swing.phase = 'aim'; }
+  if (st.phase === 'aim') { const ak = Math.round(st.pos.x) + ',' + Math.round(st.pos.y); if (ak !== aimKey) { aimT0 = t; aimKey = ak; camInit = false; if (divot) divot.visible = false; if (crater && st.lie !== 'bunker') crater.visible = false; } p = .02 * Math.sin(t * 2.2) + .02; { const c2 = window.__g3wagC != null ? window.__g3wagC : t - aimT0 - (st.tee && !putt ? 6.6 : 1.4); if (c2 >= 0) { const cc = c2 % 7.5; if (cc < 1.5) { const w = Math.sin(Math.PI * cc / .75) ** 2; p += (putt ? .1 : .3) * w; } } } /* v2.84.2 어드레스에서 프로처럼 클럽을 두 번 왜글 */ swing.phase = 'aim'; }
   else if (st.phase === 'power') { p = (putt ? .32 : 1) * Math.min(1, .08 + st.pw * .92); swing.hold = p; swing.phase = 'power'; }
   else if (st.phase === 'acc') { p = swing.hold || (putt ? .3 : 1); swing.phase = 'acc'; }
   else if (st.phase === 'fly' && st.fly) { if (swing.phase !== 'fly') { swing.phase = 'fly'; swing.t0 = t; swing.from = swing.hold || (putt ? .3 : 1); } const dt = (t - swing.t0) * (window.__g3slow || 1), DS = putt ? .28 : .2; p = dt < DS ? swing.from + (2 - swing.from) * (dt / DS) ** 2 : Math.min(putt ? 2.25 : 3, 2 + (dt - DS) * (putt ? .5 : 1.15)); }
