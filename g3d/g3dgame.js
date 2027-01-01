@@ -54,7 +54,7 @@ function frame(ts) {
   let bp = { x: st.pos.x, y: st.pos.y, h: 0 }; if (st.phase === 'fly' && st.fly) bp = ballAt(st, st.fly.t - (putt ? .28 : .2)); ball.position.set(bp.x, (bp.h || 0) + .05, -bp.y); if (st.phase !== 'fly') ball.position.set(bw.x, st.tee ? .09 : .05, bw.z);
   // 카메라
   let cP, cL;
-  if (st.phase !== 'fly') { cP = bw.clone().addScaledVector(T, putt ? -3.2 : -6.2).addScaledVector(Rr, putt ? -.1 : -.25).addScaledVector(up, putt ? 1.9 : 2.5); cL = bw.clone().addScaledVector(T, putt ? Math.max(4, (st.reach || 8) * .8) : 45).addScaledVector(Rr, -.15).addScaledVector(up, putt ? -.3 : -.5); }
+  if (st.phase !== 'fly') { cP = bw.clone().addScaledVector(T, putt ? -3.2 : -5.2).addScaledVector(Rr, putt ? -.3 : -.7).addScaledVector(up, putt ? 1.9 : 2.2); cL = bw.clone().addScaledVector(T, putt ? Math.max(4, (st.reach || 8) * .8) : 45).addScaledVector(Rr, -.45).addScaledVector(up, putt ? -.3 : -.5); }
   else { const r = st.fly.res, ld = new V((r.fin || r.land).x, 0, -(r.fin || r.land).y), tot = st.fly.tf + st.fly.tr, u = Math.min(1, st.fly.t / tot), bpos = ball.position.clone();
     if (putt || (r.carry || 0) < 30) { cP = bw.clone().addScaledVector(T, -3).addScaledVector(up, 2.2).lerp(bpos.clone().addScaledVector(T, -4).addScaledVector(up, 2.4), u); cL = bpos; }
     else if (u < .5) { cP = bpos.clone().addScaledVector(T, -10 - bp.h * .2).addScaledVector(up, 3 + bp.h * .6).addScaledVector(Rr, 2); cL = bpos.clone().addScaledVector(T, 10); }
