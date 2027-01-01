@@ -1181,6 +1181,7 @@ window.__g3 = {
     if (hw) { const A = G.A, r = A.res, h = curHole(); return { active: true, key: (G.course || '') + ':' + G.hi + ':' + (G.nHoles || 0) + (G.rain ? ':r' : ''), rain: !!G.rain, wind: G.wind || null, hole: h, phase: 'fly', pos: r.from, aim: Math.atan2(r.fin.x - r.from.x, r.fin.y - r.from.y), putter: !!r.putter, club: r.putter ? 'P' : 'PW', pw: 0, reach: 10, tee: false, color: (G.human.ch && G.human.ch.color) || '#c8283a', fly: { t: A.t + (performance.now() - A.doneAt) / 1000, tf: A.tf, tr: A.tr, res: r } }; }
     const act = ph === 'aim' || ph === 'power' || ph === 'acc' || (ph === 'fly' && G.A); if (!act) return null; const h = curHole(), st = G.human, c = curClub();
     return { active: true, key: (G.course || '') + ':' + G.hi + ':' + (G.nHoles || 0) + (G.rain ? ':r' : ''), rain: !!G.rain, wind: G.wind || null, lie: st.lie || '', hole: h, phase: ph, pos: st.pos, aim: aimAngle(), putter: !!c.putter, club: c.id, pw: G.pw || 0, reach: c.putter ? dist(st.pos, h.pinPos) : Math.min(400, clubMax(st.ch, c, st.lie)), tee: st.strokes === 0, color: (st.ch && st.ch.color) || '#c8283a', fly: ph === 'fly' && G.A ? { t: G.A.t, tf: G.A.tf, tr: G.A.tr, res: G.A.res } : null }; },
+  report: m => { try { nreq('PUT', '/g3err/' + ((G.human && G.human.ch && G.human.ch.id) || 'x'), { m: String(m).slice(0, 400), v: VERSION, t: Date.now(), ua: navigator.userAgent.slice(0, 120) }); } catch (e) { } }, /* v2.81.3 3D 오류를 서버에 남겨 원인 확인 */
   testLie: (l) => { G.human.lie = l; return l; },
   testRain: (on) => { G.rain = !!on; G.wind = { x: 9, y: 3 }; return G.rain; },
   testGreen: (dx, dy) => { try { const h = curHole(), st = G.human; st.pos = { x: h.pinPos.x + dx, y: h.pinPos.y + dy }; st.lie = 'green'; G.ci = CLUBS.length - 1; return h.slope; } catch (e) { return String(e); } },
@@ -2976,7 +2977,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.81.2';
+const VERSION = 'v2.81.3';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3001,6 +3002,8 @@ const ABOUT = [
  ['저장', '지갑·레벨·장비·스토리는 이 기기 브라우저에 저장됩니다. 결과는 카톡 붙여넣기용으로 복사할 수 있습니다.'],
 ];
 const CHANGELOG = [
+  { v: 'v2.81.3', d: '2027-01-01', t: '🛠 3D 화면이 하늘만 보이고 골퍼·코스가 사라지던 버그를 고쳤어요. 🌾 러프에서는 공이 풀에 살짝 묻히고, 벙커에서는 모래에 박혀 보여요' },
+  { v: 'v2.81.3', d: '2027-01-01', t: '🌾 3D 라이 표현: 러프에서는 공이 풀에 살짝 묻히고, 벙커에서는 모래에 박혀 보여요' },
   { v: 'v2.81.2', d: '2027-01-01', t: '🎥 3D 그린 쪽 중계 카메라: 공이 그린으로 날아가면 핀 뒤에서 날아오는 공을 잡고, 굴러가면 낮게 따라가요' },
   { v: 'v2.81.1', d: '2027-01-01', t: '🚁 3D 홀 소개: 티샷 전에 티잉 그라운드 위 하늘에서 그린까지 날아가며 홀을 보여 준 뒤 골퍼 뒤로 돌아와요' },
   { v: 'v2.81.0', d: '2027-01-01', t: '💥 3D 임팩트 연출: 벙커샷은 모래가 확 폭발하고, 러프는 풀이, 페어웨이는 잔디 조각(디봇)이 튀어요' },
@@ -3756,7 +3759,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.81.2', W2A = 'rpg2/', W2AV = '10'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.81.3', W2A = 'rpg2/', W2AV = '10'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
