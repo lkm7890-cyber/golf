@@ -2989,7 +2989,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.84.3';
+const VERSION = 'v2.84.4';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3014,6 +3014,7 @@ const ABOUT = [
  ['저장', '지갑·레벨·장비·스토리는 이 기기 브라우저에 저장됩니다. 결과는 카톡 붙여넣기용으로 복사할 수 있습니다.'],
 ];
 const CHANGELOG = [
+  { v: 'v2.84.4', d: '2027-01-02', t: '🌀 판통 월드: 다른 사냥터로 넘어가는 출입구 바닥에 푸른 빛 고리가 돌고, 위에 갈 곳 이름이 떠서 한눈에 찾을 수 있어요' },
   { v: 'v2.84.3', d: '2027-01-02', t: '🎯 3D 골프: 실제 코스처럼 페어웨이 가운데에 그린까지 100(빨강)·150(흰색)·200(파랑) 거리 표시판이 있고, 가장자리에는 같은 색 말뚝이 서 있어요' },
   { v: 'v2.84.2', d: '2027-01-02', t: '🏌 3D 골프: 조준하는 동안 골퍼가 프로처럼 클럽을 두 번 살짝 흔드는 왜글 동작을 해요 (퍼팅은 작게)' },
   { v: 'v2.84.1', d: '2027-01-02', t: '🌧 판통 월드: 비 오는 폭풍바위 폐허 바닥에 빗방울이 톡톡 튀며 물결이 번져요. 던전의 푸른 빛 입자는 작고 은은하게 줄였어요' },
@@ -3801,7 +3802,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.84.3', W2A = 'rpg2/', W2AV = '10'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.84.4', W2A = 'rpg2/', W2AV = '10'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
@@ -5392,7 +5393,7 @@ function w2Draw(S) {
   if (S.mark && S.t - S.mark.t < .8) { const [mx, my] = pj(S.mark.x, S.mark.y), a = 1 - (S.t - S.mark.t) / .8; x.strokeStyle = `rgba(255,220,120,${a})`; x.lineWidth = 2; x.beginPath(); x.ellipse(mx, my, 18 * Z * (1.4 - a * .4), 9 * Z * (1.4 - a * .4), 0, 0, 6.29); x.stroke(); }
   const tg = S.P.tgt && !S.P.tgt.npc && S.P.tgt.hp > 0 ? S.P.tgt : null; if (tg) { const [mx, my] = pj(tg.x, tg.y); x.strokeStyle = tg.rp ? '#ff3a3a' : '#ff8a3a'; x.lineWidth = 2; x.beginPath(); x.ellipse(mx, my, 24 * Z, 12 * Z, 0, 0, 6.29); x.stroke(); }
   if (S.ring && S.t - S.ring.t0 < .5) { const [mx, my] = pj(S.ring.x, S.ring.y), a = (S.t - S.ring.t0) / .5; x.save(); x.globalCompositeOperation = 'lighter'; x.strokeStyle = `rgba(255,180,80,${1 - a})`; x.lineWidth = 6 * (1 - a) + 1; x.beginPath(); x.ellipse(mx, my, 2.2 * 48 * Z * (.4 + a * .6), 2.2 * 24 * Z * (.4 + a * .6), 0, 0, 6.29); x.stroke(); x.restore(); }
-  if (S.fp && S.fp.length) { const lt1 = W2MAP[S.mk] || {}; if (!(lt1.snow || S.mk === 'dune')) S.fp = []; else { x.save(); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.filter = 'none'; for (const f of S.fp) { const a = (S.t - f.t0) / 7; if (a >= 1) continue; const [fx, fy] = pj(f.x, f.y), [gx, gy] = pj(f.x + Math.cos(f.a) * .1, f.y + Math.sin(f.a) * .1), an = Math.atan2(gy - fy, gx - fx); x.fillStyle = lt1.snow ? `rgba(105,115,135,${(1 - a) * .5})` : `rgba(110,75,40,${(1 - a) * .45})`; x.beginPath(); x.ellipse(fx, fy, 8.5 * Z, 3.6 * Z, an, 0, 6.2832); x.fill(); } x.restore(); } } /* v2.82.5 발자국은 바닥 단계에 그림 */
+  if (S.fp && S.fp.length) { const lt1 = W2MAP[S.mk] || {}; if (!(lt1.snow || S.mk === 'dune')) S.fp = []; else { x.save(); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.filter = 'none'; for (const f of S.fp) { const a = (S.t - f.t0) / 7; if (a >= 1) continue; const [fx, fy] = pj(f.x, f.y), [gx, gy] = pj(f.x + Math.cos(f.a) * .1, f.y + Math.sin(f.a) * .1), an = Math.atan2(gy - fy, gx - fx); x.fillStyle = lt1.snow ? `rgba(105,115,135,${(1 - a) * .5})` : `rgba(110,75,40,${(1 - a) * .45})`; x.beginPath(); x.ellipse(fx, fy, 8.5 * Z, 3.6 * Z, an, 0, 6.2832); x.fill(); } x.restore(); } } /* v2.82.5 발자국은 바닥 단계에 그림 */   try { if (S.M && S.M.ev && !S.ps) for (const e of S.M.ev) { const to = W2EVT[e.to]; if (!to || !W2MAP[to]) continue; const ex = e.x + e.w / 2, ey = e.y + e.h / 2; if (Math.abs(ex - S.P.x) > 16 || Math.abs(ey - S.P.y) > 16) continue; const [gx, gy] = pj(ex, ey), R = Math.max(26, Math.min(70, (e.w + e.h) * 14)) * Z, T = S.t; x.save(); x.globalCompositeOperation = 'lighter'; const g = x.createRadialGradient(gx, gy, 0, gx, gy, R); g.addColorStop(0, 'rgba(140,220,255,.45)'); g.addColorStop(.6, 'rgba(80,150,255,.18)'); g.addColorStop(1, 'rgba(60,120,255,0)'); x.fillStyle = g; x.beginPath(); x.ellipse(gx, gy, R, R * .5, 0, 0, 6.2832); x.fill(); x.lineWidth = 2 * Z; for (let r = 0; r < 2; r++) { const ph = (T * .6 + r * .5) % 1; x.strokeStyle = `rgba(170,235,255,${.6 * (1 - ph)})`; x.beginPath(); x.ellipse(gx, gy, R * (.35 + ph * .65), R * .5 * (.35 + ph * .65), 0, 0, 6.2832); x.stroke(); } x.strokeStyle = 'rgba(200,245,255,.55)'; x.setLineDash([6 * Z, 8 * Z]); x.lineDashOffset = -T * 30 * Z; x.beginPath(); x.ellipse(gx, gy, R * .8, R * .4, 0, 0, 6.2832); x.stroke(); x.setLineDash([]); for (let i = 0; i < 8; i++) { const k = ((T * .5 + i / 8) % 1), a = i * 2.3 + T * .8, px2 = gx + Math.cos(a) * R * .6, py2 = gy + Math.sin(a) * R * .3 - k * 70 * Z; x.fillStyle = `rgba(190,240,255,${.8 * (1 - k)})`; x.beginPath(); x.arc(px2, py2, 2.2 * Z, 0, 6.2832); x.fill(); } x.restore(); x.save(); x.font = `bold ${Math.round(11 * Math.max(.85, Z) * W2FS)}px sans-serif`; x.textAlign = 'center'; x.lineWidth = 3; x.strokeStyle = 'rgba(0,0,0,.8)'; const lb = '➜ ' + W2MAP[to].n; x.strokeText(lb, gx, gy - 46 * Z); x.fillStyle = '#bfefff'; x.fillText(lb, gx, gy - 46 * Z); x.restore(); } } catch (e) { } /* v2.84.4 사냥터 출입구에 푸른 빛 고리와 갈 곳 이름 */
   for (const d of S.drops) L.push({ d: d.x + d.y, xx: d.x, drop: d });
   for (const m of S.mons) if (m.st !== 'dead' || S.t - (m.rsp - (m.D.boss ? 300 : 14)) < 3) L.push({ d: m.x + m.y, xx: m.x, mon: m });
   for (const n of S.npcs) L.push({ d: n.x + n.y, xx: n.x, npc: n }); for (const q of Object.values(S.rp)) L.push({ d: q.x + q.y, xx: q.x, rp: q }); for (const q of (S.rdAi || [])) if (q.hp > 0) L.push({ d: q.x + q.y, xx: q.x, rp: q }); /* v2.57.6 레이드에 들어온 흑풍 혈맹 AI */
