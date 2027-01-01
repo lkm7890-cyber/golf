@@ -2989,7 +2989,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.82.8';
+const VERSION = 'v2.82.9';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3014,6 +3014,7 @@ const ABOUT = [
  ['저장', '지갑·레벨·장비·스토리는 이 기기 브라우저에 저장됩니다. 결과는 카톡 붙여넣기용으로 복사할 수 있습니다.'],
 ];
 const CHANGELOG = [
+  { v: 'v2.82.9', d: '2027-01-02', t: '🌙 RPG도 실제 시간에 따라 빛이 바뀌어요. 새벽엔 분홍빛, 저녁엔 노을빛, 밤엔 푸른 밤빛에 내 캐릭터 둘레만 따뜻한 불빛 (무한의 탑·혈맹 전장 제외, 절전 모드면 꺼짐)' },
   { v: 'v2.82.8', d: '2027-01-02', t: '🏌 3D 골프: 친 뒤 골퍼가 피니시 자세 그대로 고개를 돌려 날아가는 공을 눈으로 따라가요' },
   { v: 'v2.82.7', d: '2027-01-02', t: '🐦 RPG 판통 마을·들판·대평원·고원·숲 하늘 위로 새 떼가 날갯짓하며 지나가요' },
   { v: 'v2.82.6', d: '2027-01-02', t: '🌅 3D 골프: 실제 시간에 따라 해 높이와 빛이 바뀌어요. 아침·저녁엔 해가 낮아 노을빛이 돌고 그림자가 길어지고, 한낮엔 밝고 선명해요' },
@@ -3786,7 +3787,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.82.8', W2A = 'rpg2/', W2AV = '10'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.82.9', W2A = 'rpg2/', W2AV = '10'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
@@ -5021,6 +5022,7 @@ function w2WispDraw(x, S, pj, Z) { if (S.castFx && S.t - S.castFx.t0 < .75 && !S
   if (S.dring && S.dring.length) { S.dring = S.dring.filter(r => S.t - r.t0 < .5); x.save(); for (const r of S.dring) { const k = (S.t - r.t0) / .5, [cx, cy] = pj(r.x, r.y), R0 = (r.b ? 70 : 38) * Z * (.3 + k); x.globalAlpha = (1 - k) * .8; x.strokeStyle = r.b ? '#ffd54a' : '#e8f0ff'; x.lineWidth = Math.max(1, (r.b ? 5 : 3) * Z * (1 - k)); x.beginPath(); x.ellipse(cx, cy, R0, R0 * .5, 0, 0, 6.2832); x.stroke(); for (let i = 0; i < 8; i++) { const an = i / 8 * 6.2832 + r.t0 * 3, rr = R0 * (.6 + .5 * k); x.fillStyle = r.b ? '#ffe08a' : '#cfe0ff'; x.fillRect(cx + Math.cos(an) * rr - 1.5 * Z, cy + Math.sin(an) * rr * .5 - (14 * k) * Z - 1.5 * Z, 3 * Z, 3 * Z); } } x.restore(); } /* v2.81.9 몬스터 쓰러질 때 땅에 퍼지는 고리와 파편 */
   if (!S.wisp || !S.wisp.length) return; S.wisp = S.wisp.filter(w => S.t - w.t0 < (w.b ? 1.8 : 1.1)); x.save(); x.globalCompositeOperation = 'lighter'; for (const w of S.wisp) { const d = w.b ? 1.8 : 1.1, k = (S.t - w.t0) / d, a = Math.sin(Math.min(1, k * 1.2) * Math.PI), [cx, cy] = pj(w.x, w.y), yy = cy - (30 + k * (w.b ? 130 : 80)) * Z, xx = cx + Math.sin(k * 9 + w.x) * 6 * Z, r = (w.b ? 24 : 14) * Z, C = w.b ? '255,210,110' : '170,220,255', g = x.createRadialGradient(xx, yy, 0, xx, yy, r); g.addColorStop(0, `rgba(255,255,255,${a * .9})`); g.addColorStop(.35, `rgba(${C},${a * .55})`); g.addColorStop(1, `rgba(${C},0)`); x.fillStyle = g; x.beginPath(); x.arc(xx, yy, r, 0, 6.283); x.fill(); x.fillStyle = `rgba(${C},${a * .35})`; for (let q = 1; q <= 3; q++) { x.beginPath(); x.arc(xx - Math.sin(k * 9 + w.x - q * .5) * 4 * Z, yy + q * 7 * Z, r * (.35 - q * .07), 0, 6.283); x.fill(); } } x.restore(); }
 function w2AmbDraw(x, S, px, py, VW, VH, Z, lit) { const D = W2MAP[S.mk] || {}, d = S.dpr || 1; if (S.ps) return; /* 절전 모드면 생략 */
+  try { if (!D.tower && S.mk !== 'cwar') { const _n = new Date(), hr = _n.getHours() + _n.getMinutes() / 60; let col = null, al = 0; if (hr >= 17 && hr < 19) { al = Math.sin((hr - 17) / 2 * Math.PI) * .13; col = '255,130,50'; } else if (hr >= 19 || hr < 5) { al = hr >= 19 && hr < 20 ? (hr - 19) * .2 : hr >= 4 && hr < 5 ? (5 - hr) * .2 : .2; col = '20,40,110'; } else if (hr >= 5 && hr < 7) { al = Math.sin((hr - 5) / 2 * Math.PI) * .1; col = '255,170,120'; } if (al > .005) { x.save(); x.globalCompositeOperation = col[0] === '2' && col[1] === '0' ? 'multiply' : 'soft-light'; x.fillStyle = col[0] === '2' && col[1] === '0' ? `rgba(${col},${al * 2.2})` : `rgba(${col},${al * 2})`; x.fillRect(0, 0, VW, VH); x.restore(); if (col === '20,40,110') { x.save(); x.globalCompositeOperation = 'lighter'; const R = 150 * Z, g = x.createRadialGradient(px, py - 28 * Z, 0, px, py - 28 * Z, R); g.addColorStop(0, `rgba(255,200,130,${al * .9})`); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(px - R, py - 28 * Z - R, R * 2, R * 2); x.restore(); } } } } catch (e) { } /* v2.82.9 실제 시간에 따라 아침·노을·밤 빛 */
   if (lit >= .22) { const fl = 1 + .06 * Math.sin(S.t * 9.3) + .04 * Math.sin(S.t * 23.1), R = 200 * Z * fl, g = x.createRadialGradient(px, py - 30 * Z, 0, px, py - 30 * Z, R); x.save(); x.globalCompositeOperation = 'lighter'; g.addColorStop(0, `rgba(255,186,110,${.32 * fl})`); g.addColorStop(.5, `rgba(255,150,80,${.13 * fl})`); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(px - R, py - 30 * Z - R, R * 2, R * 2); x.restore(); } /* 어두운 곳: 주인공 둘레 따뜻한 불빛 (살짝 일렁임) */
   if (D.snow || D.ember || S.mk === 'town') return;
   if (lit >= .2) { x.save(); x.globalCompositeOperation = 'lighter'; const dg = D.fog && lit >= .45, n = dg ? 26 : 40, C = dg ? '150,200,255' : '210,255,120'; for (let i = 0; i < n; i++) { const bx = ((i * 173.3 + Math.sin(S.t * .23 + i) * 60 + S.t * (6 + i % 4 * 3)) % (VW + 80) + VW + 80) % (VW + 80) - 40, by = ((i * 97.7 + Math.cos(S.t * .31 + i * 1.7) * 40 - S.t * (4 + i % 3 * 2)) % (VH + 80) + VH + 80) % (VH + 80) - 40, bl = Math.max(0, Math.sin(S.t * (1.3 + i % 5 * .3) + i * 2.1)), r = (3.4 + i % 3 * 1.4) * d; if (bl < .05) continue; const g = x.createRadialGradient(bx, by, 0, bx, by, r * 5); g.addColorStop(0, `rgba(255,255,230,${bl})`); g.addColorStop(.3, `rgba(${C},${bl * .7})`); g.addColorStop(1, `rgba(${C},0)`); x.fillStyle = g; x.fillRect(bx - r * 5, by - r * 5, r * 10, r * 10); } x.restore(); } /* 반딧불(던전은 푸른 빛 입자) */
