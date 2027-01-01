@@ -4,7 +4,7 @@ import { makeScene } from './g3dr.js';
 import { loadGolfer } from './golfer3.js';
 const V = THREE.Vector3;
 let cv, R, A = null, aimG = null, gf = null, ball, tee, holeKey = '', building = false, lastFocus = '', failed = false;
-let fxI = null, fxIOn = 0, impDone = false, aimT0 = -9, aimKey = '', slopeG = null, trail = null, trN = 0, fx = null, fxOn = 0, fxLand = false, ripple = null;
+let gCut = false, fxI = null, fxIOn = 0, impDone = false, aimT0 = -9, aimKey = '', slopeG = null, trail = null, trN = 0, fx = null, fxOn = 0, fxLand = false, ripple = null;
 let swing = { phase: '', p: 0, hold: 0, t0: 0, launchT: -1 }, camP = new V(), camL = new V(), camInit = false, fpsT = 0, fpsN = 0, lowFps = 0;
 const S = () => (window.__g3 && window.__g3.state && window.__g3.state()) || null;
 const lo = (() => { const m = navigator.deviceMemory || 4, mob = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent); return mob || m < 6; })();
@@ -73,16 +73,18 @@ function frame(ts) {
     fx.userData.lt = t;
     if (ripple && ripple.visible) { const u = t - ripple.userData.t0; ripple.scale.setScalar(1 + u * 6); ripple.material.opacity = Math.max(0, .7 - u * .45); if (u > 1.6) ripple.visible = false; } }
   // 카메라
-  let cP, cL;
+  let cP, cL; if (st.phase !== 'fly') gCut = false;
   if (st.phase !== 'fly') { cP = bw.clone().addScaledVector(T, putt ? -3.2 : -5.2).addScaledVector(Rr, putt ? -.3 : -.7).addScaledVector(up, putt ? 1.9 : 2.2); cL = bw.clone().addScaledVector(T, putt ? Math.max(4, (st.reach || 8) * .8) : 45).addScaledVector(Rr, -.45).addScaledVector(up, putt ? -.3 : -.5); }
   else { const r = st.fly.res, ld = new V((r.fin || r.land).x, 0, -(r.fin || r.land).y), tot = st.fly.tf + st.fly.tr, u = Math.min(1, st.fly.t / tot), bpos = ball.position.clone();
     if (putt || (r.carry || 0) < 30) { cP = bw.clone().addScaledVector(T, -3).addScaledVector(up, 2.2).lerp(bpos.clone().addScaledVector(T, -4).addScaledVector(up, 2.4), u); cL = bpos; }
     else if (u < .5) { cP = bpos.clone().addScaledVector(T, -10 - bp.h * .2).addScaledVector(up, 3 + bp.h * .6).addScaledVector(Rr, 2); cL = bpos.clone().addScaledVector(T, 10); }
-    else { cP = ld.clone().addScaledVector(T, -18).addScaledVector(Rr, 14).addScaledVector(up, 7); cL = bpos; } }
+    else { const pin = st.hole && st.hole.pinPos, P = pin ? new V(pin.x, 0, -pin.y) : ld, onG = r.tFin === 'green' || (pin && P.distanceTo(ld) < 22);
+      if (onG) { const rollK = Math.min(1, Math.max(0, (st.fly.t - st.fly.tf) / Math.max(.5, st.fly.tr))), G0 = P.clone().lerp(ld, .5).addScaledVector(up, 1); cP = P.clone().addScaledVector(T, 12 - rollK * 3).addScaledVector(Rr, .9).addScaledVector(up, 2.3 - rollK * .8); cL = G0.lerp(bpos, bpos.y > 3 ? .18 : .6); if (!gCut) { gCut = true; camP.copy(cP); camL.copy(cL); } } /* v2.81.2 그린 쪽 중계 카메라: 핀 뒤에서 날아오는 공을 잡고 굴러가면 낮게 */
+      else { cP = ld.clone().addScaledVector(T, -18).addScaledVector(Rr, 14).addScaledVector(up, 7); cL = bpos; } } }
   if (st.phase === 'aim' && !putt && st.tee) { const ut = window.__g3dbg === 3 ? .35 : (t - aimT0) / 3.4; if (ut >= 0 && ut < 1) { const pin = st.hole.pinPos, P = new V(pin.x, 0, -pin.y), d = new V().subVectors(P, bw).setY(0).normalize(), e = ut * ut * (3 - 2 * ut); const L = P.distanceTo(bw), a0 = bw.clone().addScaledVector(d, -12).addScaledVector(up, 34), a1 = P.clone().addScaledVector(d, -Math.min(45, L * .25)).addScaledVector(up, 20); cP = a0.lerp(a1, e); cL = P.clone().addScaledVector(up, 1); if (ut < .03) { camP.copy(cP); camL.copy(cL); } } } /* v2.81.1 홀 소개: 티샷 전 그린→티로 하늘에서 훑기 */
   if (st.phase === 'aim' && !putt) { const u = window.__g3dbg === 2 ? .2 : (t - aimT0 - (st.tee ? 3.4 : 0)) / 2.6; if (u >= 0 && u < 1) { gf.root.updateMatrixWorld(true); const hd = gf.headPos ? gf.headPos() : bw.clone().setY(1.5), fP = gf.root.localToWorld(new V(1.75, .78, 1.55)), fL = hd.clone().addScaledVector(up, -.12), e = u < .45 ? 0 : (u - .45) / .55, ee = e * e * (3 - 2 * e); if (u < .05) { camP.copy(fP); camL.copy(fL); } cP = fP.lerp(cP, ee); cL = fL.lerp(cL, ee); } }
   if (!camInit) { camP.copy(cP); camL.copy(cL); camInit = true; } const k = st.phase === 'fly' ? .09 : .25; camP.lerp(cP, k); camL.lerp(cL, st.phase === 'fly' ? .25 : .3);
-  A.cam.aspect = cv.width / cv.height; A.cam.fov = st.phase === 'fly' ? 50 : 45; A.cam.updateProjectionMatrix(); A.cam.position.copy(camP); A.cam.lookAt(camL);
+  A.cam.aspect = cv.width / cv.height; A.cam.fov = st.phase === 'fly' ? 50 : 45; A.cam.updateProjectionMatrix(); A.cam.position.copy(camP); A.cam.lookAt(camL); if (window.__g3dbg) window.__g3cam = { p: camP.toArray().map(v => +v.toFixed(1)), l: camL.toArray().map(v => +v.toFixed(1)), ph: st.phase, ft: st.fly ? +st.fly.t.toFixed(2) : -1, g: gCut };
   A.tick(t); A.render();
   // 느리면 2D로
   fpsN++; if (!fpsT) fpsT = t; if (t - fpsT > 3) { const fps = fpsN / (t - fpsT); fpsT = t; fpsN = 0; if (fps < 14 && !(function () { try { return localStorage.getItem('jt_g3d_force') === '1'; } catch (e) { return false; } })()) { if (++lowFps >= 2) { failed = true; window.__g3 && window.__g3.slow && window.__g3.slow(Math.round(fps)); } } else lowFps = 0; }
