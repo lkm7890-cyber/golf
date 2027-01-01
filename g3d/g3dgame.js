@@ -29,7 +29,7 @@ async function build(st) {
 }
 function place(st) {
   const a = st.aim, bw = new V(st.pos.x, 0, -st.pos.y), T = tdir(a);
-  gf.root.rotation.set(0, Math.PI / 2 - a, 0); gf.root.position.copy(bw).sub(new V(0, 0, gf.ball.z).applyQuaternion(gf.root.quaternion)); gf.root.position.y = 0; gf.root.updateMatrixWorld(true);
+  gf.root.rotation.set(0, Math.PI / 2 - a, 0); gf.setClub(st.club || (st.putter ? 'P' : 'I7')); gf.root.position.copy(bw).sub(new V(gf.ball.x, 0, gf.ball.z).applyQuaternion(gf.root.quaternion)); gf.root.position.y = 0; gf.root.updateMatrixWorld(true);
   const fk = Math.round(st.pos.x) + ',' + Math.round(st.pos.y) + ',' + Math.round(a * 10); if (fk !== lastFocus) { lastFocus = fk; A.setFocus(st.pos.x + Math.sin(a) * 8, st.pos.y + Math.cos(a) * 8, -a); }
   gf.setShirt(st.color || '#c8283a'); tee.visible = !!st.tee; tee.position.set(bw.x, .025, bw.z);
   return { bw, T, Rr: rdir(a) };
