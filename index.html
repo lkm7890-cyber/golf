@@ -2989,7 +2989,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.83.4';
+const VERSION = 'v2.83.5';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3014,6 +3014,7 @@ const ABOUT = [
  ['저장', '지갑·레벨·장비·스토리는 이 기기 브라우저에 저장됩니다. 결과는 카톡 붙여넣기용으로 복사할 수 있습니다.'],
 ];
 const CHANGELOG = [
+  { v: 'v2.83.5', d: '2027-01-02', t: '💥 RPG 데미지·회복 숫자가 톡 튀어나왔다가 부드럽게 떠올라요. 치명타 숫자는 더 크게 튀고 잠깐 흔들려요' },
   { v: 'v2.83.4', d: '2027-01-02', t: '⚪ 3D 골프: 공에 진짜 골프공처럼 딤플(오목한 점) 무늬가 생겼고, 굴러갈 때 실제로 데굴데굴 회전해요' },
   { v: 'v2.83.3', d: '2027-01-02', t: '💓 RPG 체력이 30% 아래로 떨어지면 화면 가장자리가 붉게 두근거려서 물약 먹을 때를 바로 알 수 있어요 (절전 모드에서도 보여요)' },
   { v: 'v2.83.2', d: '2027-01-02', t: '☁ 3D 골프: 맑은 날엔 구름 그림자가 코스 위를 천천히 흘러 지나가요' },
@@ -3792,7 +3793,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.83.4', W2A = 'rpg2/', W2AV = '10'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.83.5', W2A = 'rpg2/', W2AV = '10'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
@@ -5438,7 +5439,7 @@ function w2Draw(S) {
   if (W2MAP[S.mk].fog) { x.save(); x.globalCompositeOperation = 'lighter'; for (let i = 0; i < 18; i++) { const fx = ((i * 197 + S.t * (12 + i % 5 * 4)) % (VW + 300)) - 150, fy = (i * 71 % VH); const g2 = x.createRadialGradient(fx, fy, 0, fx, fy, 120 * (S.dpr || 1)); g2.addColorStop(0, 'rgba(120,130,160,.06)'); g2.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g2; x.fillRect(fx - 120, fy - 120, 240, 240); } x.restore(); }
   if (S.hurt > 0) { x.fillStyle = `rgba(160,0,0,${S.hurt})`; x.fillRect(0, 0, VW, VH); }
   // 피해 숫자
-  for (const f of S.fx) { const a = (S.t - f.t0) / 1.1, [cx, cy] = pj(f.x, f.y); x.globalAlpha = Math.min(1, 2 - a * 2); x.font = `bold ${Math.round((f.big ? 20 : 15) * Math.max(.85, Z) * W2FS)}px sans-serif`; x.textAlign = 'center'; x.lineWidth = 3; x.strokeStyle = '#000'; const o = f.o | 0, xx = cx + (o % 2 ? 16 : o ? -16 : 0) * Z, yy = cy - 100 * Z - a * 40 - o * 15 * Z; x.strokeText(f.t, xx, yy); x.fillStyle = f.c; x.fillText(f.t, xx, yy); } /* v2.43.3: 이름표 위로 띄우고, 겹치면 옆·위로 비켜 씀 */ x.globalAlpha = 1;
+  for (const f of S.fx) { const a = (S.t - f.t0) / 1.1, [cx, cy] = pj(f.x, f.y); x.globalAlpha = Math.min(1, 2 - a * 2); x.font = `bold ${Math.round((f.big ? 20 : 15) * Math.max(.85, Z) * W2FS)}px sans-serif`; x.textAlign = 'center'; x.lineWidth = 3; x.strokeStyle = '#000'; const o = f.o | 0, ea = 1 - (1 - Math.min(1, a)) * (1 - Math.min(1, a)), xx = cx + (o % 2 ? 16 : o ? -16 : 0) * Z + (f.big && a < .25 ? Math.sin(S.t * 90) * 3 * (1 - a / .25) : 0), yy = cy - 100 * Z - ea * 52 - o * 15 * Z, sc = a < .12 ? 1 + (f.big ? .9 : .55) * (1 - a / .12) : 1; x.save(); x.translate(xx, yy); x.scale(sc, sc); x.strokeText(f.t, 0, 0); x.fillStyle = f.c; x.fillText(f.t, 0, 0); x.restore(); } /* v2.83.5 숫자가 톡 튀어나오고(치명타는 흔들림) 부드럽게 떠오름 */ /* v2.43.3: 이름표 위로 띄우고, 겹치면 옆·위로 비켜 씀 */ x.globalAlpha = 1;
 }
 
 // ----- 같은 맵 실제 멤버 (보이기·PK) -----
