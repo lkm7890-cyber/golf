@@ -1,7 +1,7 @@
 // 실사 사람 골퍼(ara3d·MakeHuman CC0 모델)에 프로 스윙을 입히는 코드: 몸통 회전 + 팔·다리 IK + 스윙 평면
 import * as THREE from 'three';
-import { GLTFLoader } from './jsm/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from './jsm/libs/meshopt_decoder.module.js';
+import { GLTFLoader } from './jsm/GLTFLoader.js';
+import { MeshoptDecoder } from './jsm/meshopt_decoder.module.js';
 const V = THREE.Vector3, Q = THREE.Quaternion;
 // 키프레임: 시각 p, 팔 회전 sw, 손목 ck, 어깨 sh, 골반 hp, 골반 이동 sl, 척추 옆기울기 tl, 앞숙임 fw, 무릎 낮춤 dn, 오른발꿈치 heel
 const KF = [[0, 0, 0, 0, 0, 0, .12, .55, .07, 0], [.5, .85, .72, .85, .3, -.03, .12, .55, .07, 0], [1, 2.78, 1.88, 1.62, .78, -.02, .08, .5, .075, 0], [1.4, 2.35, 2.0, 1.3, .35, .06, .14, .53, .085, 0], [1.75, 1.0, 1.35, .45, -.3, .1, .22, .56, .09, .1], [2, -.02, .05, -.15, -.6, .12, .24, .55, .07, .25], [2.35, -1.25, -.15, -.95, -.92, .14, .14, .42, .05, .55], [3, -2.55, -1.35, -1.75, -1.3, .13, .0, .12, .02, .9]];

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Sky } from './jsm/Sky.js';
 import { Water } from './jsm/Water.js';
 import { RoundedBoxGeometry } from './jsm/RoundedBoxGeometry.js';
-import { EffectComposer } from './jsm/postprocessing/EffectComposer.js'; import { RenderPass } from './jsm/postprocessing/RenderPass.js'; import { ShaderPass } from './jsm/postprocessing/ShaderPass.js'; import { OutputPass } from './jsm/postprocessing/OutputPass.js'; import { GTAOPass } from './jsm/postprocessing/GTAOPass.js'; import { UnrealBloomPass } from './jsm/postprocessing/UnrealBloomPass.js'; import { SMAAPass } from './jsm/postprocessing/SMAAPass.js';
+import { EffectComposer } from './jsm/EffectComposer.js'; import { RenderPass } from './jsm/RenderPass.js'; import { ShaderPass } from './jsm/ShaderPass.js'; import { OutputPass } from './jsm/OutputPass.js'; import { GTAOPass } from './jsm/GTAOPass.js'; import { UnrealBloomPass } from './jsm/UnrealBloomPass.js'; import { SMAAPass } from './jsm/SMAAPass.js';
 const hsh = (ix, iy) => { let h = Math.imul(ix | 0, 374761393) + Math.imul(iy | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy); const a = hsh(xi, yi), b = hsh(xi + 1, yi), c = hsh(xi, yi + 1), d = hsh(xi + 1, yi + 1); return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy; };
 const fbm = (x, y) => vn(x, y) * .5 + vn(x * 2.1, y * 2.1) * .3 + vn(x * 4.3, y * 4.3) * .2;
