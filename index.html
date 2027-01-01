@@ -1177,7 +1177,9 @@ window.__g3 = {
   state: () => { if (!G3.on || !G.human) return null;
     if (G.RA) { const A = G.RA, h = curHole(), p = G.pl.find(q => q.ch.id === A.id), t0 = A.t - (A.pre || 0), L = dist(A.from, A.fin), land = A.putt ? A.fin : { x: A.from.x + (A.fin.x - A.from.x) * .86, y: A.from.y + (A.fin.y - A.from.y) * .86 };
       return { active: true, key: (G.course || '') + ':' + G.hi + ':' + (G.nHoles || 0) + (G.rain ? ':r' : ''), rain: !!G.rain, wind: G.wind || null, hole: h, phase: t0 < 0 ? 'power' : 'fly', pos: A.from, aim: Math.atan2(A.fin.x - A.from.x, A.fin.y - A.from.y), putter: !!A.putt, club: A.putt ? 'P' : L > 200 ? 'D' : L > 150 ? 'I5' : L > 90 ? 'I7' : 'PW', pw: Math.min(1, (A.t / Math.max(.1, A.pre || .1)) * 1.15) * (A.putt ? .5 : .9), reach: L, tee: false, other: p ? p.ch.name : '', color: (p && p.ch.color) || '#2a6fd0', fly: t0 < 0 ? null : { t: t0, tf: A.d * (A.putt ? .25 : .8), tr: A.d * (A.putt ? .75 : .2), res: { from: A.from, land, fin: A.fin, carry: L, putter: !!A.putt, tFin: terr(h, A.fin), holed: dist(A.fin, h.pinPos) < .6 } } }; } /* v2.80.5 다른 멤버 샷도 3D로 */
-    if (G.RA) return null; const ph = G.phase; const act = ph === 'aim' || ph === 'power' || ph === 'acc' || (ph === 'fly' && G.A); if (!act) return null; const h = curHole(), st = G.human, c = curClub();
+    if (G.RA) return null; const ph = G.phase; const hw = ph === 'wait' && G.A && G.A.done && G.A.res && G.A.res.holed && G.A.doneAt && performance.now() - G.A.doneAt < 1600; /* v2.80.9 홀인 뒤 1.6초: 공이 컵에 빠지고 세리머니까지 3D로 */
+    if (hw) { const A = G.A, r = A.res, h = curHole(); return { active: true, key: (G.course || '') + ':' + G.hi + ':' + (G.nHoles || 0) + (G.rain ? ':r' : ''), rain: !!G.rain, wind: G.wind || null, hole: h, phase: 'fly', pos: r.from, aim: Math.atan2(r.fin.x - r.from.x, r.fin.y - r.from.y), putter: !!r.putter, club: r.putter ? 'P' : 'PW', pw: 0, reach: 10, tee: false, color: (G.human.ch && G.human.ch.color) || '#c8283a', fly: { t: A.t + (performance.now() - A.doneAt) / 1000, tf: A.tf, tr: A.tr, res: r } }; }
+    const act = ph === 'aim' || ph === 'power' || ph === 'acc' || (ph === 'fly' && G.A); if (!act) return null; const h = curHole(), st = G.human, c = curClub();
     return { active: true, key: (G.course || '') + ':' + G.hi + ':' + (G.nHoles || 0) + (G.rain ? ':r' : ''), rain: !!G.rain, wind: G.wind || null, hole: h, phase: ph, pos: st.pos, aim: aimAngle(), putter: !!c.putter, club: c.id, pw: G.pw || 0, reach: c.putter ? dist(st.pos, h.pinPos) : Math.min(400, clubMax(st.ch, c, st.lie)), tee: st.strokes === 0, color: (st.ch && st.ch.color) || '#c8283a', fly: ph === 'fly' && G.A ? { t: G.A.t, tf: G.A.tf, tr: G.A.tr, res: G.A.res } : null }; },
   testRain: (on) => { G.rain = !!on; G.wind = { x: 9, y: 3 }; return G.rain; },
   testGreen: (dx, dy) => { try { const h = curHole(), st = G.human; st.pos = { x: h.pinPos.x + dx, y: h.pinPos.y + dy }; st.lie = 'green'; G.ci = CLUBS.length - 1; return h.slope; } catch (e) { return String(e); } },
@@ -1643,7 +1645,7 @@ function update(dt) {
   if (G.phase === 'acc' && !G.zset) { G.zset = true; const c = curClub(), st = G.human; const clubF = c.putter ? 1.2 : c.id === 'D' ? .8 : c.id === 'W' ? .88 : c.id === 'SW' ? 1.15 : 1, lieF = { tee: 1.05, fairway: 1, fringe: 1, rough: .78, trees: .7, bunker: .62, green: 1 }[st.lie] || 1, pwF = c.putter ? 1 : 1.22 - .42 * (G.pw || 0); G.zmod = clamp(clubF * lieF * pwF, .45, 1.3); const z = zoneOf(st.ch, true) * 100; $('#azone').style.left = (50 - z) + '%'; $('#azone').style.width = (z * 2) + '%'; paintAcc(zoneOf(st.ch, true)); const why = []; if (clubF < .95) why.push('긴 클럽'); if (lieF < .95) why.push(st.lie === 'bunker' ? '벙커' : '러프'); if (pwF < .85) why.push('풀스윙'); if (clubF > 1.05) why.push('짧은 클럽'); $('#hint').textContent = `🎯 스윗스팟 폭 ${Math.round(G.zmod * 100)}%${why.length ? ' (' + why.join('·') + ')' : ''}`; }
   if (G.phase === 'acc') { G.meterT += dt; const per = 1.8 * (G.human.ch.id === 'ej' ? 1.2 : 1) / Math.min(1.5, (G.accMul || 1) * (G.gucciMul || 1) * (G.windAcc || 1) * (1 + clamp((hbBpm(true) - 70) / 60, -.15, 1) * .15)); G.acc = Math.sin(G.meterT / per * TAU - Math.PI / 2 + Math.PI); G.acc = -Math.cos(G.meterT / per * TAU) * 1; /* 시작 = -1 (왼쪽) */ G.acc = clamp(-Math.cos(G.meterT / per * TAU), -1, 1); $('#acur').style.left = ((G.acc + 1) / 2 * 100) + '%'; $('#atxt').textContent = Math.abs(G.acc) < zoneOf(G.human.ch, true) ? '나이스!' : (G.acc < 0 ? '← 훅' : '슬라이스 →'); if (G.meterT > per * 2.6) launch(); }
   if (G.RA) { const A = G.RA; A.t += dt; const tt = Math.max(0, Math.min(1, (A.t - (A.pre || 0)) / A.d)); camT = { x: A.from.x + (A.fin.x - A.from.x) * tt, y: A.from.y + (A.fin.y - A.from.y) * tt, s: A.putt ? 8 : 2.2 }; if (A.t >= (A.pre || 0) + A.d + .5) { const p = G.pl.find(q => q.ch.id === A.id); if (p) p.rpos = A.fin; G.RA = null; mPlayNext(); } } // 다른 멤버 샷 재생
-  if (G.phase === 'fly' && G.A) { const A = G.A; A.t += dt; const tot = A.tf + A.tr; if (A.t >= tot) { G.A.done = true; shotDone(); } }
+  if (G.phase === 'fly' && G.A) { const A = G.A; A.t += dt; const tot = A.tf + A.tr; if (A.t >= tot) { G.A.done = true; G.A.doneAt = performance.now(); shotDone(); } }
   for (const f of G.fx) f.t += dt; G.fx = G.fx.filter(f => f.t < 1.3);
   const k = Math.min(1, dt * (camZoomOn() ? 2.2 : 5)); if (!(G.phase === 'fly' && G.A && camZoomOn())) { cam.x += (camT.x - cam.x) * k; cam.y += (camT.y - cam.y) * k; cam.s += (camT.s - cam.s) * k; }
   if (G.phase === 'fly' && G.A) { const b = ballPos(), A = G.A, r = A.res;
@@ -2973,7 +2975,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.80.8';
+const VERSION = 'v2.80.9';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -2998,6 +3000,7 @@ const ABOUT = [
  ['저장', '지갑·레벨·장비·스토리는 이 기기 브라우저에 저장됩니다. 결과는 카톡 붙여넣기용으로 복사할 수 있습니다.'],
 ];
 const CHANGELOG = [
+  { v: 'v2.80.9', d: '2027-01-01', t: '🌳 3D: 바람에 나무가 흔들려요(바람이 셀수록 크게, 바람 부는 쪽으로). 🎉 퍼트가 홀컵에 쏙 들어가면 골퍼가 주먹을 불끈 쥐는 세리머니를 해요' },
   { v: 'v2.80.8', d: '2027-01-01', t: '🌧 3D 날씨: 비 오는 날은 잿빛 구름 하늘·빗줄기·흐린 시야로 바뀌고, 깃발이 실제 바람 방향으로 날려요(바람이 셀수록 세게 펄럭)' },
   { v: 'v2.80.7', d: '2027-01-01', t: '🎥 3D 중계 카메라: 샷마다 처음엔 골퍼 앞쪽 낮은 각도에서 얼굴과 어드레스를 비추다가, 스르륵 뒤로 돌아가 조준 화면이 돼요' },
   { v: 'v2.80.6', d: '2027-01-01', t: '⛳ 3D 그린: 퍼팅할 때 그린 경사가 흐르는 화살표로 보여요(경사가 셀수록 진하게). 홀컵에 흰 테두리와 깊이가 생기고, 들어가는 퍼트는 공이 컵 속으로 쏙 빠져요' },
@@ -3749,7 +3752,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.80.8', W2A = 'rpg2/', W2AV = '10'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.80.9', W2A = 'rpg2/', W2AV = '10'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
