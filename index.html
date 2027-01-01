@@ -110,7 +110,7 @@ tr.me td{background:rgba(255,182,39,.13)}
 </head>
 <body>
 <canvas id="cv"></canvas>
-<canvas id="cv3" style="position:fixed;left:0;top:0;width:100%;height:100%;display:none;z-index:2;pointer-events:none"></canvas><style>body.g3on #crt,body.g3on #meme{display:none}</style>
+<canvas id="cv3" style="position:fixed;left:0;top:0;width:100%;height:100%;display:none;z-index:2;pointer-events:none"></canvas><style>body.g3on #crt,body.g3on #meme{display:none}body.g3on #chat{position:fixed;left:8px;right:8px;top:calc(max(8px,env(safe-area-inset-top)) + 24vh);width:auto;max-width:480px;margin:0 auto;opacity:.88;z-index:5}body.g3on #chat>*:nth-last-child(n+3){display:none}body.g3on #chat>*{font-size:11.5px}</style>
 
 <div id="top" style="display:none">
   <div class="pill" id="hinfo"><b id="hname"></b><div id="hsub"></div><div id="who"></div></div>
@@ -2967,7 +2967,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.80.0';
+const VERSION = 'v2.80.1';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -2992,6 +2992,7 @@ const ABOUT = [
  ['저장', '지갑·레벨·장비·스토리는 이 기기 브라우저에 저장됩니다. 결과는 카톡 붙여넣기용으로 복사할 수 있습니다.'],
 ];
 const CHANGELOG = [
+  { v: 'v2.80.1', d: '2027-01-01', t: '🎥 3D 화면일 때 채팅·속보 줄이 스윙을 가리지 않게 화면 위쪽 하늘로 옮기고 최근 두 줄만 보여요' },
   { v: 'v2.80.0', d: '2027-01-01', t: '🎥 실사 3D 라운드 화면(시범): 내 샷 차례에 실제 사람 같은 골퍼가 3D 코스에서 칩니다. 파워 게이지만큼 백스윙하고, 방향을 정하면 다운스윙·피니시, 공이 날아가는 것을 중계 카메라로 따라가요. 나무·잔디는 실사 사진, 하늘·물·그림자도 3D. 오른쪽 위 🎥 버튼으로 3D/2D를 바꿀 수 있고, 폰이 느리면 저절로 2D로 돌아가요. 셔츠 색은 캐릭터 색' },
   { v: 'v2.79.3', d: '2027-01-01', t: '🏠 첫 화면을 ⛳ 골프 / ⚔ 판통 월드 RPG 두 갈래로 나눴어요. 골프를 누르면 라운드·연습·대회 메뉴가 펼쳐지고(다음에 들어와도 그대로), RPG는 바로 들어가요. 주식·클럽하우스·랭킹 같은 공용 기능은 아래에 그대로 있어요' },
    ['v2.79.2', '2027-01-01', ['🌳 골프 코스 나무를 도트 대신 입체 그림으로 (그림자·잎 음영·나무마다 다른 색)', '💧 물: 도트 줄무늬 대신 깊이 그라데이션·물가 빛·반짝이는 물결, 개울은 흐르는 물결', '🏌 골퍼를 약 1.6배 크게']],
@@ -3735,7 +3736,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.80.0', W2A = 'rpg2/', W2AV = '10'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.80.1', W2A = 'rpg2/', W2AV = '10'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
