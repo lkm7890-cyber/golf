@@ -18,7 +18,7 @@ async function build(st) {
     if (!R) { R = new THREE.WebGLRenderer({ canvas: cv, antialias: !lo, powerPreference: 'high-performance' }); }
     R.setPixelRatio(1); R.setSize(cv.width, cv.height, false);
     let treeImg = null; try { const r = await fetch('./g3d/trees.json'); if (r.ok) treeImg = (await r.json()).map(t => ({ ...t, src: './g3d/' + t.src.replace(/^\.\//, '') })); } catch (e) { }
-    A = await makeScene(st.hole, cv, { R, dpr: 1, lo, treeImg, grassImg: './g3d/gx_raw/grass.jpg' });
+    A = await makeScene(st.hole, cv, { R, dpr: 1, lo, treeImg, grassImg: './g3d/gx_raw/grass.jpg', rain: !!st.rain, wind: st.wind || null });
     if (!gf) { gf = await loadGolfer('./g3d/chars/golferGc.glb'); }
     A.S.add(gf.root);
     ball = new THREE.Mesh(new THREE.SphereGeometry(.0215 * 2.2, 20, 14), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .25 })); ball.castShadow = true; A.S.add(ball);
