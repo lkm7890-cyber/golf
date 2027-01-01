@@ -79,7 +79,7 @@ function frame(ts) {
     if (ripple && ripple.visible) { const u = t - ripple.userData.t0; ripple.scale.setScalar(1 + u * 6); ripple.material.opacity = Math.max(0, .7 - u * .45); if (u > 1.6) ripple.visible = false; } }
   // 카메라
   let cP, cL; if (st.phase !== 'fly') gCut = false;
-  if (st.phase !== 'fly') { cP = bw.clone().addScaledVector(T, putt ? -3.2 : -5.2).addScaledVector(Rr, putt ? -.3 : -.7).addScaledVector(up, putt ? 1.9 : 2.2); cL = bw.clone().addScaledVector(T, putt ? Math.max(4, (st.reach || 8) * .8) : 45).addScaledVector(Rr, -.45).addScaledVector(up, putt ? -.3 : -.5); }
+  if (st.phase !== 'fly') { const por = cv.height > cv.width * 1.2; cP = bw.clone().addScaledVector(T, putt ? (por ? -3.6 : -3.2) : (por ? -5.6 : -5.2)).addScaledVector(Rr, putt ? -.3 : (por ? -.55 : -.7)).addScaledVector(up, putt ? (por ? 2.1 : 1.9) : (por ? 2.35 : 2.2)); cL = bw.clone().addScaledVector(T, putt ? Math.max(4, (st.reach || 8) * .8) : 45).addScaledVector(Rr, -.45).addScaledVector(up, putt ? (por ? -1.3 : -.3) : (por ? -4.2 : -.5)); /* v2.81.4 세로 화면: 골퍼가 아래 버튼에 가리지 않게 화면 가운데로 */ }
   else { const r = st.fly.res, ld = new V((r.fin || r.land).x, 0, -(r.fin || r.land).y), tot = st.fly.tf + st.fly.tr, u = Math.min(1, st.fly.t / tot), bpos = ball.position.clone();
     if (putt || (r.carry || 0) < 30) { cP = bw.clone().addScaledVector(T, -3).addScaledVector(up, 2.2).lerp(bpos.clone().addScaledVector(T, -4).addScaledVector(up, 2.4), u); cL = bpos; }
     else if (u < .5) { cP = bpos.clone().addScaledVector(T, -10 - bp.h * .2).addScaledVector(up, 3 + bp.h * .6).addScaledVector(Rr, 2); cL = bpos.clone().addScaledVector(T, 10); }
