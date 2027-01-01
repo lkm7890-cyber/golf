@@ -1,0 +1,61 @@
+// 실사 사람 골퍼(ara3d·MakeHuman CC0 모델)에 프로 스윙을 입히는 코드: 몸통 회전 + 팔·다리 IK + 스윙 평면
+import * as THREE from 'three';
+import { GLTFLoader } from './jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from './jsm/libs/meshopt_decoder.module.js';
+const V = THREE.Vector3, Q = THREE.Quaternion;
+// 키프레임: 시각 p, 팔 회전 sw, 손목 ck, 어깨 sh, 골반 hp, 골반 이동 sl, 척추 옆기울기 tl, 앞숙임 fw, 무릎 낮춤 dn, 오른발꿈치 heel
+const KF = [[0, 0, 0, 0, 0, 0, .12, .55, .07, 0], [.5, .85, .72, .85, .3, -.03, .12, .55, .07, 0], [1, 2.78, 1.88, 1.62, .78, -.02, .08, .5, .075, 0], [1.4, 2.35, 2.0, 1.3, .35, .06, .14, .53, .085, 0], [1.75, 1.0, 1.35, .45, -.3, .1, .22, .56, .09, .1], [2, -.02, .05, -.15, -.6, .12, .24, .55, .07, .25], [2.35, -1.25, -.15, -.95, -.92, .14, .14, .42, .05, .55], [3, -2.55, -1.35, -1.75, -1.3, .13, .0, .12, .02, .9]];
+const cr = (p0, p1, p2, p3, t) => .5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t);
+function samp(p) { p = Math.max(0, Math.min(3, p)); let i = 0; while (i < KF.length - 2 && KF[i + 1][0] < p) i++; const a = KF[Math.max(0, i - 1)], b = KF[i], c = KF[i + 1], d = KF[Math.min(KF.length - 1, i + 2)], t = (p - b[0]) / (c[0] - b[0]); return b.map((_, j) => j ? cr(a[j], b[j], c[j], d[j], t) : p); }
+export async function loadGolfer(url) {
+  const gl = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url); const root = new THREE.Group(), model = gl.scene; root.add(model);
+  model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; if (o.material) o.material.envMapIntensity = .8; } });
+  const B = {}; model.traverse(o => { if (o.isBone) B[o.name] = o; }); const rest = new Map(); for (const k in B) rest.set(B[k], { q: B[k].quaternion.clone(), p: B[k].position.clone() });
+  const reset = () => { for (const [b, r] of rest) { b.quaternion.copy(r.q); b.position.copy(r.p); } root.updateMatrixWorld(true); };
+  const wp = (b) => b.getWorldPosition(new V()); const wq = (b) => b.getWorldQuaternion(new Q());
+  const rotW = (b, qW) => { const pq = b.parent.getWorldQuaternion(new Q()); const l = pq.clone().invert().multiply(qW).multiply(pq); b.quaternion.premultiply(l); b.updateMatrixWorld(true); };
+  const rotAxis = (b, axisW, ang) => rotW(b, new Q().setFromAxisAngle(axisW.clone().normalize(), ang));
+  const aim = (b, child, targetW, amount = 1) => { const from = new V().subVectors(wp(child), wp(b)).normalize(), to = new V().subVectors(targetW, wp(b)).normalize(); const q = new Q().setFromUnitVectors(from, to); if (amount < 1) q.slerp(new Q(), 1 - amount); rotW(b, q); };
+  // 두 관절 IK: 위팔(또는 허벅지)·아래팔(정강이)·끝(손·발목)을 목표점에, pole 쪽으로 관절을 굽힘
+  const ik2 = (a, bb, c, target, pole) => { const A = wp(a), L1 = wp(bb).distanceTo(A), L2 = wp(c).distanceTo(wp(bb)); const d = new V().subVectors(target, A); let D = d.length(); D = Math.min(D, (L1 + L2) * .9995); d.normalize(); const cosA = (L1 * L1 + D * D - L2 * L2) / (2 * L1 * D), ang = Math.acos(Math.max(-1, Math.min(1, cosA))); const pv = pole.clone().sub(d.clone().multiplyScalar(pole.dot(d))).normalize(); const elbow = A.clone().addScaledVector(d, Math.cos(ang) * L1).addScaledVector(pv, Math.sin(ang) * L1); aim(a, bb, elbow); aim(bb, c, A.clone().addScaledVector(d, D)); };
+  reset(); root.updateMatrixWorld(true);
+  // 기준 치수(쉰 자세에서)
+  const L = { hand: wp(B.LeftHand).distanceTo(wp(B.LeftArm)), footL: root.worldToLocal(wp(B.LeftFoot)), footR: root.worldToLocal(wp(B.RightFoot)) };
+  const footQ = { L: wq(B.LeftFoot), R: wq(B.RightFoot) }; // 뿌리가 원점·무회전일 때 잰 값 = 골퍼 기준
+  // 클럽(드라이버)
+  const club = new THREE.Group(); const steel = new THREE.MeshStandardMaterial({ color: '#d7dbe0', roughness: .18, metalness: 1 }); const sh = new THREE.Mesh(new THREE.CylinderGeometry(.006, .010, 1.02, 10), steel); sh.position.y = -.51; club.add(sh); const gp = new THREE.Mesh(new THREE.CylinderGeometry(.014, .011, .26, 12), new THREE.MeshStandardMaterial({ color: '#111', roughness: .6 })); gp.position.y = -.1; club.add(gp); const hg = new THREE.SphereGeometry(.055, 20, 12); hg.scale(1.15, .5, .85); const hd = new THREE.Mesh(hg, new THREE.MeshStandardMaterial({ color: '#1c1e22', roughness: .25, metalness: .8 })); hd.position.set(.035, -1.04, 0); club.add(hd); for (const m of [sh, gp, hd]) m.castShadow = true; root.add(club);
+  // 실사 재질: 피부는 부드러운 광(피부 밑 빛 흉내), 옷은 천 느낌(sheen)
+  root.traverse(o => { if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = true; const ms = Array.isArray(o.material) ? o.material : [o.material]; const out = ms.map(m => { const n = m.name || ''; if (/^Skin$|Mouth/.test(n)) { const p = new THREE.MeshPhysicalMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(p, m); p.roughness = .48; p.sheen = .35; p.sheenRoughness = .55; p.sheenColor = new THREE.Color('#c86a50'); p.clearcoat = .08; p.clearcoatRoughness = .5; return p; }
+      if (/shirt|sleeve|collar|hems|trousers|pocket|flaps|Cap/i.test(n)) { const p = new THREE.MeshPhysicalMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(p, m); p.roughness = .96; p.metalness = 0; p.envMapIntensity = .35; p.specularIntensity = .25; p.sheen = .15; p.sheenRoughness = .8; p.sheenColor = m.color.clone().multiplyScalar(.6); if (p.normalMap) p.normalScale.set(1, 1); return p; }
+      if (/Eyes/.test(n)) { m.roughness = .08; } if (/Hair/.test(n)) { m.roughness = .55; } return m; }); o.material = Array.isArray(o.material) ? out : out[0]; });
+  const G = { root, club, B, stW: -.035 }; G.setShirt = (hex) => { root.traverse(o => { if (!o.isMesh) return; for (const m of (Array.isArray(o.material) ? o.material : [o.material])) if (/shirt|sleeve|collar|hems|pocket|flaps/i.test(m.name || '')) { m.color.set(hex); if (m.sheenColor) m.sheenColor.copy(m.color).multiplyScalar(.6); } }); }; G.footX = [L.footL.x, L.footR.x]; G.headPos = () => wp(B.Head);
+  G.ball = new V(0, .03, .8); // 골퍼 기준 공 위치(골퍼 앞쪽 +z, 타깃은 +x)
+  G.pose = (p) => { const [, sw, ck, shT, hp, sl, tl, fw, dn, heel] = samp(p); reset();
+    root.updateMatrixWorld(true); const headOff = root.quaternion.clone().invert().multiply(wq(B.Head)); const spineRest = wq(B.Spine2);
+    const up = new V(0, 1, 0).applyQuaternion(root.quaternion), side = new V(1, 0, 0).applyQuaternion(root.quaternion), fwd = new V(0, 0, 1).applyQuaternion(root.quaternion);
+    // 골반: 낮추고 타깃 쪽으로 이동, 회전
+    const hw = wp(B.Hips).addScaledVector(side, sl + .0).addScaledVector(up, -dn).addScaledVector(fwd, -.05); B.Hips.position.copy(B.Hips.parent.worldToLocal(hw)); B.Hips.updateMatrixWorld(true); rotAxis(B.Hips, up, -hp);
+    // 척추: 앞숙임·옆기울기(타깃 반대쪽)·어깨 회전
+    // 척추: 골반 회전을 먼저 되돌려 앞숙임은 항상 공 쪽(세계 기준)으로, 그다음 기울어진 척추 축을 중심으로 어깨를 돌림 → 머리가 제자리에 남음
+    rotAxis(B.Spine, up, hp); const side2 = side, fwd2 = fwd;
+    for (const [b, f] of [[B.Spine, .45], [B.Spine1, .33], [B.Spine2, .22]]) rotAxis(b, side, fw * f);
+    for (const [b, f] of [[B.Spine, .4], [B.Spine1, .35], [B.Spine2, .25]]) rotAxis(b, fwd, tl * f);
+    const spAx = new V().subVectors(wp(B.Neck), wp(B.Spine)).normalize(); for (const [b, f] of [[B.Spine, .3], [B.Spine1, .35], [B.Spine2, .35]]) rotAxis(b, spAx, -shT * f);
+    // 다리: 발은 땅에 고정, 무릎은 앞·바깥으로
+    const fL = root.localToWorld(L.footL.clone().add(new V(G.stW || 0, 0, 0))), fR = root.localToWorld(L.footR.clone().add(new V(-(G.stW || 0), heel * .07, 0)));
+    ik2(B.LeftUpLeg, B.LeftLeg, B.LeftFoot, fL, fwd.clone().addScaledVector(side, .12)); ik2(B.RightUpLeg, B.RightLeg, B.RightFoot, fR, fwd.clone().addScaledVector(side, -.12 + heel * .6));
+    for (const [b, q0l, h] of [[B.LeftFoot, footQ.L, 0], [B.RightFoot, footQ.R, heel]]) { const q0 = root.quaternion.clone().multiply(q0l); const cur = wq(b); rotW(b, q0.clone().multiply(cur.clone().invert())); if (h) rotAxis(b, side, h * .9); if (h) rotAxis(b, up, -h * .5); }
+    // 스윙 평면에서 손 위치
+    const shL = wp(B.LeftArm), shR = wp(B.RightArm), piv = shL.clone().lerp(shR, .5).addScaledVector(up, -.06); const ballW = root.localToWorld(G.ball.clone()); if (!G.wvL) { const pl = root.worldToLocal(piv.clone()); G.wvL = new V().subVectors(G.ball, pl).normalize(); G.nzL = new V().crossVectors(new V(1, 0, 0), G.wvL).normalize(); G.armLen = L.hand * .93; }
+    const wv = G.wvL.clone().applyQuaternion(root.quaternion), nz = G.nzL.clone().applyQuaternion(root.quaternion), dir = wv.clone().applyAxisAngle(nz, sw), hnd = piv.clone().addScaledVector(dir, G.armLen); { const g = Math.exp(-(((p - 1.05) / .42) ** 2)); hnd.addScaledVector(fwd, -.2 * g).addScaledVector(up, .07 * g); } const cd = wv.clone().applyAxisAngle(nz, sw + ck).normalize();
+    club.position.copy(root.worldToLocal(hnd.clone().addScaledVector(cd, -.02))); club.quaternion.copy(root.quaternion.clone().invert().multiply(new Q().setFromUnitVectors(new V(0, 1, 0), cd.clone().multiplyScalar(-1))));
+    const gripL = hnd.clone().addScaledVector(cd, .02), gripR = hnd.clone().addScaledVector(cd, .11); const pole = up.clone().multiplyScalar(-1).addScaledVector(fwd2, -.3);
+    ik2(B.LeftArm, B.LeftForeArm, B.LeftHand, gripL, pole.clone().addScaledVector(side, .3)); ik2(B.RightArm, B.RightForeArm, B.RightHand, gripR, pole.clone().addScaledVector(side, -.4));
+    // 손: 손가락 쪽이 클럽을 감싸게
+    for (const [h, f] of [[B.LeftHand, B.LeftHandMiddle1], [B.RightHand, B.RightHandMiddle1]]) { const fa = new V().subVectors(wp(h), wp(h.parent)).normalize(); const tgt = wp(h).add(fa.clone().multiplyScalar(.6).add(cd.clone().multiplyScalar(.5)).add(nz.clone().multiplyScalar(.25)).normalize().multiplyScalar(.1)); aim(h, f, tgt, .8); }
+    for (const s of ['Left', 'Right']) for (const fn of ['Index', 'Middle', 'Ring', 'Pinky']) for (let k = 1; k <= 3; k++) { const b = B[s + 'Hand' + fn + k]; if (b) b.rotateZ(s === 'Left' ? .9 : -.9); } root.updateMatrixWorld(true);
+    // 머리: 임팩트까지 공을 봄, 그 뒤엔 공이 날아가는 쪽으로
+    const look = p < 2.1 ? ballW : ballW.clone().addScaledVector(side, 6 * Math.min(1, (p - 2.1) * 1.5)).addScaledVector(up, 2 * Math.min(1, (p - 2.1) * 1.5)); const hpv = wp(B.Head); const want = new V().subVectors(look, hpv).normalize(); const spUp = new V(0, 1, 0).applyQuaternion(wq(B.Spine2).multiply(spineRest.clone().invert()).multiply(root.quaternion)); const upRef = up.clone().lerp(spUp, .35).normalize(); const xx = new V().crossVectors(upRef, want).normalize(), yy = new V().crossVectors(want, xx).normalize(); const tgt = new Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xx, yy, want)).multiply(headOff); const need = tgt.clone().multiply(wq(B.Head).invert()); rotW(B.Neck, new Q().slerp(need, .45)); const need2 = tgt.clone().multiply(wq(B.Head).invert()); rotW(B.Head, need2);
+    G.clubHead = root.localToWorld(club.position.clone()).addScaledVector(cd, 1.04); };
+  G.pose(0); return G;
+}
