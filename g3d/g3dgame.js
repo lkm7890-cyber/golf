@@ -55,7 +55,7 @@ function frame(ts) {
   else if (st.phase === 'power') { p = (putt ? .32 : 1) * Math.min(1, .08 + st.pw * .92); swing.hold = p; swing.phase = 'power'; }
   else if (st.phase === 'acc') { p = swing.hold || (putt ? .3 : 1); swing.phase = 'acc'; }
   else if (st.phase === 'fly' && st.fly) { if (swing.phase !== 'fly') { swing.phase = 'fly'; swing.t0 = t; swing.from = swing.hold || (putt ? .3 : 1); } const dt = t - swing.t0, DS = putt ? .28 : .2; p = dt < DS ? swing.from + (2 - swing.from) * (dt / DS) ** 2 : Math.min(putt ? 2.25 : 3, 2 + (dt - DS) * (putt ? .5 : 1.15)); }
-  gf.pose(p);
+  { const c = putt && st.phase === 'fly' && st.fly && st.fly.res && st.fly.res.holed && gf.cheer ? Math.min(1, (st.fly.t - (st.fly.tf + st.fly.tr * .9 + .28)) / .45) : 0; if (c > 0) { const k0 = gf.fwK; gf.fwK = k0 * (1 - .55 * c); gf.pose(p); gf.fwK = k0; gf.cheer(c); } else gf.pose(p); } /* 홀인하면 상체를 펴며 주먹 불끈 */
   if (aimG) { aimG.visible = st.phase !== 'fly'; if (aimG.visible) { const reach = st.reach || 200, n = 40; for (let i = 0; i < n; i++) { const d = aimG.children[i], f = (i + 1) / (n + 1); d.position.set(bw.x + T.x * reach * f, .06, bw.z + T.z * reach * f); const sc = putt ? .25 : .6 + f * 1.6; d.scale.setScalar(sc); } const rg = aimG.getObjectByName('ring'); rg.position.set(bw.x + T.x * reach, .08, bw.z + T.z * reach); rg.scale.setScalar(putt ? .12 : 1 + (t * 2 % 1) * .15); } }
   // 공
   let bp = { x: st.pos.x, y: st.pos.y, h: 0 }; if (st.phase === 'fly' && st.fly) bp = ballAt(st, st.fly.t - (putt ? .28 : .2)); ball.position.set(bp.x, (bp.h || 0) + .05, -bp.y); if (st.phase !== 'fly') ball.position.set(bw.x, st.tee ? .09 : .05, bw.z);

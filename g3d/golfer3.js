@@ -75,5 +75,7 @@ export async function loadGolfer(url) {
     G.clubHead = root.localToWorld(club.position.clone()).addScaledVector(cd, G.clubLen); };
   const fill = new THREE.PointLight('#ffeedd', .3, .7, 2); fill.castShadow = false; root.add(fill); G.fill = fill;
   const _pose = G.pose; G.pose = (p) => { _pose(p); const h = wp(B.Head), f2 = new V(0, 0, 1).applyQuaternion(root.quaternion); fill.position.copy(root.worldToLocal(h.addScaledVector(f2, .26).addScaledVector(new V(0, 1, 0), -.3))); };
+  // 홀인 세리머니: 오른손 주먹을 위로 불끈(퍼터는 왼손에 든 채)
+  G.cheer = (c) => { if (c <= 0) return; root.updateMatrixWorld(true); const up = new V(0, 1, 0), fwd = new V(0, 0, 1).applyQuaternion(root.quaternion), side = new V(1, 0, 0).applyQuaternion(root.quaternion); const sh = wp(B.RightArm), k = Math.min(1, c); const pump = k >= 1 ? Math.sin(performance.now() / 160) * .05 : 0; const tgt = sh.clone().addScaledVector(up, .16 * k + pump).addScaledVector(fwd, .2 * k).addScaledVector(side, -.22 * k); const cur = wp(B.RightHand); ik2(B.RightArm, B.RightForeArm, B.RightHand, cur.lerp(tgt, k), side.clone().multiplyScalar(-1).addScaledVector(up, -1.2).addScaledVector(fwd, -.3)); for (const fn of ['Index', 'Middle', 'Ring', 'Pinky']) for (let j = 1; j <= 3; j++) { const b = B['RightHand' + fn + j]; if (b) b.rotateZ(-.5 * k); } root.updateMatrixWorld(true); };
   G._pb = 0; G.pose(0); return G;
 }
