@@ -1180,7 +1180,7 @@ window.__g3 = {
   state: () => { if (!G3.on || !G.human) return null;
     if (G.RA) { const A = G.RA, h = curHole(), p = G.pl.find(q => q.ch.id === A.id), t0 = A.t - (A.pre || 0), L = dist(A.from, A.fin), land = A.putt ? A.fin : { x: A.from.x + (A.fin.x - A.from.x) * .86, y: A.from.y + (A.fin.y - A.from.y) * .86 };
       return { active: true, key: (G.course || '') + ':' + G.hi + ':' + (G.nHoles || 0) + (G.rain ? ':r' : ''), rain: !!G.rain, wind: G.wind || null, hole: h, phase: t0 < 0 ? 'power' : 'fly', pos: A.from, aim: Math.atan2(A.fin.x - A.from.x, A.fin.y - A.from.y), putter: !!A.putt, club: A.putt ? 'P' : L > 200 ? 'D' : L > 150 ? 'I5' : L > 90 ? 'I7' : 'PW', pw: Math.min(1, (A.t / Math.max(.1, A.pre || .1)) * 1.15) * (A.putt ? .5 : .9), reach: L, tee: false, other: p ? p.ch.name : '', color: (p && p.ch.color) || '#2a6fd0', fly: t0 < 0 ? null : { t: t0, tf: A.d * (A.putt ? .25 : .8), tr: A.d * (A.putt ? .75 : .2), res: { from: A.from, land, fin: A.fin, carry: L, putter: !!A.putt, tFin: terr(h, A.fin), holed: dist(A.fin, h.pinPos) < .6 } } }; } /* v2.80.5 다른 멤버 샷도 3D로 */
-    if (G.RA) return null; const ph = G.phase; const hw = ph === 'wait' && G.A && G.A.done && G.A.res && G.A.res.holed && G.A.doneAt && performance.now() - G.A.doneAt < 1600; /* v2.80.9 홀인 뒤 1.6초: 공이 컵에 빠지고 세리머니까지 3D로 */
+    if (G.RA) return null; const ph = G.phase; const hw = ph === 'wait' && G.A && G.A.done && G.A.res && G.A.doneAt && (G.A.res.holed ? performance.now() - G.A.doneAt < 1600 : (!G.A.res.putter && (G.A.res.tFin === 'water' || G.A.res.tFin === 'ob') && performance.now() - G.A.doneAt < 2200)); /* v2.84.7 물·OB면 2.2초 동안 고개 떨군 골퍼 */ /* v2.80.9 홀인 뒤 1.6초: 공이 컵에 빠지고 세리머니까지 3D로 */
     if (hw) { const A = G.A, r = A.res, h = curHole(); return { active: true, key: (G.course || '') + ':' + G.hi + ':' + (G.nHoles || 0) + (G.rain ? ':r' : ''), rain: !!G.rain, wind: G.wind || null, hole: h, phase: 'fly', pos: r.from, aim: Math.atan2(r.fin.x - r.from.x, r.fin.y - r.from.y), putter: !!r.putter, club: r.putter ? 'P' : 'PW', pw: 0, reach: 10, tee: false, color: (G.human.ch && G.human.ch.color) || '#c8283a', fly: { t: A.t + (performance.now() - A.doneAt) / 1000, tf: A.tf, tr: A.tr, res: r } }; }
     const act = ph === 'aim' || ph === 'power' || ph === 'acc' || (ph === 'fly' && G.A); if (!act) return null; const h = curHole(), st = G.human, c = curClub();
     return { active: true, key: (G.course || '') + ':' + G.hi + ':' + (G.nHoles || 0) + (G.rain ? ':r' : ''), rain: !!G.rain, wind: G.wind || null, lie: st.lie || '', hole: h, phase: ph, pos: st.pos, aim: aimAngle(), putter: !!c.putter, club: c.id, pw: G.pw || 0, reach: c.putter ? dist(st.pos, h.pinPos) : Math.min(400, clubMax(st.ch, c, st.lie)), tee: st.strokes === 0, color: (st.ch && st.ch.color) || '#c8283a', fly: ph === 'fly' && G.A ? { t: G.A.t, tf: G.A.tf, tr: G.A.tr, res: G.A.res } : null }; },
@@ -2989,7 +2989,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.84.6';
+const VERSION = 'v2.84.7';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3014,6 +3014,7 @@ const ABOUT = [
  ['저장', '지갑·레벨·장비·스토리는 이 기기 브라우저에 저장됩니다. 결과는 카톡 붙여넣기용으로 복사할 수 있습니다.'],
 ];
 const CHANGELOG = [
+  { v: 'v2.84.7', d: '2027-01-02', t: '😞 3D 골프: 공이 물이나 OB로 가면 물보라를 보여 준 뒤 고개를 떨군 골퍼를 잠깐 비춰요' },
   { v: 'v2.84.6', d: '2027-01-02', t: '☁ 판통 월드: 낮에 들판·평원·고원·왕국·사막·마을에서는 구름 그림자가 바닥 위를 천천히 지나가요' },
   { v: 'v2.84.5', d: '2027-01-02', t: '☀ 3D 골프: 아침·저녁 해를 바라보고 칠 때 중계 카메라처럼 렌즈 빛번짐이 은은하게 생겨요 (비 오는 날은 없음)' },
   { v: 'v2.84.4', d: '2027-01-02', t: '🌀 판통 월드: 다른 사냥터로 넘어가는 출입구 바닥에 푸른 빛 고리가 돌고, 위에 갈 곳 이름이 떠서 한눈에 찾을 수 있어요' },
@@ -3804,7 +3805,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.84.6', W2A = 'rpg2/', W2AV = '10'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.84.7', W2A = 'rpg2/', W2AV = '10'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
