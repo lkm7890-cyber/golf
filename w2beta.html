@@ -110,11 +110,11 @@ tr.me td{background:rgba(255,182,39,.13)}
 </head>
 <body>
 <canvas id="cv"></canvas>
-<canvas id="cv3" style="position:fixed;left:0;top:0;width:100%;height:100%;display:none;z-index:2;pointer-events:none"></canvas><style>body.g3on #crt,body.g3on #meme{display:none}body.g3on #chat{position:fixed;left:8px;right:8px;top:calc(max(8px,env(safe-area-inset-top)) + 24vh);width:auto;max-width:480px;margin:0 auto;opacity:.88;z-index:5}body.g3on #chat>*:nth-last-child(n+3){display:none}body.g3on #chat>*{font-size:11.5px}</style>
+<canvas id="cv3" style="position:fixed;left:0;top:0;width:100%;height:100%;display:none;z-index:2;pointer-events:none"></canvas><style>body.g3on #crt,body.g3on #meme{display:none}body.g3on #tvBtn{display:block!important}body.g3on.tvon #hinfo{visibility:hidden}body.g3on.tvon #wind{transform:scale(.82);transform-origin:top right;background:rgba(8,12,18,.55);border-color:rgba(255,255,255,.18)}#tvBug,#tvLive,#tvStat{display:none;position:fixed;z-index:6;pointer-events:none;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#fff}body.g3on.tvon #tvBug{display:block}#tvBug{left:8px;top:calc(max(8px,env(safe-area-inset-top)));min-width:190px;max-width:58vw;background:linear-gradient(90deg,rgba(6,16,40,.92),rgba(6,16,40,.72));border-left:4px solid #e8b400;border-radius:3px;box-shadow:0 2px 10px rgba(0,0,0,.35);font-size:12px;line-height:1.35}#tvBug .th{display:flex;gap:8px;align-items:center;padding:5px 9px;background:rgba(0,0,0,.35);font-weight:800;letter-spacing:.5px}#tvBug .th b{font-size:17px;color:#e8b400}#tvBug .rw{display:flex;justify-content:space-between;gap:10px;padding:3px 9px;border-top:1px solid rgba(255,255,255,.08)}#tvBug .rw.me{background:rgba(232,180,0,.16)}#tvBug .sc{font-weight:800;min-width:26px;text-align:right}#tvBug .un{color:#ff6b6b}#tvBug .ov{color:#9fd0ff}#tvBug .lv{margin-left:auto;font-size:9.5px;letter-spacing:1px;color:#fff}#tvBug .lv i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff2d2d;margin-right:5px;animation:tvBl 1.2s infinite}@keyframes tvBl{50%{opacity:.25}}#tvStat{left:50%;transform:translateX(-50%);bottom:calc(170px + env(safe-area-inset-bottom));width:min(92vw,420px);background:linear-gradient(90deg,rgba(6,16,40,.94),rgba(12,32,70,.9));border-top:3px solid #e8b400;border-radius:3px;box-shadow:0 3px 14px rgba(0,0,0,.4);padding:7px 10px;animation:tvIn .35s ease-out}#tvStat .nm{font-size:12px;color:#e8b400;font-weight:800}#tvStat .vs{display:flex;justify-content:space-between;margin-top:4px}#tvStat .vs div{text-align:center;flex:1}#tvStat .vs small{display:block;font-size:10px;opacity:.75}#tvStat .vs b{font-size:18px}@keyframes tvIn{from{opacity:0;transform:translate(-50%,14px)}}body.g3on #chat{position:fixed;left:8px;right:8px;top:calc(max(8px,env(safe-area-inset-top)) + 24vh);width:auto;max-width:480px;margin:0 auto;opacity:.88;z-index:5}body.g3on #chat>*:nth-last-child(n+3){display:none}body.g3on #chat>*{font-size:11.5px}</style>
 
 <div id="top" style="display:none">
   <div class="pill" id="hinfo"><b id="hname"></b><div id="hsub"></div><div id="who"></div></div>
-  <div class="pill" id="wind"><div id="windArrow">↑</div><div id="windTxt"></div><div id="slopeTxt" style="opacity:.8;margin-top:2px"></div><button class="btn" id="skill">스킬</button><button class="btn" id="g3Btn" style="pointer-events:auto;margin-top:4px;font-size:11px;padding:4px 6px;width:100%">🎥 3D</button><button class="btn" id="gucciBtn" style="pointer-events:auto;margin-top:4px;font-size:11px;padding:4px 6px;width:100%">🗣 구찌</button></div>
+  <div class="pill" id="wind"><div id="windArrow">↑</div><div id="windTxt"></div><div id="slopeTxt" style="opacity:.8;margin-top:2px"></div><button class="btn" id="skill">스킬</button><button class="btn" id="g3Btn" style="pointer-events:auto;margin-top:4px;font-size:11px;padding:4px 6px;width:100%">🎥 3D</button><button class="btn" id="tvBtn" style="pointer-events:auto;margin-top:4px;font-size:11px;padding:4px 6px;width:100%;display:none">📺 중계</button><button class="btn" id="gucciBtn" style="pointer-events:auto;margin-top:4px;font-size:11px;padding:4px 6px;width:100%">🗣 구찌</button></div>
 </div>
 <div id="crt"></div>
 <div id="meme"><b>판통 느와르</b><span id="memeT"></span></div>
@@ -1189,6 +1189,15 @@ window.__g3 = {
   fail: m => { G3.on = false; g3Paint(); try { toast('🎥 3D 화면을 열지 못해 2D로 봅니다', '#ffd27a'); } catch (e) { } console.warn('g3d', m); },
   slow: f => { G3.on = false; g3Paint(); try { localStorage.setItem('jt_g3d', '0'); toast(`🎥 이 폰에서는 3D가 느려서(${f}fps) 2D로 바꿨어요. 🎥 버튼으로 다시 켤 수 있어요`, '#ffd27a'); } catch (e) { } }
 };
+const TV = { on: (function () { try { return localStorage.getItem('jt_tv') !== '0'; } catch (e) { return true; } })(), lastA: null, tm: 0 };
+function tvDiv(id) { let d = document.getElementById(id); if (!d) { d = document.createElement('div'); d.id = id; document.body.appendChild(d); } return d; }
+function tvTick() { try { const on = TV.on && G3.on && document.body.classList.contains('g3on'); document.body.classList.toggle('tvon', !!on); const tb = document.getElementById('tvBtn'); if (tb) { tb.textContent = TV.on ? '📺 중계 켬' : '📺 중계'; tb.style.background = TV.on ? '#1f3f7a' : ''; } if (!on || !G.pl || !G.human) return;
+    const h = curHole(), hi = G.hi || 0, pp = (p, n) => { let s = 0, q = 0; for (let i = 0; i < n && i < p.scores.length; i++) { s += p.scores[i]; q += HOLES[i].par; } return s - q; };
+    const rows = G.pl.map(p => ({ p, d: pp(p, hi) })).sort((a, b) => a.d - b.d).slice(0, 4).map(o => { const d = o.d, tx = d === 0 ? 'E' : (d > 0 ? '+' + d : String(d)); return `<div class="rw${o.p.human ? ' me' : ''}"><span>${o.p.ch.short || o.p.ch.name}${o.p === G.pl[G.turn] || (o.p.human && !G.RA) ? ' ⛳' : ''}</span><span>${o.p.strokes ? o.p.strokes + '타 ' : ''}<b class="sc ${d < 0 ? 'un' : d > 0 ? 'ov' : ''}">${tx}</b></span></div>`; }).join('');
+    tvDiv('tvBug').innerHTML = `<div class="th"><b>${hi + 1}</b><span>번홀 · PAR ${h.par} · ${Math.round(h.len)}Y</span><span class="lv"><i></i>LIVE</span></div>${rows}`;
+    const A = G.A; if (A && A.done && A.res && A !== TV.lastA && !A.res.putter) { TV.lastA = A; const r = A.res, tot = Math.round(dist(r.from, r.fin)), rem = Math.round(dist(r.fin, h.pinPos)); const c = curClub(); const s = tvDiv('tvStat'); s.innerHTML = `<div class="nm">${G.human.ch.name} · ${c && c.n ? c.n : ''}</div><div class="vs"><div><small>비거리</small><b>${tot}Y</b></div><div><small>캐리</small><b>${Math.round(r.carry || tot)}Y</b></div><div><small>핀까지</small><b>${rem < 1 ? '컵인' : rem + 'Y'}</b></div></div>`; s.style.display = 'block'; s.style.animation = 'none'; void s.offsetWidth; s.style.animation = ''; TV.tm = performance.now(); }
+    if (TV.tm && performance.now() - TV.tm > 4200) { tvDiv('tvStat').style.display = 'none'; TV.tm = 0; } } catch (e) { } } setInterval(tvTick, 250); /* v2.81.6 TV 중계 모드: 중계 점수판·LIVE·샷 비거리 자막 */
+setTimeout(() => { try { document.getElementById('tvBtn').addEventListener('click', () => { TV.on = !TV.on; try { localStorage.setItem('jt_tv', TV.on ? '1' : '0'); } catch (e) { } if (!TV.on) tvDiv('tvStat').style.display = 'none'; tvTick(); }); } catch (e) { } }, 500);
 function g3Paint() { const b = document.getElementById('g3Btn'); if (b) { b.textContent = G3.on ? '🎥 3D 켬' : '🎥 2D'; b.style.background = G3.on ? '#1f5a2c' : ''; } if (!G3.on) { const c = document.getElementById('cv3'); if (c) c.style.display = 'none'; } }
 function g3Load() { if (!G3.on || G3.mod || G3.loading) return; G3.loading = true; try { toast('🎥 실사 3D 화면 불러오는 중… (처음 한 번 조금 걸려요)', '#9fd8ff'); } catch (e) { }
   import('./g3d/g3dgame.js').then(m => { G3.mod = m; m.start(document.getElementById('cv3')); G3.loading = false; }).catch(e => { G3.loading = false; window.__g3.fail(String(e && e.message || e)); }); }
@@ -2977,7 +2986,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.81.5';
+const VERSION = 'v2.81.6';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3002,6 +3011,7 @@ const ABOUT = [
  ['저장', '지갑·레벨·장비·스토리는 이 기기 브라우저에 저장됩니다. 결과는 카톡 붙여넣기용으로 복사할 수 있습니다.'],
 ];
 const CHANGELOG = [
+  { v: 'v2.81.6', d: '2027-01-01', t: '📺 3D TV 중계 모드: 홀·파·순위 점수판과 LIVE, 샷 뒤 비거리·캐리·핀까지 자막 (📺 버튼). ⛳ 퍼팅 때 그린 등고선(높은 곳 빨강·낮은 곳 파랑). 🟫 뒤땅 치면 잔디·흙이 크게 튀고 디봇 자국. 🏖 벙커에 떨어지면 모래가 크게 튀고 자국이 남아요' },
   { v: 'v2.81.5', d: '2027-01-01', t: '👀 3D 골퍼가 조준하는 동안 프로처럼 가끔 고개를 돌려 목표(핀) 쪽을 쳐다봐요' },
   { v: 'v2.81.4', d: '2027-01-01', t: '📷 3D 실사 색감: 형광빛 잔디를 실제 골프장처럼 차분한 색으로, 사진 같은 질감 추가. 세로 화면에서 골퍼가 버튼에 가리지 않게 화면 가운데로' },
   { v: 'v2.81.3', d: '2027-01-01', t: '🛠 3D 화면이 하늘만 보이고 골퍼·코스가 사라지던 버그를 고쳤어요. 🌾 러프에서는 공이 풀에 살짝 묻히고, 벙커에서는 모래에 박혀 보여요' },
@@ -3761,7 +3771,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.81.5', W2A = 'rpg2/', W2AV = '10'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.81.6', W2A = 'rpg2/', W2AV = '10'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
