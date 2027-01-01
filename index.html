@@ -1174,8 +1174,12 @@ function curHole() { return HOLES[G.hi]; }
 const G3 = { on: false, mod: null, loading: false };
 try { const v = localStorage.getItem('jt_g3d'); G3.on = v != null ? v === '1' : !!window.WebGL2RenderingContext; } catch (e) { }
 window.__g3 = {
-  state: () => { if (!G3.on || !G.human || G.RA) return null; const ph = G.phase; const act = ph === 'aim' || ph === 'power' || ph === 'acc' || (ph === 'fly' && G.A); if (!act) return null; const h = curHole(), st = G.human, c = curClub();
+  state: () => { if (!G3.on || !G.human) return null;
+    if (G.RA) { const A = G.RA, h = curHole(), p = G.pl.find(q => q.ch.id === A.id), t0 = A.t - (A.pre || 0), L = dist(A.from, A.fin), land = A.putt ? A.fin : { x: A.from.x + (A.fin.x - A.from.x) * .86, y: A.from.y + (A.fin.y - A.from.y) * .86 };
+      return { active: true, key: (G.course || '') + ':' + G.hi + ':' + (G.nHoles || 0), hole: h, phase: t0 < 0 ? 'power' : 'fly', pos: A.from, aim: Math.atan2(A.fin.x - A.from.x, A.fin.y - A.from.y), putter: !!A.putt, club: A.putt ? 'P' : L > 200 ? 'D' : L > 150 ? 'I5' : L > 90 ? 'I7' : 'PW', pw: Math.min(1, (A.t / Math.max(.1, A.pre || .1)) * 1.15) * (A.putt ? .5 : .9), reach: L, tee: false, other: p ? p.ch.name : '', color: (p && p.ch.color) || '#2a6fd0', fly: t0 < 0 ? null : { t: t0, tf: A.d * (A.putt ? .25 : .8), tr: A.d * (A.putt ? .75 : .2), res: { from: A.from, land, fin: A.fin, carry: L, putter: !!A.putt, tFin: terr(h, A.fin) } } }; } /* v2.80.5 다른 멤버 샷도 3D로 */
+    if (G.RA) return null; const ph = G.phase; const act = ph === 'aim' || ph === 'power' || ph === 'acc' || (ph === 'fly' && G.A); if (!act) return null; const h = curHole(), st = G.human, c = curClub();
     return { active: true, key: (G.course || '') + ':' + G.hi + ':' + (G.nHoles || 0), hole: h, phase: ph, pos: st.pos, aim: aimAngle(), putter: !!c.putter, club: c.id, pw: G.pw || 0, reach: c.putter ? dist(st.pos, h.pinPos) : Math.min(400, clubMax(st.ch, c, st.lie)), tee: st.strokes === 0, color: (st.ch && st.ch.color) || '#c8283a', fly: ph === 'fly' && G.A ? { t: G.A.t, tf: G.A.tf, tr: G.A.tr, res: G.A.res } : null }; },
+  testRA: (dx, dy, putt) => { try { const p = G.pl.find(q => !q.human) || G.human, f = G.human.pos; p.rpos = { ...f }; G.RA = { id: p.ch.id, from: { ...f }, fin: { x: f.x + dx, y: f.y + dy }, putt: !!putt, t: 0, d: putt ? 1.6 : 2.8, pre: .9 }; return p.ch.name; } catch (e) { return String(e); } },
   fail: m => { G3.on = false; g3Paint(); try { toast('🎥 3D 화면을 열지 못해 2D로 봅니다', '#ffd27a'); } catch (e) { } console.warn('g3d', m); },
   slow: f => { G3.on = false; g3Paint(); try { localStorage.setItem('jt_g3d', '0'); toast(`🎥 이 폰에서는 3D가 느려서(${f}fps) 2D로 바꿨어요. 🎥 버튼으로 다시 켤 수 있어요`, '#ffd27a'); } catch (e) { } }
 };
@@ -1636,7 +1640,7 @@ function update(dt) {
   if (G.phase === 'power') { G.meterT += dt; const T = (curClub().putter ? 1.9 : 1.35) * (G.easy ? 1.45 : 1) * (G.human.ch.id === 'ej' ? 1.2 : 1) / ((G.gaugeMul || 1) * (G.gucciMul || 1)); { const TT = T * (G.easy ? 1.25 : 1), ph = G.meterT / TT, q = ph % 2; G.pw = ph >= 4 ? 0 : (q <= 1 ? q : 2 - q); if (ph >= 4) { G.pw = G.guideP != null ? G.guideP : .9; G.phase = 'acc'; G.meterT = 0; $('#swing').textContent = '방향!'; setHint(); } } $('#pfill').style.width = (G.pw * 100) + '%'; $('#ptxt').textContent = Math.round(G.pw * 100) + '%'; }
   if (G.phase === 'acc' && !G.zset) { G.zset = true; const c = curClub(), st = G.human; const clubF = c.putter ? 1.2 : c.id === 'D' ? .8 : c.id === 'W' ? .88 : c.id === 'SW' ? 1.15 : 1, lieF = { tee: 1.05, fairway: 1, fringe: 1, rough: .78, trees: .7, bunker: .62, green: 1 }[st.lie] || 1, pwF = c.putter ? 1 : 1.22 - .42 * (G.pw || 0); G.zmod = clamp(clubF * lieF * pwF, .45, 1.3); const z = zoneOf(st.ch, true) * 100; $('#azone').style.left = (50 - z) + '%'; $('#azone').style.width = (z * 2) + '%'; paintAcc(zoneOf(st.ch, true)); const why = []; if (clubF < .95) why.push('긴 클럽'); if (lieF < .95) why.push(st.lie === 'bunker' ? '벙커' : '러프'); if (pwF < .85) why.push('풀스윙'); if (clubF > 1.05) why.push('짧은 클럽'); $('#hint').textContent = `🎯 스윗스팟 폭 ${Math.round(G.zmod * 100)}%${why.length ? ' (' + why.join('·') + ')' : ''}`; }
   if (G.phase === 'acc') { G.meterT += dt; const per = 1.8 * (G.human.ch.id === 'ej' ? 1.2 : 1) / Math.min(1.5, (G.accMul || 1) * (G.gucciMul || 1) * (G.windAcc || 1) * (1 + clamp((hbBpm(true) - 70) / 60, -.15, 1) * .15)); G.acc = Math.sin(G.meterT / per * TAU - Math.PI / 2 + Math.PI); G.acc = -Math.cos(G.meterT / per * TAU) * 1; /* 시작 = -1 (왼쪽) */ G.acc = clamp(-Math.cos(G.meterT / per * TAU), -1, 1); $('#acur').style.left = ((G.acc + 1) / 2 * 100) + '%'; $('#atxt').textContent = Math.abs(G.acc) < zoneOf(G.human.ch, true) ? '나이스!' : (G.acc < 0 ? '← 훅' : '슬라이스 →'); if (G.meterT > per * 2.6) launch(); }
-  if (G.RA) { const A = G.RA; A.t += dt; const tt = Math.min(1, A.t / A.d); camT = { x: A.from.x + (A.fin.x - A.from.x) * tt, y: A.from.y + (A.fin.y - A.from.y) * tt, s: A.putt ? 8 : 2.2 }; if (A.t >= A.d + .5) { const p = G.pl.find(q => q.ch.id === A.id); if (p) p.rpos = A.fin; G.RA = null; mPlayNext(); } } // 다른 멤버 샷 재생
+  if (G.RA) { const A = G.RA; A.t += dt; const tt = Math.max(0, Math.min(1, (A.t - (A.pre || 0)) / A.d)); camT = { x: A.from.x + (A.fin.x - A.from.x) * tt, y: A.from.y + (A.fin.y - A.from.y) * tt, s: A.putt ? 8 : 2.2 }; if (A.t >= (A.pre || 0) + A.d + .5) { const p = G.pl.find(q => q.ch.id === A.id); if (p) p.rpos = A.fin; G.RA = null; mPlayNext(); } } // 다른 멤버 샷 재생
   if (G.phase === 'fly' && G.A) { const A = G.A; A.t += dt; const tot = A.tf + A.tr; if (A.t >= tot) { G.A.done = true; shotDone(); } }
   for (const f of G.fx) f.t += dt; G.fx = G.fx.filter(f => f.t < 1.3);
   const k = Math.min(1, dt * (camZoomOn() ? 2.2 : 5)); if (!(G.phase === 'fly' && G.A && camZoomOn())) { cam.x += (camT.x - cam.x) * k; cam.y += (camT.y - cam.y) * k; cam.s += (camT.s - cam.s) * k; }
@@ -2967,7 +2971,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.80.4';
+const VERSION = 'v2.80.5';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -2992,6 +2996,7 @@ const ABOUT = [
  ['저장', '지갑·레벨·장비·스토리는 이 기기 브라우저에 저장됩니다. 결과는 카톡 붙여넣기용으로 복사할 수 있습니다.'],
 ];
 const CHANGELOG = [
+  { v: 'v2.80.5', d: '2027-01-01', t: '🎥 3D 골프: 멀티에서 다른 멤버 샷도 3D로 스윙부터 보여요(멤버 색 셔츠). 공이 날아간 길에 빛줄기 궤적선이 남고, 떨어질 때 잔디·모래·물이 튀어요(물에 빠지면 물결)' },
   { v: 'v2.80.4', d: '2027-01-01', t: '🤖 흑풍 AI를 쓰러뜨리면 AI가 끼고 있던 장비 하나를 그 자리에 떨어뜨려요(AI 레벨에 맞는 장비, 뽑기를 많이 한 AI일수록 유니크 이상, 강화된 AI는 강화 장비도). 떨어뜨린 만큼 AI 강화는 한 단계 내려가요' },
   { v: 'v2.80.3', d: '2027-01-01', t: '⛳ 3D 퍼팅이 어깨로 시계추처럼 흔드는 진짜 퍼팅 스트로크로 바뀌었어요(손목·허리 고정, 끝까지 공을 봐요). 피니시 자세를 덜 젖혀지게, 모자챙 아래 얼굴도 조금 밝게' },
   { v: 'v2.80.2', d: '2027-01-01', t: '🏌️ 3D 골퍼가 클럽마다 다르게 서요: 드라이버는 긴 클럽·넓은 스탠스·공은 왼발 쪽, 아이언은 가운데, 웨지는 좁게·더 숙여서, 퍼터는 짧은 퍼터로 공 위에 눈을 두고. 어드레스도 무릎은 살짝, 엉덩이 뒤로, 등은 곧게 바꿨어요' },
@@ -3330,7 +3335,7 @@ function mShotPost(st, res, msg) { const key = String(Date.now()).padStart(14, '
 function mShotSync() { if (!G.multi || !MR || !MR.data) return; MR.seenSh = MR.seenSh || {}; const o = ((MR.data.sh || {})['h' + G.hi]) || {}; G.RQ = G.RQ || [];
   for (const k of Object.keys(o).sort()) { if (MR.seenSh[k]) continue; MR.seenSh[k] = 1; const r = o[k]; if (!r || r.id === G.me) continue; G.RQ.push(r); }
   if (!G.RA) mPlayNext(); else mBanner(); }
-function mPlayNext() { const r = (G.RQ || []).shift(); if (!r) { G.RA = null; if (G.phase === 'watch') mTurn(); else mBanner(); return; } const p = G.pl.find(q => q.ch.id === r.id); if (!p) return mPlayNext(); const from = p.rpos || { x: 0, y: 0 }; G.RA = { id: r.id, from: { ...from }, fin: r.fin, putt: r.putt, t: 0, d: r.putt ? .9 : 1.5 }; p.strokes = r.str; p.mdone = !!r.done;
+function mPlayNext() { const r = (G.RQ || []).shift(); if (!r) { G.RA = null; if (G.phase === 'watch') mTurn(); else mBanner(); return; } const p = G.pl.find(q => q.ch.id === r.id); if (!p) return mPlayNext(); const from = p.rpos || { x: 0, y: 0 }; G.RA = { id: r.id, from: { ...from }, fin: r.fin, putt: r.putt, t: 0, d: (G3.on && G3.mod) ? (r.putt ? 1.6 : 2.8) : (r.putt ? .9 : 1.5), pre: (G3.on && G3.mod) ? .9 : 0 }; p.strokes = r.str; p.mdone = !!r.done;
   const h = curHole(), yd = Math.round(dist(r.fin, h.pinPos)); toast(`🏌 ${p.ch.name} ${r.str}타 — ${r.holed ? '홀아웃!' : (r.msg || '').split('  ')[0] || ('핀까지 ' + yd + 'y')}`, p.ch.ink); beep(240, .06, 'triangle', .06); mBanner(); }
 function mTurn() { if (!G.multi || !MR || !MR.data) return; mBanner(); if (G.mWaiting || G.RA) return; const nx = mNext(G.hi); G.mTurnId = nx; if (!nx) return;
   if (nx === G.me) { if (G.phase === 'watch') { const b = $('#mTurnB'); if (b) b.style.display = 'none'; toast('⛳ 내 차례!', '#9fffb0'); beep(880, .12); try { vib(60); } catch (e) { } beginShot(); } }
@@ -3739,7 +3744,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.80.4', W2A = 'rpg2/', W2AV = '10'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.80.5', W2A = 'rpg2/', W2AV = '10'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
