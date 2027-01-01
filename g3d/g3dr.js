@@ -71,7 +71,10 @@ export async function makeScene(h, canvas, opt = {}) {
   // 깃대·깃발·홀컵
   const pin = h.pinPos; const pole = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 2.6, 8), new THREE.MeshStandardMaterial({ color: '#f7f7f7', roughness: .3 })); pole.position.set(pin.x, 1.3, -pin.y); pole.castShadow = true; S.add(pole);
   const flagG = new THREE.PlaneGeometry(.9, .55, 10, 3); const flag = new THREE.Mesh(flagG, new THREE.MeshStandardMaterial({ color: '#d81e1e', side: THREE.DoubleSide, roughness: .7 })); flag.position.set(pin.x + .45, 2.3, -pin.y); flag.castShadow = true; S.add(flag);
-  const cup = new THREE.Mesh(new THREE.CircleGeometry(.12, 20), new THREE.MeshBasicMaterial({ color: '#0c0c0c' })); cup.rotation.x = -Math.PI / 2; cup.position.set(pin.x, .012, -pin.y); S.add(cup);
+  const cup = new THREE.Mesh(new THREE.CircleGeometry(.12, 28), new THREE.MeshBasicMaterial({ color: '#050505' })); cup.rotation.x = -Math.PI / 2; cup.position.set(pin.x, .012, -pin.y); S.add(cup);
+  // 홀컵: 흰 테두리(컵 라이너) + 안쪽 벽, 공이 들어가는 깊이
+  { const rim = new THREE.Mesh(new THREE.RingGeometry(.12, .135, 32), new THREE.MeshStandardMaterial({ color: '#f2f2ee', roughness: .5 })); rim.rotation.x = -Math.PI / 2; rim.position.set(pin.x, .013, -pin.y); S.add(rim);
+    const wall = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, .22, 28, 1, true), new THREE.MeshStandardMaterial({ color: '#1a1a18', roughness: .9, side: THREE.BackSide })); wall.position.set(pin.x, -.1, -pin.y); S.add(wall); }
   const cam = new THREE.PerspectiveCamera(42, canvas.width / canvas.height, .05, 9000);
   const tick = (t) => { skyU.time.value = t; for (const w of waters) w.material.uniforms.time.value = t * .4; const p = flagG.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) + .45; p.setZ(i, Math.sin(x * 5 - t * 6) * .06 * x); } p.needsUpdate = true; };
   const setFocus = (fx, fy, ang = 0) => { plantGrass(fx, fy, ang); sun.target.position.set(fx, 0, -fy); sun.position.copy(sunDir).multiplyScalar(200).add(sun.target.position); sun.target.updateMatrixWorld(); };
