@@ -4,7 +4,7 @@ import { makeScene } from './g3dr.js';
 import { loadGolfer } from './golfer3.js';
 const V = THREE.Vector3;
 let cv, R, A = null, aimG = null, gf = null, ball, tee, holeKey = '', building = false, lastFocus = '', failed = false;
-let slopeG = null, trail = null, trN = 0, fx = null, fxOn = 0, fxLand = false, ripple = null;
+let aimT0 = -9, aimKey = '', slopeG = null, trail = null, trN = 0, fx = null, fxOn = 0, fxLand = false, ripple = null;
 let swing = { phase: '', p: 0, hold: 0, t0: 0, launchT: -1 }, camP = new V(), camL = new V(), camInit = false, fpsT = 0, fpsN = 0, lowFps = 0;
 const S = () => (window.__g3 && window.__g3.state && window.__g3.state()) || null;
 const lo = (() => { const m = navigator.deviceMemory || 4, mob = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent); return mob || m < 6; })();
@@ -51,7 +51,7 @@ function frame(ts) {
   const { bw, T, Rr } = place(st), up = new V(0, 1, 0), putt = !!st.putter;
   // 스윙: 파워 게이지 = 백스윙 크기, 방향 단계 = 탑에서 멈춤, 발사 = 다운스윙→피니시
   let p = 0;
-  if (st.phase === 'aim') { p = .02 * Math.sin(t * 2.2) + .02; swing.phase = 'aim'; }
+  if (st.phase === 'aim') { const ak = Math.round(st.pos.x) + ',' + Math.round(st.pos.y); if (swing.phase !== 'aim' && ak !== aimKey) { aimT0 = t; aimKey = ak; } p = .02 * Math.sin(t * 2.2) + .02; swing.phase = 'aim'; }
   else if (st.phase === 'power') { p = (putt ? .32 : 1) * Math.min(1, .08 + st.pw * .92); swing.hold = p; swing.phase = 'power'; }
   else if (st.phase === 'acc') { p = swing.hold || (putt ? .3 : 1); swing.phase = 'acc'; }
   else if (st.phase === 'fly' && st.fly) { if (swing.phase !== 'fly') { swing.phase = 'fly'; swing.t0 = t; swing.from = swing.hold || (putt ? .3 : 1); } const dt = t - swing.t0, DS = putt ? .28 : .2; p = dt < DS ? swing.from + (2 - swing.from) * (dt / DS) ** 2 : Math.min(putt ? 2.25 : 3, 2 + (dt - DS) * (putt ? .5 : 1.15)); }
@@ -76,6 +76,7 @@ function frame(ts) {
     if (putt || (r.carry || 0) < 30) { cP = bw.clone().addScaledVector(T, -3).addScaledVector(up, 2.2).lerp(bpos.clone().addScaledVector(T, -4).addScaledVector(up, 2.4), u); cL = bpos; }
     else if (u < .5) { cP = bpos.clone().addScaledVector(T, -10 - bp.h * .2).addScaledVector(up, 3 + bp.h * .6).addScaledVector(Rr, 2); cL = bpos.clone().addScaledVector(T, 10); }
     else { cP = ld.clone().addScaledVector(T, -18).addScaledVector(Rr, 14).addScaledVector(up, 7); cL = bpos; } }
+  if (st.phase === 'aim' && !putt) { const u = window.__g3dbg === 2 ? .2 : (t - aimT0) / 2.6; if (u >= 0 && u < 1) { gf.root.updateMatrixWorld(true); const hd = gf.headPos ? gf.headPos() : bw.clone().setY(1.5), fP = gf.root.localToWorld(new V(1.75, .78, 1.55)), fL = hd.clone().addScaledVector(up, -.12), e = u < .45 ? 0 : (u - .45) / .55, ee = e * e * (3 - 2 * e); if (u < .05) { camP.copy(fP); camL.copy(fL); } cP = fP.lerp(cP, ee); cL = fL.lerp(cL, ee); } }
   if (!camInit) { camP.copy(cP); camL.copy(cL); camInit = true; } const k = st.phase === 'fly' ? .09 : .25; camP.lerp(cP, k); camL.lerp(cL, st.phase === 'fly' ? .25 : .3);
   A.cam.aspect = cv.width / cv.height; A.cam.fov = st.phase === 'fly' ? 50 : 45; A.cam.updateProjectionMatrix(); A.cam.position.copy(camP); A.cam.lookAt(camL);
   A.tick(t); A.render();
