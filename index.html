@@ -658,6 +658,9 @@ function tempF() { return 1 + clamp(airT() - 21, -10, 18) * .0018; } // 따뜻�
 function envText() { const T = Math.round(airT()), tf = (tempF() - 1) * 100, ff = Math.round((firmF() - 1) * 100); return `🟢 그린 ${stimpNow()}ft${stimpNow() >= 10.5 ? ' (빠름)' : stimpNow() <= 9.2 ? ' (느림)' : ''} · 🌡 ${T}°C 비거리 ${tf >= 0 ? '+' : ''}${tf.toFixed(1)}% · ${[11, 12, 1, 2, 3, 4].includes(bkkMonth()) ? '🏜 건기' : '🌧 우기'} 런 ${ff >= 0 ? '+' : ''}${ff}%`; }
 const MISSK = 3.0; // 큰 미스 증폭 (게이지 45% 밖부터)
 // 샷 계산. 사람/CPU 공용. p: 파워(0~1), a: 정확도(-1~1)
+// v2.81.8 페어웨이 굴곡(3D 화면과 같은 식): 공이 굴곡 따라 구름
+function fwH(h, x, y) { const g = h.g; let d = (Math.sqrt(((x - g.x) / g.rx) ** 2 + ((y - g.y) / g.ry) ** 2) - 1) * Math.min(g.rx, g.ry) - 4; d = Math.min(d, Math.hypot(x, y) - 10); for (const b of h.bunk) d = Math.min(d, Math.hypot(x - b.x, y - b.y) - b.r - 3); for (const w of h.water) { if (w.t === 'e') d = Math.min(d, (Math.sqrt(((x - w.x) / w.rx) ** 2 + ((y - w.y) / w.ry) ** 2) - 1) * Math.min(w.rx, w.ry) - 4); else if (inWater(w, { x, y })) d = -1; } if (d <= 0) return 0; const m = d >= 10 ? 1 : (d / 10) * (d / 10) * (3 - 2 * d / 10); const n = Math.sin(x * .055 + y * .021) * .55 + Math.sin(y * .043 - x * .018 + 1.3) * .45 + Math.sin(x * .13 + y * .09 + 2.1) * .18; return m * n * .55; }
+function fwRoll(h, land, d, len) { if (!(len > .5)) return { x: land.x + d.x * len, y: land.y + d.y * len }; const gx = (fwH(h, land.x + 1, land.y) - fwH(h, land.x - 1, land.y)) / 2, gy = (fwH(h, land.x, land.y + 1) - fwH(h, land.x, land.y - 1)) / 2, s = gx * d.x + gy * d.y, L = len * clamp(1 - s * 7, .55, 1.6), lx = gx - s * d.x, ly = gy - s * d.y; return { x: land.x + d.x * L - lx * L * 4.5, y: land.y + d.y * L - ly * L * 4.5 }; }
 function takeShot(h, st, club, aim, p, a, wind) {
   const ch = st.ch, from = { x: st.pos.x, y: st.pos.y }, lie = st.lie, ev = [];
   if (club.putter) return putt(h, st, aim, p, a);
@@ -689,7 +692,7 @@ function takeShot(h, st, club, aim, p, a, wind) {
   let fin = landF, tFin = tLand;
   if (tLand !== 'water' && tLand !== 'ob') {
     const rm = ROLLM[tLand] || 0, rollLen = (carry * club.roll * rm + rollExtra * (rm > 0 ? 1 : 0)) * (/hook|draw/.test(shp) ? 1.25 : /slice|fade/.test(shp) ? .75 : 1) * (tLand === 'green' ? gSpd() : firmF());
-    fin = { x: landF.x + d.x * rollLen, y: landF.y + d.y * rollLen }; tFin = terr(h, fin);
+    fin = tLand === 'green' ? { x: landF.x + d.x * rollLen, y: landF.y + d.y * rollLen } : fwRoll(h, landF, d, rollLen); tFin = terr(h, fin);
   }
   if (tFin === 'bunker') ev.push('bunker');
   let holed = false;
@@ -2986,7 +2989,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.81.7';
+const VERSION = 'v2.81.8';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3011,6 +3014,7 @@ const ABOUT = [
  ['저장', '지갑·레벨·장비·스토리는 이 기기 브라우저에 저장됩니다. 결과는 카톡 붙여넣기용으로 복사할 수 있습니다.'],
 ];
 const CHANGELOG = [
+  { v: 'v2.81.8', d: '2027-01-01', t: '⛰ 공이 페어웨이 굴곡을 따라 굴러요: 내리막이면 더 멀리, 오르막이면 덜 구르고, 옆 경사면 낮은 쪽으로 흘러요 (2D·3D 같은 계산)' },
   { v: 'v2.81.7', d: '2027-01-01', t: '⛰ 3D 페어웨이·러프에 완만한 굴곡이 생겼어요. 그린·티·벙커·물 주변은 평평하고, 골퍼와 공·풀·나무가 땅 높이에 맞게 서요' },
   { v: 'v2.81.6', d: '2027-01-01', t: '📺 3D TV 중계 모드: 홀·파·순위 점수판과 LIVE, 샷 뒤 비거리·캐리·핀까지 자막 (📺 버튼). ⛳ 퍼팅 때 그린 등고선(높은 곳 빨강·낮은 곳 파랑). 🟫 뒤땅 치면 잔디·흙이 크게 튀고 디봇 자국. 🏖 벙커에 떨어지면 모래가 크게 튀고 자국이 남아요' },
   { v: 'v2.81.5', d: '2027-01-01', t: '👀 3D 골퍼가 조준하는 동안 프로처럼 가끔 고개를 돌려 목표(핀) 쪽을 쳐다봐요' },
@@ -3772,7 +3776,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.81.7', W2A = 'rpg2/', W2AV = '10'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.81.8', W2A = 'rpg2/', W2AV = '10'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
