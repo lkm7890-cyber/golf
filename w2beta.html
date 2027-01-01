@@ -1637,6 +1637,16 @@ const TREE = ['..GGGG...', '.GGLLGG..', 'GGLLGGGG.', 'GGGGGGGG.', '.GGGGGG..', '
 // ===== 골프 v2.79.0 고화질 골퍼·코스 =====
 function gfStripes(h, X, Y, k) { const P = h.P; if (!P || P.length < 2) return; bx.save(); bx.lineCap = 'butt'; bx.lineWidth = Math.max(1, h.fw * k * .98); bx.strokeStyle = 'rgba(190,255,170,.085)'; let acc = 0, band = 0; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], L = Math.hypot(b.x - a.x, b.y - a.y) || 1; let s = 0; while (s < L - 1e-6) { const len = Math.min(L - s, 9 - acc); if (band % 2 === 0) { bx.beginPath(); bx.moveTo(X(a.x + (b.x - a.x) * s / L), Y(a.y + (b.y - a.y) * s / L)); bx.lineTo(X(a.x + (b.x - a.x) * (s + len) / L), Y(a.y + (b.y - a.y) * (s + len) / L)); bx.stroke(); } s += len; acc += len; if (acc >= 9 - 1e-6) { acc = 0; band++; } } } bx.restore(); }
 function gfVignette() { const g = ctx.createRadialGradient(Wd / 2, Ht * .45, Math.min(Wd, Ht) * .35, Wd / 2, Ht * .45, Math.max(Wd, Ht) * .75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,10,5,.28)'); ctx.fillStyle = g; ctx.fillRect(0, 0, Wd, Ht); }
+function gfTree(x, y, s, seed) { const r = 4.3 * s, hv = hsh(seed, 3), c1 = hv < .33 ? ['#123f1f', '#1e6a32', '#3f9a4f'] : hv < .66 ? ['#0f3a22', '#1b5e36', '#35884e'] : ['#173d18', '#2a6e2a', '#58a444']; const cy = y - r * 1.45;
+  bx.fillStyle = 'rgba(0,18,4,.35)'; bx.beginPath(); bx.ellipse(x + r * .55, y + r * .05, r * 1.15, r * .45, 0, 0, TAU); bx.fill();
+  bx.fillStyle = '#4a2f18'; bx.fillRect(x - r * .14, y - r * .9, r * .28, r * .9);
+  bx.fillStyle = c1[0]; bx.beginPath(); bx.arc(x, cy + r * .2, r * 1.05, 0, TAU); bx.fill();
+  bx.fillStyle = c1[1]; bx.beginPath(); bx.arc(x - r * .28, cy - r * .05, r * .78, 0, TAU); bx.arc(x + r * .32, cy + r * .12, r * .72, 0, TAU); bx.fill();
+  bx.fillStyle = c1[2]; bx.beginPath(); bx.arc(x - r * .38, cy - r * .32, r * .36, 0, TAU); bx.fill(); bx.fillStyle = 'rgba(255,255,220,.18)'; bx.beginPath(); bx.arc(x - r * .45, cy - r * .42, r * .16, 0, TAU); bx.fill(); }
+function gfWaterE(cx, cy, rx, ry, k) { bx.save(); bx.fillStyle = '#1b5a8f'; bx.beginPath(); bx.ellipse(cx, cy, rx + 1.2 * k, ry + 1.2 * k, 0, 0, TAU); bx.fill(); const g = bx.createRadialGradient(cx - rx * .2, cy - ry * .25, Math.min(rx, ry) * .1, cx, cy, Math.max(rx, ry)); g.addColorStop(0, '#1d6fb8'); g.addColorStop(.6, '#2a86d1'); g.addColorStop(1, '#63b4ea'); bx.fillStyle = g; bx.beginPath(); bx.ellipse(cx, cy, rx, ry, 0, 0, TAU); bx.fill(); bx.clip();
+  bx.strokeStyle = 'rgba(255,255,255,.35)'; bx.lineWidth = Math.max(1, .5 * k); bx.beginPath(); bx.ellipse(cx, cy, rx * .94, ry * .9, 0, Math.PI * 1.05, Math.PI * 1.55); bx.stroke();
+  const n = Math.min(40, Math.round(rx * ry / 180) + 3); for (let i = 0; i < n; i++) { const a = hsh(i, 91) * TAU, d = Math.sqrt(hsh(91, i)), px = cx + Math.cos(a) * rx * d * .9, py = cy + Math.sin(a) * ry * d * .9, ph = (G.t * 1.4 + hsh(i, 7) * 6) % 3; if (ph > 1) continue; bx.strokeStyle = `rgba(230,248,255,${.55 * Math.sin(ph * Math.PI)})`; bx.lineWidth = Math.max(1, .35 * k); bx.beginPath(); bx.moveTo(px - 1.6 * k, py); bx.quadraticCurveTo(px, py - .8 * k, px + 1.6 * k, py); bx.stroke(); } bx.restore(); }
+function gfWaterS(ax, ay, bx2, by, r, k) { bx.save(); bx.lineCap = 'round'; bx.strokeStyle = '#1b5a8f'; bx.lineWidth = (r + 1.2 * k) * 2; bx.beginPath(); bx.moveTo(ax, ay); bx.lineTo(bx2, by); bx.stroke(); bx.strokeStyle = '#2a86d1'; bx.lineWidth = r * 2; bx.stroke(); bx.strokeStyle = 'rgba(120,200,245,.55)'; bx.lineWidth = r * .8; bx.stroke(); const L = Math.hypot(bx2 - ax, by - ay) || 1, n = Math.max(2, Math.round(L / (6 * k))); for (let i = 0; i < n; i++) { const f = ((i + G.t * .6) % n) / n, px = ax + (bx2 - ax) * f, py = ay + (by - ay) * f; bx.strokeStyle = 'rgba(235,250,255,.45)'; bx.lineWidth = Math.max(1, .35 * k); bx.beginPath(); bx.moveTo(px - (bx2 - ax) / L * 1.4 * k, py - (by - ay) / L * 1.4 * k); bx.lineTo(px + (bx2 - ax) / L * 1.4 * k, py + (by - ay) / L * 1.4 * k); bx.stroke(); } bx.restore(); }
 const GFS = {}; /* 골퍼별 스윙 상태 */
 function gfPose(fr, tt) { const ez = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3); let phi, fin = 0;
   if (fr === 'back') phi = .15 + (2.35 - .15) * ez(tt / .55);
@@ -1644,11 +1654,11 @@ function gfPose(fr, tt) { const ez = x => 1 - Math.pow(1 - Math.min(1, Math.max(
   else phi = .15 + Math.sin(tt * 2.2) * .035;
   return { phi, psi: phi * 1.38 + .78, fin }; }
 function gfGolfer(c, g, PX, PX0) { const ch = g.ch || {}, id = ch.id || (g.cad ? 'cad' : 'x'), S = GFS[id] || (GFS[id] = { fr: '', t0: 0 }); if (S.fr !== g.fr) { S.fr = g.fr; S.t0 = G.t; } const tt = G.t - S.t0;
-  const H = Math.max(40, 15.5 * PX0), u = H / 56, bxs = g.x * PX, bys = g.y * PX; const sh = (hex, f) => { try { return shade(hex, f); } catch (e) { return hex; } };
+  const H = Math.max(62, 24 * PX0), u = H / 56, bxs = g.x * PX, bys = g.y * PX; const sh = (hex, f) => { try { return shade(hex, f); } catch (e) { return hex; } };
   const cs = (ch.id && ch.id === SV.myCh && SV.cos && typeof COS !== 'undefined' && COS.find(x => x[0] === SV.cos)) || null, shirt = cs && cs[3] ? cs[3] : (ch.color || '#e8eef2'), pant = cs && cs[4] ? cs[4] : (g.cad ? '#5a6a7a' : '#262b36'), skin = '#f1c79b', hair = ch.hair || '#222';
   /* 발 위치: 어드레스 때 클럽 헤드가 공에 닿도록 */
   const A0 = gfPose('idle', 0), hx0 = Math.sin(A0.phi) * 17 * u + Math.sin(A0.psi) * 27 * u, hy0 = -38 * u + Math.cos(A0.phi) * 17 * u + Math.cos(A0.psi) * 27 * u;
-  const fx = g.cad ? bxs : bxs - hx0, fy = g.cad ? bys : bys - hy0;
+  const fx = g.cad ? bxs - hx0 - H * .62 : bxs - hx0, fy = g.cad ? bys - hy0 - H * .06 : bys - hy0;
   const P = g.cad ? { phi: .1 + Math.sin(G.t * 1.5) * .05, psi: 0, fin: 0 } : gfPose(g.fr, tt), rot = Math.max(-1, Math.min(1, P.phi / 2.4)), lean = -P.fin * 3 * u;
   c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
   c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(fx + 2 * u, fy + 1 * u, 13 * u, 3.6 * u, 0, 0, TAU); c.fill();
@@ -1721,15 +1731,13 @@ function render() {
     for (let iy = Math.floor(yB / step); iy <= Math.ceil(yT / step); iy++) for (let ix = Math.floor(x0 / step); ix <= Math.ceil(x1 / step); ix++) { const r = hsh(ix, iy); if (r > .38) continue; const wx = (ix + hsh(iy, ix)) * step, wy = (iy + r * 2) * step; const t = terr(h, { x: wx, y: wy }); const col = t === 'fairway' ? '#3f9347' : (t === 'rough' || t === 'trees') ? '#1f5a29' : t === 'green' ? '#5fbd68' : t === 'fringe' ? '#4aa855' : t === 'bunker' ? '#c9b678' : null; if (!col) continue; bx.fillStyle = col; bx.fillRect(R_(X(wx)), R_(Y(wy)), 2, 1); } }
   // 물 (물결 애니메이션)
   for (const w of h.water) {
-    if (w.t === 'e') { bx.fillStyle = PAL.waterD; ep(w.x, w.y, w.rx + 1, w.ry + 1); bx.fill(); bx.fillStyle = PAL.water; ep(w.x, w.y, w.rx, w.ry); bx.fill();
-      bx.save(); ep(w.x, w.y, w.rx, w.ry); bx.clip(); bx.fillStyle = PAL.wave; const top = Y(w.y) - w.ry * k, bot = Y(w.y) + w.ry * k, l = X(w.x) - w.rx * k, r2 = X(w.x) + w.rx * k, tt = Math.floor(G.t * 5);
-      for (let yy = Math.ceil(top / 5) * 5; yy < bot; yy += 5) for (let xx = l + ((yy * 7 + tt) % 11); xx < r2; xx += 11) bx.fillRect(R_(xx), yy, 3, 1); bx.restore(); }
-    else { bx.lineWidth = (w.r * 2 + 2) * k; bx.strokeStyle = PAL.waterD; bx.beginPath(); bx.moveTo(X(w.ax), Y(w.ay)); bx.lineTo(X(w.bx), Y(w.by)); bx.stroke(); bx.lineWidth = w.r * 2 * k; bx.strokeStyle = PAL.water; bx.stroke(); }
+    if (w.t === 'e') { gfWaterE(X(w.x), Y(w.y), Math.max(1, w.rx * k), Math.max(1, w.ry * k), k); } /* 골프 v2.79.2 물: 깊이 그라데이션·물가 빛·반짝임 */
+    else { gfWaterS(X(w.ax), Y(w.ay), X(w.bx), Y(w.by), Math.max(1, w.r * k), k); }
   }
   // 나무 (장식)
   { const cs = 24, x0 = Math.floor((cam.x - BW / 2 / k) / cs) - 1, x1 = Math.ceil((cam.x + BW / 2 / k) / cs) + 1, y0 = Math.floor((cam.y - BH * .54 / k) / cs) - 1, y1 = Math.ceil((cam.y + BH * .46 / k) / cs) + 1;
-    for (let iy = y1; iy >= y0; iy--) for (let ix = x0; ix <= x1; ix++) { let wp = treeCell(h, ix, iy), ob = false; if (!wp) { if (hsh(ix + 91, iy + 17) > .72) continue; wp = { x: (ix + hsh(iy, ix + 3)) * 24, y: (iy + hsh(ix, iy + 5)) * 24 }; ob = true; } { const tt2 = terr(h, wp); if (ob ? tt2 !== 'ob' : (tt2 !== 'rough' && tt2 !== 'trees' && tt2 !== 'ob')) continue; } if (pathInfo(h, wp).d < h.fw / 2 + 9) continue; if (dist(wp, h.pinPos) < 26) continue; { const ps = Math.max(1, Math.round(k * .85)); bx.fillStyle = 'rgba(0,25,5,.28)'; bx.beginPath(); bx.ellipse(R_(X(wp.x)) + 2 * ps, R_(Y(wp.y)), 5.5 * ps, 2.2 * ps, 0, 0, TAU); bx.fill(); drawTree(R_(X(wp.x)) - 4 * ps, R_(Y(wp.y)) - 8 * ps, ps); } }
-    if (TLINE[G.course]) { const ls = 12, lx0 = Math.floor(x0 * 2), lx1 = Math.ceil(x1 * 2), ly0 = Math.floor(y0 * 2), ly1 = Math.ceil(y1 * 2), ps = Math.max(1, Math.round(k * .85)); for (let iy = ly1; iy >= ly0; iy--) for (let ix = lx0; ix <= lx1; ix++) { const wp = lineTree(h, ix, iy); if (wp && terr(h, wp) === 'trees') drawTree(R_(X(wp.x)) - 4 * ps, R_(Y(wp.y)) - 8 * ps, ps); } } }
+    for (let iy = y1; iy >= y0; iy--) for (let ix = x0; ix <= x1; ix++) { let wp = treeCell(h, ix, iy), ob = false; if (!wp) { if (hsh(ix + 91, iy + 17) > .72) continue; wp = { x: (ix + hsh(iy, ix + 3)) * 24, y: (iy + hsh(ix, iy + 5)) * 24 }; ob = true; } { const tt2 = terr(h, wp); if (ob ? tt2 !== 'ob' : (tt2 !== 'rough' && tt2 !== 'trees' && tt2 !== 'ob')) continue; } if (pathInfo(h, wp).d < h.fw / 2 + 9) continue; if (dist(wp, h.pinPos) < 26) continue; gfTree(X(wp.x), Y(wp.y), k * .85, ix * 7 + iy * 13); }
+    if (TLINE[G.course]) { const ls = 12, lx0 = Math.floor(x0 * 2), lx1 = Math.ceil(x1 * 2), ly0 = Math.floor(y0 * 2), ly1 = Math.ceil(y1 * 2), ps = Math.max(1, Math.round(k * .85)); for (let iy = ly1; iy >= ly0; iy--) for (let ix = lx0; ix <= lx1; ix++) { const wp = lineTree(h, ix, iy); if (wp && terr(h, wp) === 'trees') gfTree(X(wp.x), Y(wp.y), k * .78, ix * 5 + iy * 11); } } }
   // 핀 + 깃발
   const pn = h.pinPos, px = R_(X(pn.x)), py = R_(Y(pn.y)); bx.fillStyle = '#111'; bx.fillRect(px - qi(2), py - qi(1), qi(4), qi(2)); bx.fillStyle = '#fff'; bx.fillRect(px, py - qi(14), qi(1), qi(14));
   { const fq = qi(1), wv = G.t * 6, top = py - qi(14); bx.fillStyle = '#e33'; bx.beginPath(); bx.moveTo(px + fq, top); for (let s = 0; s <= 6; s++) bx.lineTo(px + fq + s * q, top + Math.sin(wv + s * .9) * .8 * q); for (let s = 6; s >= 0; s--) bx.lineTo(px + fq + s * q, top + (5 - 2.5 * s / 6) * q + Math.sin(wv + s * .9) * .8 * q); bx.closePath(); bx.fill(); } /* 깃발 펄럭임 */
@@ -1749,7 +1757,7 @@ function render() {
   const GF = [];
   if (st) {
     let b, hh = 0, org = st.pos; if (G.phase === 'fly' && G.A) { const bp = ballPos(); b = bp; hh = bp.h; org = G.A.res.from; } else b = st.pos;
-    if (['aim', 'power', 'acc', 'fly'].includes(G.phase)) { const fr = (G.phase === 'power' || G.phase === 'acc') ? 'back' : (G.phase === 'fly' ? 'follow' : 'idle'); /* 골프 v2.79.0 공이 나는 동안 피니시 자세 유지 */ GF.push({ ch: st.ch, fr, x: X(org.x), y: Y(org.y), me: 1 }); if (G.cad) GF.push({ ch: CADCH, fr: 'none', x: X(org.x) - 24 * q, y: Y(org.y) + 1 * q, cad: 1 }); }
+    if (['aim', 'power', 'acc', 'fly'].includes(G.phase)) { const fr = (G.phase === 'power' || G.phase === 'acc') ? 'back' : (G.phase === 'fly' ? 'follow' : 'idle'); /* 골프 v2.79.0 공이 나는 동안 피니시 자세 유지 */ GF.push({ ch: st.ch, fr, x: X(org.x), y: Y(org.y), me: 1 }); if (G.cad) GF.push({ ch: CADCH, fr: 'none', x: X(org.x), y: Y(org.y), cad: 1 }); }
     if (G.multi) for (const p of G.pl) { if (p.human || !p.rpos) continue; const A = G.RA && G.RA.id === p.ch.id ? G.RA : null; if (p.mdone && !A) continue; let q = p.rpos, qh = 0; if (A) { const t = Math.min(1, A.t / A.d); q = { x: A.from.x + (A.fin.x - A.from.x) * t, y: A.from.y + (A.fin.y - A.from.y) * t }; qh = A.putt ? 0 : 4 * t * (1 - t) * clamp(dist(A.from, A.fin) * .22, 3, 46); }
       const qx = R_(X(q.x)), qy = R_(Y(q.y)); if ((A && A.t < .35) || (!A && G.mTurnId === p.ch.id && G.phase === 'watch')) { const o = A ? A.from : q; GF.push({ ch: p.ch, fr: A ? 'follow' : 'idle', x: X(o.x), y: Y(o.y) }); } bx.fillStyle = 'rgba(0,0,0,.4)'; bx.fillRect(qx - qi(1), qy + qi(1), qi(3), qi(1)); bx.fillStyle = p.ch.ink; bx.fillRect(qx - qi(1), qy - qi(1) - R_(qh * k * .55), qi(2), qi(2)); } // 다른 멤버 공(캐릭터 색)
     const bxp = R_(X(b.x)), byp = R_(Y(b.y)); bx.fillStyle = 'rgba(0,0,0,.4)'; bx.fillRect(bxp - qi(1), byp + qi(1), qi(3), qi(1)); bx.fillStyle = '#fff'; const lift = R_(hh * k * .55); bx.fillRect(bxp - qi(1), byp - qi(1) - lift, qi(2), qi(2)); bx.fillStyle = '#bbb'; bx.fillRect(bxp - qi(1), byp - lift, qi(2), qi(1));
@@ -2937,7 +2945,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.79.1';
+const VERSION = 'v2.79.2';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -2962,6 +2970,7 @@ const ABOUT = [
  ['저장', '지갑·레벨·장비·스토리는 이 기기 브라우저에 저장됩니다. 결과는 카톡 붙여넣기용으로 복사할 수 있습니다.'],
 ];
 const CHANGELOG = [
+   ['v2.79.2', '2027-01-01', ['🌳 골프 코스 나무를 도트 대신 입체 그림으로 (그림자·잎 음영·나무마다 다른 색)', '💧 물: 도트 줄무늬 대신 깊이 그라데이션·물가 빛·반짝이는 물결, 개울은 흐르는 물결', '🏌 골퍼를 약 1.6배 크게']],
    ['v2.79.1', '2027-01-01', ['🎍 새해 주통배: 1월 한 달 싱글 18홀 최저타 — 1위 1,000,000 · 2위 500,000 · 3위 200,000밧 + 판통 월드 장비 뽑기권 10·5·3장, 기록만 남겨도 참가상 50,000밧 (2월 1일 지급)', '📡 새해 주통배 기록을 갱신하면 클럽하우스에 자동 속보', '⚔ 골프 ↔ 판통 월드 연동: 버디 → 무기·갑옷 강화 주문서, 이글 → 축복 주문서 + 뽑기권, 홀인원 → 뽑기권 5장 (하루 12번까지)']],
    ['v2.79.0', '2027-01-01', ['⛳ 골프 라운드 고화질: 코스를 2배 촘촘하게 그려 물·벙커·그린 가장자리가 매끈해짐', '🌱 페어웨이 잔디 깎은 줄무늬 · 그린 광택 · 벙커 입체감 · 나무 그림자 · 깃발 펄럭임', '🏌 골퍼를 도트 대신 고화질로: 어드레스 때 살짝 흔들다가 백스윙 → 빠른 다운스윙 · 임팩트 궤적 → 피니시 자세로 공이 날아가는 것을 지켜봄 (캐디도 함께)']],
    ['v1.5.0', '2026-12-19', ['📱 세로·가로 화면 모두 지원 — 폰을 눕히면 사냥 화면이 옆으로 넓게', '🕹 왼쪽 아래 이동 조이스틱 (끌면 그 방향으로 걷기, 놓으면 멈춤)', '🗺 왼쪽 위 미니맵 — 나(흰색)·몬스터(빨강)·보스(금색)·같은 홀 멤버(초록)']],
@@ -3702,7 +3711,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.79.1', W2A = 'rpg2/', W2AV = '10'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.79.2', W2A = 'rpg2/', W2AV = '10'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
