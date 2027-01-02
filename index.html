@@ -2989,7 +2989,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.87.7';
+const VERSION = 'v2.87.8';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3014,6 +3014,7 @@ const ABOUT = [
  ['저장', '지갑·레벨·장비·스토리는 이 기기 브라우저에 저장됩니다. 결과는 카톡 붙여넣기용으로 복사할 수 있습니다.'],
 ];
 const CHANGELOG = [
+  { v: 'v2.87.8', d: '2027-01-02', t: '🏘 판통 월드: 마을·사냥터 바닥과 건물·나무 그림을 1.5배 고화질로 다시 그렸어요 (처음 들어갈 때 그림을 새로 받아서 조금 걸릴 수 있어요)' },
   { v: 'v2.87.7', d: '2027-01-02', t: '✨ 판통 월드: 기술마다 연출이 달라요 — 치유는 초록 십자 빛이 올라가고, 강화 기술은 금빛 기둥, 보호막은 푸른 육각 방패, 가속은 바람 줄기가 감돌아요' },
   { v: 'v2.87.6', d: '2027-01-02', t: '⛳ 골프 3D: 긴 퍼트는 공이 홀 가까이 오면 홀 뒤 낮은 카메라로 바뀌어 굴러 들어오는 공을 잡아요 · 판통 월드: 다른 유저 캐릭터에도 무기 강화 빛이 보여요' },
   { v: 'v2.87.5', d: '2027-01-02', t: '✨ 판통 월드: 무기를 +7 이상 강화하면 캐릭터 주변에 강화 빛이 감돌아요 (+7·8 푸른빛, +9 붉은빛, +10 이상 금빛, 진화 무기는 무지개빛)' },
@@ -3835,7 +3836,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.87.7', W2A = 'rpg2/', W2AV = '10'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.87.8', W2A = 'rpg2/', W2AV = '10'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
@@ -4130,7 +4131,7 @@ const w2SkAi = (pg, k) => pg === 1 ? 4 + k : k; /* 스킬 창의 줄·칸 → �
 function w2SkSet(S) { const w = rpgSV().w2; if (!Array.isArray(w.sl) || w.sl.length < 2) w.sl = [[0, 1, 2], [3, 4, 5]]; w2As7(w); const key = (rpgSV().trf || '') + '|' + w.sl[0].join(',') + '|' + w.sl[1].join(','); if (S.sk.length === 7 && S.skK === key) return; S.skcd = S.skcd || {}; (S.sk || []).forEach((s, i) => { if (s) S.skcd[s.id != null ? s.id : 'tf'] = S.skc[i] || 0; }); S.skK = key; const L = w2SkList(S.j); S.sk = [...w.sl[0].map(id => (id != null && L[id]) || null), w2SkTf(S), ...w.sl[1].map(id => (id != null && L[id]) || null)]; S.skc = S.sk.map(s => s ? (S.skcd[s.id != null ? s.id : 'tf'] || 0) : 0); S.qSk = null; } /* v2.25.0 슬롯은 플레이어가 고름 (2페이지 × 3칸 + 변신) */
 
 // ----- 에셋 불러오기 -----
-function w2Img(k) { if (!W2.img[k]) { const im = new Image(); im.src = W2A + k + '.webp?v=' + W2AV; W2.img[k] = im; } return W2.img[k]; }
+function w2Img(k) { if (!W2.img[k]) { const im = new Image(); im.src = W2A + k + (/^tiles/.test(k) ? '_h' : '') + '.webp?v=' + W2AV; /* v2.87.8 고화질 타일은 새 파일(_h)로 — 옛 화면은 옛 파일 그대로 */ W2.img[k] = im; } return W2.img[k]; }
 /* v2.45.0 야외 사냥터 지형 생성: 모두 같은 모양이 나오게 고정 씨앗 사용 (판통 월드 자체 지형) */
 function w2SRng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function w2GenField(o) {
@@ -4175,7 +4176,7 @@ function w2GenMaps(mp) { try {
   for (const [k, o] of Object.entries(G)) { if (mp.maps[k]) continue; const g = w2GenField(o); mp.maps[k] = g.M; W2MAP[k].boss = [BK[k], g.boss[0], g.boss[1]]; W2MAP[k].spawn = W2MAP[k].arr = g.M.hero.slice(); }
   if (W2MAP.cwar && W2MAP.cwar.boss) { W2MAP.cwar.flag = W2MAP.cwar.boss.slice(1); W2MAP.cwar.boss = null; } /* v2.69.0 가장 먼 곳에 흑풍 깃발 */
 } catch (e) { console.warn('w2GenMaps', e); } }
-async function w2Json(k) { if (!W2.js[k]) { const r = await fetch(W2A + k + '.json?v=' + W2AV); if (!r.ok) throw new Error(k + ' ' + r.status); W2.js[k] = await r.json(); } return W2.js[k]; }
+async function w2Json(k) { if (!W2.js[k]) { const r = await fetch(W2A + k + (k === 'maps' ? '_h' : '') + '.json?v=' + W2AV); if (!r.ok) throw new Error(k + ' ' + r.status); W2.js[k] = await r.json(); } return W2.js[k]; }
 async function w2Load(job) {
   const ks = ['h_' + job, ...w2MapKeys('cem'), ...Object.values(W2NPC).map(n => n.a)];
   const [mp] = await Promise.all([w2Json('maps'), ...ks.map(k => w2Json(k))]); W2.as = mp; w2GenMaps(mp); w2Img('tiles');
@@ -5413,12 +5414,12 @@ function w2Spr(x, S, key, an, t, dir, sx, sy, o = {}) { if ((an === 'sk' || an =
 function w2TileImg(S, M) { const im = W2.img[M.ts || 'tiles'], f = W2MAP[S.mk] && W2MAP[S.mk].tfl; if (!f || !im || !im.complete || !im.naturalWidth) return im; const k = S.mk + '|' + f; if (W2.tfc && W2.tfc.k === k) return W2.tfc.c; try { const c = (W2.tfc && W2.tfc.c) || document.createElement('canvas'); c.width = im.naturalWidth || im.width; c.height = im.naturalHeight || im.height; const g = c.getContext('2d'); g.filter = f; g.drawImage(im, 0, 0); g.filter = 'none'; W2.tfc = { k, c }; return c; } catch (e) { return im; } } /* v2.53.5 모래·눈 바닥: 맵마다 한 번만 칠함 */
 function w2EnAura(x, S, px, py, en, evo, Z) { /* v2.87.5 무기 강화 빛 (v2.87.6 다른 유저도) */ const base = evo ? null : en >= 10 ? '255,210,80' : en >= 9 ? '255,80,70' : '90,170,255'; const N = en >= 10 ? 18 : en >= 9 ? 14 : 10, lvK = Math.min(1.6, .8 + (en - 7) * .15); x.save(); x.globalCompositeOperation = 'lighter'; const gr = x.createRadialGradient(px, py - 4 * Z, 0, px, py - 4 * Z, 30 * Z * lvK); const bc = base || `${Math.round(180 + 75 * Math.sin(S.t * 2))},${Math.round(180 + 75 * Math.sin(S.t * 2 + 2.1))},${Math.round(180 + 75 * Math.sin(S.t * 2 + 4.2))}`; gr.addColorStop(0, `rgba(${bc},${.22 + .06 * Math.sin(S.t * 3)})`); gr.addColorStop(1, `rgba(${bc},0)`); x.fillStyle = gr; x.beginPath(); x.ellipse(px, py - 2 * Z, 30 * Z * lvK, 13 * Z * lvK, 0, 0, 7); x.fill(); for (let k = 0; k < N; k++) { const sd = (k * 0.6180339) % 1, u = (S.t * (.45 + sd * .35) + sd) % 1, an = k / N * 6.283 + S.t * .6, rr = (9 + sd * 12) * Z * lvK * (1 - u * .35), qx = px + Math.cos(an) * rr, qy = py - 4 * Z + Math.sin(an) * rr * .4 - u * 46 * Z * lvK, al = Math.sin(u * Math.PI) * .9, c = base || `${Math.round(180 + 75 * Math.sin(k + S.t * 3))},${Math.round(180 + 75 * Math.sin(k + 2.1 + S.t * 3))},${Math.round(180 + 75 * Math.sin(k + 4.2 + S.t * 3))}`, rad = (1.6 + sd * 1.6) * Z; const g2 = x.createRadialGradient(qx, qy, 0, qx, qy, rad * 3); g2.addColorStop(0, `rgba(255,255,255,${al})`); g2.addColorStop(.4, `rgba(${c},${al * .7})`); g2.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g2; x.beginPath(); x.arc(qx, qy, rad * 3, 0, 7); x.fill(); } x.restore(); }
 function w2Draw(S) {
-  const cv = $('#w2Cv'); if (!cv) return; const x = cv.getContext('2d'), M = S.M, Z = S.Z, VW = cv.width, VH = cv.height, A = (W2.as.tsets || {})[M.ts || 'tiles'] || W2.as.tiles, TI = w2TileImg(S, M); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.fillStyle = '#05060a'; x.fillRect(0, 0, VW, VH); if (!S.cam) return;
+  const cv = $('#w2Cv'); if (!cv) return; const x = cv.getContext('2d'), M = S.M, Z = S.Z, VW = cv.width, VH = cv.height, A = (W2.as.tsets || {})[M.ts || 'tiles'] || W2.as.tiles, TI = w2TileImg(S, M), Zt = Z * (.5 / (W2.as.tsc || .5)); /* v2.87.8 고화질 타일: 굽는 배율이 커진 만큼 줄여 그림 */ x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.fillStyle = '#05060a'; x.fillRect(0, 0, VW, VH); if (!S.cam) return;
   if (S.shk > 0) x.translate((Math.random() - .5) * 10 * Math.min(1, S.shk * 4), (Math.random() - .5) * 10 * Math.min(1, S.shk * 4));
   x.imageSmoothingEnabled = true; const pj = (a, b) => w2Proj(S, a, b);
   // 보이는 타일 범위 (화면 네 귀퉁이를 맵 좌표로)
   const cs = [[-60, -60], [VW + 60, -60], [-60, VH + 420 * Z], [VW + 60, VH + 420 * Z]].map(([a, b]) => w2Unproj(S, a, b)); const x0 = Math.max(0, Math.floor(Math.min(...cs.map(c => c[0])))), x1 = Math.min(M.w - 1, Math.ceil(Math.max(...cs.map(c => c[0])))), y0 = Math.max(0, Math.floor(Math.min(...cs.map(c => c[1])))), y1 = Math.min(M.h - 1, Math.ceil(Math.max(...cs.map(c => c[1]))));
-  const dt = (id, cx, cy) => { const T = A[id]; if (!T) return; x.drawImage(TI, T[0], T[1], T[2], T[3], Math.round(cx - T[4] * Z), Math.round(cy - T[5] * Z), Math.ceil(T[2] * Z), Math.ceil(T[3] * Z)); };
+  const dt = (id, cx, cy) => { const T = A[id]; if (!T) return; x.drawImage(TI, T[0], T[1], T[2], T[3], Math.round(cx - T[4] * Zt), Math.round(cy - T[5] * Zt), Math.ceil(T[2] * Zt), Math.ceil(T[3] * Zt)); };
   const L = []; for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) { const t = j * M.w + i, [cx, cy] = pj(i + .5, j + .5); if (cx < -260 || cx > VW + 260 || cy < -120 || cy > VH + 460 * Z) continue; if (M.bg[t]) dt(M.bg[t], cx, cy); if (M.ob[t]) L.push({ d: i + j + 1, xx: i + .5, o: M.ob[t], cx, cy }); }
   if (M.arena && S.twP) { const [mx, my] = pj(15.5, 15.5), th = w2TwTh(S.twP.f), pu = .6 + .4 * Math.sin(S.t * 2); x.save(); x.globalCompositeOperation = 'lighter'; x.strokeStyle = th[1]; x.globalAlpha = .55 * pu; for (const [r, w] of [[5.2, 3], [3.6, 2], [1.6, 2]]) { x.lineWidth = w * Z; x.beginPath(); x.ellipse(mx, my, r * 48 * Z, r * 24 * Z, 0, 0, 6.283); x.stroke(); } for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283 + S.t * .25, r1 = 3.6, r2 = 5.2; x.beginPath(); x.moveTo(mx + Math.cos(a) * r1 * 48 * Z, my + Math.sin(a) * r1 * 24 * Z); x.lineTo(mx + Math.cos(a) * r2 * 48 * Z, my + Math.sin(a) * r2 * 24 * Z); x.stroke(); } x.globalAlpha = .35 * pu; x.font = `bold ${Math.round(40 * Z)}px serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = th[1]; x.save(); x.translate(mx, my); x.scale(1, .5); x.fillText(String(S.twP.f), 0, 0); x.restore(); x.restore(); } /* v2.64.0 탑 바닥 마법진·층 번호 */
   if (S.mk === 'cwar' && W2MAP.cwar.flag) try { w2CwDraw(S, x, pj, Z); } catch (e) { W2.cwDrE = String(e); }
@@ -5439,7 +5440,7 @@ function w2Draw(S) {
   const meNear = pj(S.P.x, S.P.y), tgP = tg ? pj(tg.x, tg.y) : null;
   for (const e of L) {
     if (e.o) { // 플레이어 바로 앞을 가리는 건물·나무는 반투명
-      const T = A[e.o]; let fade = false; if (T) { const l = e.cx - T[4] * Z, tp = e.cy - T[5] * Z, r = l + T[2] * Z, b = tp + T[3] * Z, cov = (q, dd) => e.d > dd + .2 && q[0] > l + 8 && q[0] < r - 8 && q[1] - 30 * Z > tp && q[1] - 30 * Z < b - 10; fade = cov(meNear, S.P.x + S.P.y) || (tgP && cov(tgP, tg.x + tg.y)); } /* 나를 가리거나 내 대상을 가리면 반투명 */
+      const T = A[e.o]; let fade = false; if (T) { const l = e.cx - T[4] * Zt, tp = e.cy - T[5] * Zt, r = l + T[2] * Zt, b = tp + T[3] * Zt, cov = (q, dd) => e.d > dd + .2 && q[0] > l + 8 && q[0] < r - 8 && q[1] - 30 * Z > tp && q[1] - 30 * Z < b - 10; fade = cov(meNear, S.P.x + S.P.y) || (tgP && cov(tgP, tg.x + tg.y)); } /* 나를 가리거나 내 대상을 가리면 반투명 */
       if (fade) x.globalAlpha = .45; dt(e.o, e.cx, e.cy); x.globalAlpha = 1; continue; }
     if (e.drop) { const d = e.drop, k = Math.min(1, (S.t - d.t0) / .6), lx = d.sx != null ? d.sx + (d.x - d.sx) * k : d.x, ly = d.sy != null ? d.sy + (d.y - d.sy) * k : d.y, [cx, cy] = pj(lx, ly), hop = d.sx != null && k < 1 ? Math.sin(k * Math.PI) * 60 * Z * (d.hh || 1) : 0, land = k >= 1 ? Math.max(0, 1 - (S.t - d.t0 - .6) * 4) : 0, bob = (k >= 1 ? Math.sin(S.t * 5 + d.x) * 2 : 0) - hop - Math.abs(Math.sin(land * 3.14)) * 8 * Z;
       const ra = d.k === 'item' ? (d.it.ra | 0) : d.k === 'elx' ? 3 : d.k === 'scr' ? (d.v[0] === 'b' ? 2 : 1) : d.k === 'mat' ? (d.v === 'mana' ? 2 : 0) : -1, c = d.k === 'mat' ? (d.v === 'mana' ? '#ffd27a' : '#9fe8b8') : d.k === 'item' ? (IRAR[ra] ? IRAR[ra][1] : '#fff') : d.k === 'elx' ? '#ffe27a' : d.k === 'scr' ? (d.v[0] === 'b' ? '#ffe27a' : '#cfe6ff') : d.k === 'gold' ? '#ffd54a' : d.k === 'pot' ? '#ff6a5a' : '#6aa0ff';
