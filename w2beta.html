@@ -1839,10 +1839,10 @@ setInterval(() => { if (keys.L) adjAim(-.6); if (keys.R) adjAim(.6); }, 55);
 const RJOB = {
   sg: { job: '군주', ic: '🎤', hp: 1.35, atk: 1.1, def: 1.4, mag: 1.1, mp: 1.2, trait: '물 몬스터에게 받는 피해 +20% (물귀신 체질)' },
   yt: { job: '기사', ic: '🛡', hp: 1.4, atk: 1.2, def: 1.45, mag: .7, mp: 1.0, trait: '보스에게 주는 피해 +7% (배판 체질)' },
-  gy: { job: '성기사', ic: '📜', hp: 1.2, atk: 1.0, def: 1.2, mag: 1.0, mp: 1.4, trait: '초당 HP 1% 회복 (싱글의 여유)' },
+  gy: { job: '성기사', ic: '📜', hp: 1.2, atk: 1.08, def: 1.2, mag: 1.08, mp: 1.4, trait: '초당 HP 1% 회복 (싱글의 여유)' },
   gm: { job: '마법사', ic: '🧙', hp: 1.0, atk: .9, def: .95, mag: 1.25, mp: 2.0, trait: '원거리 마법 공격 · 치명타 기본 15% (퍼터신)' },
   hw: { job: '다크엘프', ic: '🎲', hp: 1.0, atk: 1.05, def: .95, mag: 1.0, mp: 1.1, trait: '공격 피해 0.3~1.9배 랜덤 (역지표)' },
-  du: { job: '연금술사', ic: '⚗', hp: 1.15, atk: .95, def: 1.1, mag: 1.15, mp: 1.6, trait: '골드 획득 +15% · 아이템 드롭 +30% (현실파 실무형)' },
+  du: { job: '연금술사', ic: '⚗', hp: 1.15, atk: .95, def: 1.1, mag: 1.4, mp: 1.6, trait: '골드 획득 +15% · 아이템 드롭 +30% (현실파 실무형)' },
   jt: { job: '전사', ic: '🧘', hp: 1.1, atk: 1.0, def: 1.05, mag: 1.0, mp: 1.0, trait: '같은 층에 오래 있을수록 공격력↑ (복리, 최대 +40%)' },
   ej: { job: '요정', ic: '🏹', hp: .95, atk: 1.05, def: .9, mag: .9, mp: 1.8, trait: '이동속도 +20% · 원거리 화살 공격 (1분 칼답)' },
   as: { job: '암살자', ic: '🗡', hp: .95, atk: 1.15, def: .9, mag: .85, mp: 1.0, trait: '쌍검 · 공격 속도 +25% · 치명타 +10% · 치명 피해 2.2배 (칼같은 손절)' } };
@@ -1894,8 +1894,8 @@ const IAFX = [['atk', '공격력', 3], ['def', '방어', 2], ['hp', 'HP', 10], [
 /* v2.65.0 직업별 고유 전용 세트: 투구·갑옷·장갑·부츠·반지·목걸이 */
 const RJS = { sg: ['회장님', '#ffd250', '군주'], yt: ['철벽 배판', '#aad2ff', '기사'], gy: ['싱글 여유', '#fffadc', '성기사'], gm: ['퍼터신', '#6ee6ff', '마법사'], hw: ['역지표', '#c878ff', '다크엘프'], du: ['실무파', '#8cff96', '연금술사'], jt: ['복리', '#ffaa3c', '전사'], ej: ['칼답', '#beff78', '요정'], as: ['칼손절', '#ff465a', '암살자'] },
   RJSP = { hd: ['관', { def: 40, hp: 320 }], ar: ['갑옷', { def: 70, hp: 500 }], gl: ['장갑', { atk: 28, crit: 2 }], bt: ['부츠', { def: 30, spd: 8 }], rg: ['반지', { atk: 22, crit: 3 }], nk: ['목걸이', { hp: 300, ls: 2 }] },
-  RJSF = { sg: { gold: 5, def: 6 }, yt: { def: 15 }, gy: { hp: 150 }, gm: { crit: 2, atk: 4 }, hw: { atk: 9 }, du: { gold: 6, ls: 1 }, jt: { atk: 6, hp: 80 }, ej: { spd: 4, atk: 4 }, as: { crit: 3 } },
-  RJSB = { sg: { gold: 20, def: 50, atk: 60 }, yt: { def: 120, hp: 800 }, gy: { hp: 1500, ls: 4 }, gm: { atk: 110, crit: 6 }, hw: { atk: 130 }, du: { gold: 30, atk: 60, ls: 3 }, jt: { atk: 100, hp: 600 }, ej: { spd: 15, atk: 90 }, as: { crit: 8, atk: 90 } };
+  RJSF = { sg: { gold: 5, def: 6 }, yt: { def: 15 }, gy: { hp: 150 }, gm: { crit: 2, atk: 4 }, hw: { atk: 5 }, du: { gold: 6, ls: 1 }, jt: { atk: 6, hp: 80 }, ej: { spd: 4, atk: 4 }, as: { crit: 3 } },
+  RJSB = { sg: { gold: 20, def: 50, atk: 85 }, yt: { def: 120, hp: 800 }, gy: { hp: 1500, ls: 4, atk: 40 }, gm: { atk: 110, crit: 6 }, hw: { atk: 95 }, du: { gold: 30, atk: 110, ls: 3 }, jt: { atk: 100, hp: 600 }, ej: { spd: 15, atk: 90 }, as: { crit: 8, atk: 90 } };
 function rjsCnt(R_, j) { j = j || rpgJob(SV.myCh); return Object.values(R_.eq || {}).filter(it => it && it.jo === j && /^js_/.test(it.uq || '')).length; }
 const RSET = { scr: ['🖥 삼화 스크린 세트', [[2, { crit: 4 }], [3, { atk: 6, gold: 10 }], [5, { hp: 60, ls: 3 }]]], bpk: ['🌊 방파콩 강바람 세트', [[2, { spd: 8 }], [3, { atk: 8, def: 6 }], [5, { ls: 4, crit: 6 }]]],
   rls: ['⛵ 로얄레이크 요트 세트', [[2, { def: 10 }], [3, { hp: 80, gold: 15 }], [5, { atk: 14, crit: 6 }]]], grn: ['🦎 그린우드 도마뱀 세트', [[2, { ls: 3 }], [3, { atk: 12, spd: 8 }], [5, { def: 18, hp: 120 }]]],
@@ -2989,7 +2989,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.87.9';
+const VERSION = 'v2.88.0';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3014,6 +3014,7 @@ const ABOUT = [
  ['저장', '지갑·레벨·장비·스토리는 이 기기 브라우저에 저장됩니다. 결과는 카톡 붙여넣기용으로 복사할 수 있습니다.'],
 ];
 const CHANGELOG = [
+  { v: 'v2.88.0', d: '2027-01-02', t: '⚖ 판통 월드 밸런스 패치: 다크엘프·암살자 공격 간격 조금 늘림(다크엘프 전용 세트 공격 낮춤), 군주·성기사·연금술사 공격·치명 올림. 💰 Lv.40 위 사냥터 몬스터가 주는 밧을 줄였어요(Lv.80 몬스터 60%, 천공의 심판대 약 45%). 방치 보상·황금·정예 몬스터도 같은 비율' },
   { v: 'v2.87.9', d: '2027-01-02', t: '🤖 판통 월드: 흑풍 혈맹에 새 AI 10명이 들어왔어요 (광전사·매의눈·강철·눈보라·어둠·맹독·비수·부맹장·빛살·도끼3). 1레벨부터 사냥하며 커요' },
   { v: 'v2.87.8', d: '2027-01-02', t: '🏘 판통 월드: 마을·사냥터 바닥과 건물·나무 그림을 1.5배 고화질로 다시 그렸어요 (처음 들어갈 때 그림을 새로 받아서 조금 걸릴 수 있어요)' },
   { v: 'v2.87.7', d: '2027-01-02', t: '✨ 판통 월드: 기술마다 연출이 달라요 — 치유는 초록 십자 빛이 올라가고, 강화 기술은 금빛 기둥, 보호막은 푸른 육각 방패, 가속은 바람 줄기가 감돌아요' },
@@ -3837,7 +3838,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.87.9', W2A = 'rpg2/', W2AV = '10'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.88.0', W2A = 'rpg2/', W2AV = '10'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
@@ -4105,7 +4106,7 @@ const W2SKT = { nuke: 'one', bolt: 'one', exec: 'one', gold: 'one', aoe: 'aoe', 
 const w2Rng = j => j === 'gm' || j === 'du' ? 4.2 : j === 'ej' ? 4.8 : 1.15;
 const w2Mag = j => j === 'gm' || j === 'du';
 /* v2.54.2 직업별 전투 특성: mv 걸음 속도, ai 공격 간격 배율(작을수록 빠름), cr 추가 치명, cd 치명 피해 — 예전보다 약해지는 직업 없음 */
-const W2JB = { sg: { mv: 3.5, ai: 1, cr: .02, cd: 1.8 }, yt: { mv: 3.5, ai: .95, cr: .03, cd: 1.9 }, gy: { mv: 3.5, ai: 1, cr: .02, cd: 1.8 }, gm: { mv: 3.5, ai: 1, cr: .1, cd: 2.0 }, hw: { mv: 3.7, ai: .9, cr: .05, cd: 1.9 }, du: { mv: 3.5, ai: 1, cr: .02, cd: 1.8 }, jt: { mv: 3.6, ai: .92, cr: .04, cd: 2.0 }, ej: { mv: 4.1, ai: .9, cr: .06, cd: 1.9 }, as: { mv: 3.75, ai: .8, cr: .1, cd: 2.2 } };
+const W2JB = { sg: { mv: 3.5, ai: 1, cr: .04, cd: 1.9 }, yt: { mv: 3.5, ai: .95, cr: .03, cd: 1.9 }, gy: { mv: 3.5, ai: 1, cr: .04, cd: 1.9 }, gm: { mv: 3.5, ai: 1, cr: .1, cd: 2.0 }, hw: { mv: 3.7, ai: .95, cr: .05, cd: 1.9 }, du: { mv: 3.5, ai: 1, cr: .08, cd: 1.9 }, jt: { mv: 3.6, ai: .92, cr: .04, cd: 2.0 }, ej: { mv: 4.1, ai: .9, cr: .06, cd: 1.9 }, as: { mv: 3.75, ai: .9, cr: .08, cd: 2.0 } }; /* v2.88.0 부장님 "밸런스 패치 검토": 다크엘프·암살자 공격 간격 조금 늘림, 군주·성기사·연금술사 치명 올림 */
 const w2JB = j => W2JB[j] || W2JB.sg;
 /* v2.25.0 직업별 액티브 스킬 9개 (Lv.1·3·8·15·20·25·30·40·50) — t: one 단일, aoe 광역, multi 여러 명, dot 지속 피해, pdot 광역 지속, drain 흡수, stun 기절, slow 둔화, deb 약화(받는 피해 +25%), heal 회복, mp 마나, buf 공격 +30%, shd 보호막, hst 공격 속도 */
 const W2SKL = [1, 3, 8, 15, 20, 25, 30, 40, 50];
@@ -4216,7 +4217,7 @@ function w2GiftCards(R_) { const g = 3, rk = o => { const ks = Object.keys(o); r
 const W2IDLE = { min: 600, max: 12 * 3600, rate: .5, sec: 4 };
 function w2Idle(S, R_) { if (!S.ls0Cap) { S.ls0Cap = 1; S.ls0 = (R_.w2 && R_.w2.ls) || 0; } const ls0 = +S.ls0 || 0; if (!(ls0 > 0)) return; const now = Date.now(), away = Math.floor((now - ls0) / 1000); if (away < W2IDLE.min) return; S.ls0 = now;
   const sec = Math.min(away, W2IDLE.max), lv0 = R_.lv | 0, mk = w2BestMap(lv0) || 'cem', D = W2MAP[mk] || {}, mLv = Math.max(1, lv0), kills = Math.floor(sec / W2IDLE.sec * W2IDLE.rate);
-  if (kills < 1) return; const xpOf = L => rNeed0(L) / 22 / (1 + 4.5 * Math.pow(L / 10, 2.4)), goldOf = L => .72 * (8 + L * 10) * 1.5 * (R_.job === 'du' ? 1.15 : 1), pot = Math.floor(kills * .1 * 1.3 * .5), mpo = Math.floor(kills * .06 * .5), nIt = Math.min(4, Math.floor(kills * .03 * .2)), its = [];
+  if (kills < 1) return; const xpOf = L => rNeed0(L) / 22 / (1 + 4.5 * Math.pow(L / 10, 2.4)), goldOf = L => .72 * (8 + L * 10) * w2GoldK(L) * 1.5 * (R_.job === 'du' ? 1.15 : 1), pot = Math.floor(kills * .1 * 1.3 * .5), mpo = Math.floor(kills * .06 * .5), nIt = Math.min(4, Math.floor(kills * .03 * .2)), its = [];
   for (let i = 0; i < nIt; i++) { try { its.push(itemGen(1, Math.ceil(mLv / 2), 0, (() => { try { return w2SetK(S); } catch (e) { return null; } })())); } catch (e) { } }
   let xp = 0, gold = 0; for (let k = 0; k < kills; k += 50) { const n = Math.min(50, kills - k), L = Math.max(1, R_.lv | 0), dx = Math.max(1, Math.round(n * xpOf(L))); xp += dx; gold += Math.round(n * goldOf(L)); try { rpgXp(dx, 1); } catch (e) { } /* v2.56.10 접속 안 한 동안 성장도 10배 제외 */ } /* 레벨이 오르면 그 레벨 사냥터 기준으로 다시 계산 */ SV.wallet = (SV.wallet | 0) + gold; R_.pot = (R_.pot | 0) + pot; R_.mpo = (R_.mpo | 0) + mpo; R_.inv = R_.inv || []; R_.inv.push(...its); S.st = rpgStats(S.c); w2Save(S, 1); try { rpgSync(); } catch (e) { }
   const lv1 = R_.lv | 0, hh = Math.floor(sec / 3600), mm = Math.floor(sec % 3600 / 60), tx = (hh ? hh + '시간 ' : '') + mm + '분';
@@ -4417,7 +4418,7 @@ function w2HitMon(S, m, mul) {
 function w2Kill(S, m) { if (m.sg || m.rd || m.cwf) { m.hp = 1; return; } try { (S.wisp = S.wisp || []).push({ x: m.x, y: m.y, t0: S.t, b: m.D && m.D.boss ? 1 : 0 }); (S.dring = S.dring || []).push({ x: m.x, y: m.y, t0: S.t, b: m.D && m.D.boss ? 1 : 0 }); if (S.dring.length > 10) S.dring.shift(); if (S.wisp.length > 14) S.wisp.shift(); if (m.D && m.D.boss) { S.vicT = S.t; S.vicN = String(m.n || (m.D && m.D.n) || '').replace(/^[^가-힣A-Za-z0-9]+/, ''); } } catch (e) { } if (m.cwx && S.cwE && !S.cwE.done) try { w2CwPt(S, m.k === 'cw_kn' ? 25 : 10); } catch (e) { } if (m.wb) { m.hp = 0; m.st = 'dead'; m.an = 'die'; m.at = 0; m.dt0 = S.t; if (S.P.tgt === m) S.P.tgt = null; if (S.wbE) S.wbE.locDead = 1; return; } if (m.gh) { m.hp = 0; S.mons = S.mons.filter(x => x !== m); if (S.P.tgt === m) S.P.tgt = null; if (S.tw && !S.tw.done) { S.tw.done = 1; w2DuEnd(S, 1); } return; } m.dt0 = S.t; if (m.cdai && S.twP && S.twP.cd) { S.twP.aiK = (S.twP.aiK | 0) + 1; w2Log(S, `🤖 ${w2AiNm(m.n)} 처치! (던전을 깨면 추가 보상)`, '#9fffb0'); } { const dx = m.x - S.P.x, dy = m.y - S.P.y, dd = Math.hypot(dx, dy) || 1, fp = m.D.boss ? .35 : 1; m.dfx = dx / dd * fp; m.dfy = dy / dd * fp; m.dfT = S.t; (S.dbst = S.dbst || []).push({ x: m.x + m.dfx * .9, y: m.y + m.dfy * .9, t0: S.t + .3, c: m.D.boss ? '255,150,60' : m.el ? '255,210,90' : '255,240,220', big: m.D.boss || m.el ? 1 : 0 }); if (S.dbst.length > 12) S.dbst.shift(); } /* v2.57.7 쓰러뜨리면 뒤로 튕겨 나가며 쓰러지고 먼지가 터짐 */ S.kc = (S.kc | 0) + 1; if (!m.tw && !m.cdai) { w2DqAdd(S, 'k'); if (m.el || m.D.boss) w2DqAdd(S, 'e'); } /* v2.63.0 매일 퀘스트 */ if (!m.cdai) try { w2DexKill(S, m); } catch (e) { } try { w2ClGain(S, m.D.boss ? 30 : m.el ? 5 : 1); } catch (e) { } try { w2AlKill(S, m); } catch (e) { } try { w2AcAdd('k'); if (m.el) w2AcAdd('e'); if (m.D.boss) w2AcAdd('b'); } catch (e) { } try { if (!m.tw) { w2DmAdd(S, 'kill'); if (m.el) w2DmAdd(S, 'elite'); if (m.D.boss) w2DmAdd(S, 'boss'); } } catch (e) { }
   m.hp = 0; m.st = 'dead'; m.an = 'die'; m.at = 0; m.rsp = m.tw || m.rb ? Infinity : S.t + (m.D.boss ? 300 : 14 + Math.random() * 8); if (m.rb) try { w2RbReward(S, m); } catch (e) { } if (S.P.tgt === m) S.P.tgt = null;
   const pn = Math.min(3, Object.keys(S.rp).filter(id => w2InPt(S, id) && Math.hypot(S.rp[id].x - m.x, S.rp[id].y - m.y) < 15).length), xp = Math.max(1, Math.round(rNeed0(m.lv) / 22 / (1 + 4.5 * Math.pow(m.lv / 10, 2.4)) * m.D.xpk * (1 + .2 * pn) * w2ClXp(S) * ((rpgSV().xpoT || 0) > Date.now() ? 1.2 : 1) * ((rpgSV().cwB || 0) > Date.now() ? 1.1 : 1) * (w2EvNow() ? 1.3 : 1) * (m.gd ? 5 : 1))); /* v2.11.2 리니지식: 솔로 AUTO 한 마리 4초 기준 Lv.1→50 약 60시간 (Lv.20 한 레벨 약 29분, Lv.40 약 2시간 29분) */ try { const lv0 = rpgSV().lv; rpgXp(xp); w2Fx(S, m.x, m.y - .2, '+' + (xp * xpEvM()) + ' EXP' + (pn ? ' 🤝' : ''), '#9fe0ff'); if (rpgSV().lv > lv0) w2LvUp(S); } catch (e) { }
-  const R = Math.random, J = rpgSV().job; if (R() < .72) S.drops.push({ k: 'gold', v: Math.round((8 + m.lv * 10) * (1 + R()) * (J === 'du' ? 1.15 : 1) * (m.D.boss ? 30 : 1)), x: m.x + (R() - .5) * .6, y: m.y + (R() - .5) * .6, t0: S.t });
+  const R = Math.random, J = rpgSV().job; if (R() < .72) S.drops.push({ k: 'gold', v: Math.round((8 + m.lv * 10) * w2GoldK(m.lv) * (1 + R()) * (J === 'du' ? 1.15 : 1) * (m.D.boss ? 30 : 1)), x: m.x + (R() - .5) * .6, y: m.y + (R() - .5) * .6, t0: S.t });
   if (R() < (m.D.boss ? 1 : .06)) S.drops.push({ k: 'mpo', v: m.D.boss ? 10 : 1, x: m.x + (R() - .5) * .8, y: m.y + (R() - .5) * .8, t0: S.t });
   if (R() < (m.D.boss ? 1 : .1)) S.drops.push({ k: 'pot', v: m.D.boss ? 20 : 1 + (R() < .3 ? 1 : 0), x: m.x + (R() - .5) * .8, y: m.y + (R() - .5) * .8, t0: S.t });
   if (R() < (m.D.boss ? 1 : .03 * (J === 'du' ? 1.3 : 1) * (w2EvNow() ? 1.5 : 1))) { /* v2.15.0 장비 드롭 7%→3% */ const it = itemGen(1, Math.ceil(m.lv / 2), m.D.boss ? 2 : 0, w2SetK(S)); S.drops.push({ k: 'item', it, x: m.x + (R() - .5) * .8, y: m.y + (R() - .5) * .8, t0: S.t }); }
@@ -4732,8 +4733,9 @@ const W2DXM = [['cem', '버려진 묘지', ['zombie', 'skel', 'arch', 'dark', 'b
 function w2EvNow() { return new Date(Date.now() + 7 * 3600e3).getUTCHours() === 22; }
 const W2GOLDF = 'sepia(1) saturate(5) hue-rotate(-8deg) brightness(1.35)';
 function w2GoldMake(S, m) { m.gd = 1; m.n = '✨ 황금 ' + m.D.n; m.esc = 1.12; m.max = m.hp = Math.round(m.max * 3); S.ban = { t: `✨ 황금 몬스터 「${m.D.n}」 출현!`, c: '#ffe27a', until: S.t + 3 }; w2Log(S, `✨ ${W2MAP[S.mk].n}에 황금 몬스터 「${m.D.n}」이(가) 나타났어요 — 밧과 주문서를 잔뜩 줘요`, '#ffe27a'); try { sfx('lvup'); } catch (e) { } }
+function w2GoldK(L) { L = Math.max(1, L | 0); return L <= 40 ? 1 : (408 + (L - 40) * 2) / (8 + L * 10); } /* v2.88.0 부장님 "사냥터 돈이 너무 많다": 몬스터 Lv.40까지는 그대로, 그 위로는 1레벨에 10밧씩 늘던 것을 2밧씩만 (Lv.60 74% · Lv.80 60% · Lv.128 45%, 높은 사냥터가 낮은 곳보다 적게 주는 일은 없음) */
 function w2GoldDrop(S, m) { const R = Math.random, at = () => ({ x: m.x + (R() - .5) * 1.4, y: m.y + (R() - .5) * 1.4, t0: S.t }); try { w2AcAdd('g'); } catch (e) { }
-  for (let i = 0; i < 3; i++) S.drops.push(Object.assign({ k: 'gold', v: Math.round((8 + m.lv * 10) * 20 * (1 + R())) }, at()));
+  for (let i = 0; i < 3; i++) S.drops.push(Object.assign({ k: 'gold', v: Math.round((8 + m.lv * 10) * w2GoldK(m.lv) * 20 * (1 + R())) }, at()));
   S.drops.push(Object.assign({ k: 'mat', v: 'mana', n: 2 }, at())); S.drops.push(Object.assign({ k: 'scr', v: R() < .25 ? ['bw', 'ba', 'bc'][Math.floor(R() * 3)] : ['w', 'a', 'c'][Math.floor(R() * 3)] }, at()));
   if (R() < .5) S.drops.push(Object.assign({ k: 'item', it: itemGen(1, Math.ceil(m.lv / 2), 2, w2SetK(S)) }, at())); if (R() < .08) S.drops.push(Object.assign({ k: 'elx', v: ['s', 'd', 'v', 'e'][Math.floor(R() * 4)] }, at()));
   try { chat('📡 AI특파원', `[속보] ${S.c.name}님 황금 몬스터 처치!`, '#ffe27a'); } catch (e) { } }
@@ -4744,7 +4746,7 @@ function w2EliteTick(S) { const L = W2ELT[S.mk]; if (!L || W2MAP[S.mk].safe) ret
   const [k, nm] = L[Math.floor(Math.random() * L.length)], c = S.mons.filter(m => m.k === k && m.st !== 'dead' && !m.el && m.st === 'idle'); if (!c.length) return; const m = c[Math.floor(Math.random() * c.length)];
   m.el = 1; m.esc = 1.22; m.n = '★ ' + nm; m.lv += 2; m.max = m.hp = Math.round(m.max * 5); m.atk = Math.round(m.atk * 1.6); S.ban = { t: `★ 정예 몬스터 「${nm}」 출현!`, c: '#ffb627', until: S.t + 3.5 }; w2Log(S, `★ ${W2MAP[S.mk].n}에 정예 몬스터 「${nm}」이(가) 나타났어요 — 잡으면 좋은 물건을 줘요`, '#ffb627'); try { sfx('lvup'); } catch (e) { } }
 function w2EliteDrop(S, m, xp) { const R = Math.random, at = () => ({ x: m.x + (R() - .5) * 1.2, y: m.y + (R() - .5) * 1.2, t0: S.t });
-  S.drops.push(Object.assign({ k: 'gold', v: Math.round((8 + m.lv * 10) * 8 * (1 + R())) }, at())); S.drops.push(Object.assign({ k: 'item', it: itemGen(1, Math.ceil(m.lv / 2), R() < .25 ? 2 : 1, w2SetK(S)) }, at()));
+  S.drops.push(Object.assign({ k: 'gold', v: Math.round((8 + m.lv * 10) * w2GoldK(m.lv) * 8 * (1 + R())) }, at())); S.drops.push(Object.assign({ k: 'item', it: itemGen(1, Math.ceil(m.lv / 2), R() < .25 ? 2 : 1, w2SetK(S)) }, at()));
   S.drops.push(Object.assign({ k: 'scr', v: R() < .06 ? ['bw', 'ba', 'bc'][Math.floor(R() * 3)] : ['w', 'a', 'c'][Math.floor(R() * 3)] }, at())); if (R() < .04) S.drops.push(Object.assign({ k: 'elx', v: ['s', 'd', 'v', 'e'][Math.floor(R() * 4)] }, at()));
   try { rpgXp(xp * 3); w2Fx(S, m.x, m.y - .8, `★ 정예 보너스 +${xp * 3} EXP`, '#ffb627'); } catch (e) { } S.ban = { t: `★ ${m.n} 처치!`, c: '#ffb627', until: S.t + 3 }; }
 // ----- 사냥 의뢰판: 경비대장에게 반복 의뢰 (경험치 대신 밧·주문서·장비) -----
@@ -4924,7 +4926,7 @@ function w2RbTick(S) { const R = w2RbNow(), D = W2MAP[R.mk]; if (!D) return; S.r
   if (R.on && !S.rbA[R.slot] && !S.rbDone[R.slot]) { S.rbA[R.slot] = 1; if (lv >= (D.lv | 0) - 10) { w2Log(S, `🔥 랜덤 보스가 ${D.n}(Lv.${D.lv})에 나타났어요 — ${W2RB.dur}분 동안`, '#ff8a4a'); w2EvPop(S, `🔥 <b>랜덤 보스 출현!</b><br>${D.n} (Lv.${D.lv}) · ${W2RB.dur}분 동안`, S.mk === R.mk ? null : () => w2TpCast(S, `${D.n}(으)로 순간이동`, () => w2Enter(S, R.mk, D.arr || D.spawn))); } }
   if (R.on && S.mk === R.mk && !S.rbDone[R.slot] && !S.mons.some(m => m.rb)) { const base = S.mons.filter(m => m.k && m.D && !m.D.boss && !m.wb && !m.gh && !m.rb && !m.sg && !m.rd).sort((a, b) => b.lv - a.lv)[0]; if (base) { const z = { x: Math.max(2, S.P.x - 7), y: Math.max(2, S.P.y - 7), w: 14, h: 14, n: 1 }, m = w2MonNew(S, base.k, z, base.lv + 5); m.max = m.hp = Math.round(m.max * W2RB.hpk); m.atk = Math.round(m.atk * W2RB.atk); m.rb = R.slot; m.n = '🔥 광폭한 ' + base.n; m.esc = 1.6; m.el = 1; m.rsp = Infinity; S.mons.push(m); w2Log(S, `🔥 ${m.n} 등장! 근처에 있어요`, '#ff7a4a'); S.ban = { t: `🔥 ${m.n} 등장!`, c: '#ff8a4a', until: S.t + 4 }; } }
   if (S.mons.some(m => m.rb)) S.mons = S.mons.filter(m => !m.rb || (m.hp > 0 ? R.on && S.mk === R.mk && m.rb === R.slot : S.t - (m.rbT || S.t) < 3)); }
-function w2RbReward(S, m) { const R_ = rpgSV(), lv = m.lv | 0, X = (S.P.x + m.x) / 2, Y = (S.P.y + m.y) / 2; (S.rbDone = S.rbDone || {})[m.rb] = 1; m.rbT = S.t; S.drops.push({ k: 'gold', v: lv * 25000, x: X, y: Y, t0: S.t }); try { const it = itemGen(1, Math.ceil(lv / 2), 2, w2SetK(S)); S.drops.push({ k: 'item', it, x: X + .4, y: Y, t0: S.t }); } catch (e) { } R_.mat = R_.mat || {}; R_.mat.jpf = (R_.mat.jpf | 0) + 2; R_.mat.mana = (R_.mat.mana | 0) + 5; R_.scr = R_.scr || {}; const bk = ['bw', 'ba', 'bc'][Math.floor(Math.random() * 3)]; R_.scr[bk] = (R_.scr[bk] | 0) + 1; w2Log(S, `🔥 ${m.n} 처치! 밧 ${(lv * 25000).toLocaleString()} · 장비 · 판관의 인장 조각 2 · 마력의 돌 5 · ${W2SCR[bk][0]}`, '#ffd54a'); S.ban = { t: `🏆 ${m.n} 처치!`, c: '#ffd54a', until: S.t + 4 }; S.shk = .5; try { sfx('bosskill'); } catch (e) { } try { chat('📡 AI특파원', `[속보] ${S.c.name}, ${W2MAP[S.mk].n}에서 ${m.n}을(를) 쓰러뜨렸다!`, '#ff9a5a'); } catch (e) { } w2Save(S, 1); }
+function w2RbReward(S, m) { const R_ = rpgSV(), lv = m.lv | 0, X = (S.P.x + m.x) / 2, Y = (S.P.y + m.y) / 2; (S.rbDone = S.rbDone || {})[m.rb] = 1; m.rbT = S.t; S.drops.push({ k: 'gold', v: Math.round(lv * 25000 * w2GoldK(lv)), x: X, y: Y, t0: S.t }); try { const it = itemGen(1, Math.ceil(lv / 2), 2, w2SetK(S)); S.drops.push({ k: 'item', it, x: X + .4, y: Y, t0: S.t }); } catch (e) { } R_.mat = R_.mat || {}; R_.mat.jpf = (R_.mat.jpf | 0) + 2; R_.mat.mana = (R_.mat.mana | 0) + 5; R_.scr = R_.scr || {}; const bk = ['bw', 'ba', 'bc'][Math.floor(Math.random() * 3)]; R_.scr[bk] = (R_.scr[bk] | 0) + 1; w2Log(S, `🔥 ${m.n} 처치! 밧 ${(lv * 25000).toLocaleString()} · 장비 · 판관의 인장 조각 2 · 마력의 돌 5 · ${W2SCR[bk][0]}`, '#ffd54a'); S.ban = { t: `🏆 ${m.n} 처치!`, c: '#ffd54a', until: S.t + 4 }; S.shk = .5; try { sfx('bosskill'); } catch (e) { } try { chat('📡 AI특파원', `[속보] ${S.c.name}, ${W2MAP[S.mk].n}에서 ${m.n}을(를) 쓰러뜨렸다!`, '#ff9a5a'); } catch (e) { } w2Save(S, 1); }
 function w2WbTick(S) { const now = Date.now(); if (now - (S.wbT || 0) < 1500) return; S.wbT = now; try { w2BackHUpd(S); } catch (e) { } try { w2NvCheck(); } catch (e) { } const E = w2WbNow(); S.wbAn = S.wbAn || {}; try { w2RbTick(S); } catch (e) { }
   { const t = new Date(now + 7 * 3600e3), m = t.getUTCHours() * 60 + t.getUTCMinutes(), ymd = t.toISOString().slice(0, 10), ok = (rpgSV().lv | 0) >= W2SG.lv, goSg = () => { if (S.mk === W2SG.mk) { w2Tp(S, W2SG.at[0], W2SG.at[1] + 4, '성 앞으로 이동'); return; } w2TpCast(S, `공성전: ${W2MAP[W2SG.mk].n} 성 앞으로 순간이동`, () => w2Enter(S, W2SG.mk, [W2SG.at[0], W2SG.at[1] + 4])); };
     if (W2SG.days.includes(t.getUTCDay()) && ok) { const k = 'sgp' + ymd; if (m >= W2SG.H * 60 - 5 && m < W2SG.H * 60 && !S.wbAn[k]) { S.wbAn[k] = 1; w2EvPop(S, `🏰 <b>5분 뒤 공성전!</b><br>${W2MAP[W2SG.mk].n} 성 앞에서 기다려요`, goSg); } const E2 = w2SgNow(); if (E2 && !S.wbAn['sg' + E2.ev]) { S.wbAn['sg' + E2.ev] = 1; w2EvPop(S, `🏰 <b>공성전 시작!</b><br>${W2MAP[W2SG.mk].n} · ${Math.ceil(E2.left / 60)}분 남음`, goSg); } }
