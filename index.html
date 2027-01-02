@@ -2989,7 +2989,7 @@ if (SV.music === undefined) SV.music = true;
 $('#mMusic').onclick = () => { SV.music = !SV.music; saveSV(); musicLabel(); bgmStart(); };
 document.addEventListener('pointerdown', () => { if (SV.music && !bgmTimer) bgmStart(); }, { once: true });
 // ================= 게임 안내 · 업데이트 내역 (업데이트할 때마다 VERSION과 CHANGELOG 맨 위에 추가) =================
-const VERSION = 'v2.87.8';
+const VERSION = 'v2.87.9';
 const ABOUT = [
  ['한 줄 소개', '촌부리 주통방 8인이 도트 캐릭터로 나오는 모바일 골프 게임. 실제 코스 스코어카드, 실제 장비, 실제 말투로 치는 타당 100밧 내기 한 판.'],
  ['플레이', '스타트 → 내 캐릭터·인원(2~8명)·스테이지 선택 → 화면 탭으로 스윙. ① 파워(노란 선, 게이지 두 번 왕복) ② 정확도(가운데 초록 칸). 나머지 멤버는 CPU가 칩니다.'],
@@ -3014,6 +3014,7 @@ const ABOUT = [
  ['저장', '지갑·레벨·장비·스토리는 이 기기 브라우저에 저장됩니다. 결과는 카톡 붙여넣기용으로 복사할 수 있습니다.'],
 ];
 const CHANGELOG = [
+  { v: 'v2.87.9', d: '2027-01-02', t: '🤖 판통 월드: 흑풍 혈맹에 새 AI 10명이 들어왔어요 (광전사·매의눈·강철·눈보라·어둠·맹독·비수·부맹장·빛살·도끼3). 1레벨부터 사냥하며 커요' },
   { v: 'v2.87.8', d: '2027-01-02', t: '🏘 판통 월드: 마을·사냥터 바닥과 건물·나무 그림을 1.5배 고화질로 다시 그렸어요 (처음 들어갈 때 그림을 새로 받아서 조금 걸릴 수 있어요)' },
   { v: 'v2.87.7', d: '2027-01-02', t: '✨ 판통 월드: 기술마다 연출이 달라요 — 치유는 초록 십자 빛이 올라가고, 강화 기술은 금빛 기둥, 보호막은 푸른 육각 방패, 가속은 바람 줄기가 감돌아요' },
   { v: 'v2.87.6', d: '2027-01-02', t: '⛳ 골프 3D: 긴 퍼트는 공이 홀 가까이 오면 홀 뒤 낮은 카메라로 바뀌어 굴러 들어오는 공을 잡아요 · 판통 월드: 다른 유저 캐릭터에도 무기 강화 빛이 보여요' },
@@ -3836,7 +3837,7 @@ drawCards(); requestAnimationFrame(frame);
 
 /* ===== 판통 월드 (v2.0.0) — 마을·첫 사냥터, 퀘스트 1장 =====
    그림: Flare 게임 아트 (CC-BY-SA 3.0, Clint Bellanger 외 기여자) — 게임 안 「제작자 표기」에 표시 */
-const W2V = '2.87.8', W2A = 'rpg2/', W2AV = '10'; /* W2AV: 그림 파일이 바뀌면 올림 */
+const W2V = '2.87.9', W2A = 'rpg2/', W2AV = '10'; /* W2AV: 그림 파일이 바뀌면 올림 */
 const W2 = { as: null, img: {}, js: {}, S: null, raf: 0, loading: null };
 // 맵 이름과 성격 (town = 안전지대)
 const W2MAP = {
@@ -5501,7 +5502,8 @@ function w2AiWin(i) { const h = W2AIHR[(i | 0) % W2AIHR.length]; return [h, h + 
 function w2AiHunt(i, t0, t1) { const [a, b] = w2AiWin(i), DAY = 864e5, TZ = 7 * 36e5; let sum = 0; const d0 = Math.floor((t0 + TZ) / DAY), d1 = Math.floor((t1 + TZ) / DAY); for (let d = Math.max(d0, d1 - 2); d <= d1; d++) { const ws = d * DAY - TZ + a * 36e5, we = d * DAY - TZ + b * 36e5; sum += Math.max(0, Math.min(t1, we) - Math.max(t0, ws)); } return sum / 1000; }
 function w2AiNow(i, t) { return w2AiHunt(i, t - 1000, t) > 0; }
 function w2AiWinTx(i) { const [a, b] = w2AiWin(i), f = h => String(Math.floor(h) % 24).padStart(2, '0') + ':' + (h % 1 ? '30' : '00'); return f(a) + '~' + f(b); }
-function w2AiRoster(n) { const L = []; for (let i = 0; i < Math.max(9, n | 0); i++) { const j = W2AIORD[i % 9], r = Math.floor(i / 9); L.push({ id: 'ai_' + j + (r ? r + 1 : ''), j, n: '🤖흑풍 ' + W2AIJ[j] + (r ? r + 1 : ''), i }); } return L; }
+const W2AIJ2 = { jt: '광전사', ej: '매의눈', yt: '강철', gm: '눈보라', hw: '어둠', du: '맹독', as: '비수', sg: '부맹장', gy: '빛살' }, W2AIADD = 10; /* v2.87.9 부장님 "흑풍맹 인원 10명 추가": 기본 9명(또는 유저 수) + 10명 */
+function w2AiRoster(n) { const L = []; for (let i = 0; i < Math.max(9, n | 0) + W2AIADD; i++) { const j = W2AIORD[i % 9], r = Math.floor(i / 9); L.push({ id: 'ai_' + j + (r ? r + 1 : ''), j, n: '🤖흑풍 ' + (r === 1 ? W2AIJ2[j] : W2AIJ[j] + (r ? r + 1 : '')), i }); } return L; }
 function w2AiIsMine(S, id) { return !!(S.ais && S.ais[id]); }
 function w2AiTgt(S, i, N) { const U = S.aiU || [], hi = U.length ? U[U.length - 1] : 1; if (hi <= 1) return 1; return RPG_CAP(); /* v2.78.7 부장님 "AI 더 정상적으로 사냥, 레벨 제한 없이": 유저 레벨과 상관없이 사냥한 만큼 만렙까지 */ const lo = U.length ? U[0] : 1; return Math.max(1, Math.min(hi - 1, Math.round(lo + (hi - 1 - lo) * (N > 1 ? i / (N - 1) : 0)))); }
 function w2AiStats(S, a) { const J = RJOB[a.j] || {}, L = Math.max(1, a.lv | 0), g = a.gk || 1; /* v2.54.3: AI 능력치는 자기 레벨 기준 (같은 레벨 유저의 기본 능력치 + 장비 몫) */
